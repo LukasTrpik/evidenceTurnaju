@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Uzivatel {
+  id        String   @id @default(uuid())
+  jmeno     String
+  email     String   @unique
+  heslo     String
+  role      Role     @default(UZIVATEL)
+  emailOveren    Boolean  @default(false)
+  overovaciToken String?  @unique
+  createdAt DateTime @default(now())
+
+  turnaje Turnaj[]
+  zadosti ZadostUcitel[]
+  notifikace Notifikace[]
+}
+
+enum Role {
+  UZIVATEL
+  UCITEL
+  ADMIN
+}
+
+
+model Notifikace {
+    id          String   @id @default(uuid())
+    uzivatelId  String
+    typ         TypNotifikace
+    zprava      String
+    prectena    Boolean  @default(false)
+    createdAt   DateTime @default(now())
+
+    uzivatel Uzivatel @relation(fields: [uzivatelId], references: [id],onDelete: Cascade)
+}
+
+enum TypNotifikace {
+    UCITEL_SCHVALEN
+    UCITEL_ZAMITNUT
+    UCITEL_ZADOST
+    SYSTEM
+}
+
+model ZadostUcitel {
+  id         String     @id @default(uuid())
+  uzivatelId String
+  zprava     String?
+  stav       ZadostStav @default(PROBIHA)
+  createdAt  DateTime   @default(now())
+  vyrizeno   DateTime?
+
+  uzivatel Uzivatel @relation(fields: [uzivatelId], references: [id], onDelete: Cascade)
+}
+
+enum ZadostStav {
+  PROBIHA
+  PRIJMUTA
+  ODMITNUTA
+}
+
+model Turnaj {
+  id                 String     @id @default(uuid())
+  ucitelId           String
+  nazev              String
+  sport              Sport
+  lokace             String?
+  datum              DateTime
+  typ                TurnajTyp
+  hratOTretiMisto    Boolean    @default(true)
+  pocetSkupin        Int?
+  pocetPostupujicich Int?
+  vitezTymId         String?
+  stav               TurnajStav @default(PRIPRAVUJE_SE)
+  createdAt          DateTime   @default(now())
+
+  ucitel Uzivatel     @relation(fields: [ucitelId], references: [id], onDelete: Cascade)
+  vitez  TurnajTymy?  @relation("VitezTurnaje", fields: [vitezTymId], references: [id])
+  tymy   TurnajTymy[] @relation("TymyVTurnaji")
+  faze   TurnajFaze[]
+}
+
+enum Sport {
+  FOTBAL
+  FUTSAL
+  BASKETBAL
+  VOLEJBAL
+  NOHEJBAL
+  FLORBAL
+  HAZENA
+  RINGO
+  TENIS
+  OSTATNI
+}
+
+enum TurnajTyp {
+  PLAYOFF
+  SKUPINY_PLAYOFF
+}
+
+enum TurnajStav {
+  PRIPRAVUJE_SE
+  PROBIHA
+  DOKONCENO
+}
+
+model TurnajFaze {
+  id       String  @id @default(uuid())
+  turnajId String
+  typ      FazeTyp
+  poradi   Int
+
+  turnaj  Turnaj    @relation(fields: [turnajId], references: [id], onDelete: Cascade)
+  skupiny Skupiny[]
+  zapasy  Zapasy[]
+}
+
+enum FazeTyp {
+  SKUPINOVA
+  OSMIFINALE
+  CTVRTFINALE
+  SEMIFINALE
+  FINALE
+  O_TRETI_MISTO
+}
+
+model TurnajTymy {
+  id       String  @id @default(uuid())
+  turnajId String
+  nazev    String
+  trida    String?
+
+  turnaj         Turnaj        @relation("TymyVTurnaji", fields: [turnajId], references: [id], onDelete: Cascade)
+  vitezneTurnaje Turnaj[]      @relation("VitezTurnaje")
+  soupiska       Soupiska[]
+  skupinyTymy    SkupinyTymy[]
+  zapasyJakoTym1 Zapasy[]      @relation("Tym1Zapasy")
+  zapasyJakoTym2 Zapasy[]      @relation("Tym2Zapasy")
+}
+
+model Soupiska {
+  id          String @id @default(uuid())
+  turnajTymId String
+  jmeno       String
+  prijmeni    String
+  cislo       Int?
+
+  turnajTym TurnajTymy @relation(fields: [turnajTymId], references: [id], onDelete: Cascade)
+}
+
+model Skupiny {
+  id     String @id @default(uuid())
+  fazeId String
+  nazev  String
+
+  faze        TurnajFaze    @relation(fields: [fazeId], references: [id], onDelete: Cascade)
+  skupinyTymy SkupinyTymy[]
+  zapasy      Zapasy[]
+}
+
+model SkupinyTymy {
+  skupinaId String
+  tymId     String
+
+  skupina Skupiny    @relation(fields: [skupinaId], references: [id], onDelete: Cascade)
+  tym     TurnajTymy @relation(fields: [tymId], references: [id], onDelete: Cascade)
+
+  @@id([skupinaId, tymId])
+}
+
+model Zapasy {
+  id         String    @id @default(uuid())
+  skupinyId  String?
+  fazeId     String
+  tym1Id     String?
+  tym2Id     String?
+  skore1     Int?
+  skore2     Int?
+  stav       ZapasStav @default(PRIPRAVENO)
+  casZapasu  DateTime?
+  zahajenoV  DateTime?
+  dokoncenoV DateTime?
+
+  skupina Skupiny?    @relation(fields: [skupinyId], references: [id])
+  faze    TurnajFaze  @relation(fields: [fazeId], references: [id], onDelete: Cascade)
+  tym1    TurnajTymy? @relation("Tym1Zapasy", fields: [tym1Id], references: [id])
+  tym2    TurnajTymy? @relation("Tym2Zapasy", fields: [tym2Id], references: [id])
+
+  sety      Sety[]
+  jakoCil   ZdrojZapasu[] @relation("CilovyZapas")
+  jakoZdroj ZdrojZapasu[] @relation("ZdrojovyZapas")
+}
+
+enum ZapasStav {
+  PRIPRAVENO
+  LIVE
+  DOKONCENO
+}
+
+model Sety {
+  id      String @id @default(uuid())
+  zapasId String
+  cislo   Int
+  skore1  Int
+  skore2  Int
+
+  zapas Zapasy @relation(fields: [zapasId], references: [id], onDelete: Cascade)
+}
+
+model ZdrojZapasu {
+  id              String   @id @default(uuid())
+  cilovyZapasId   String
+  zdrojovyZapasId String
+  strana          Int
+  typ             ZdrojTyp
+
+  cilovyZapas   Zapasy @relation("CilovyZapas", fields: [cilovyZapasId], references: [id], onDelete: Cascade)
+  zdrojovyZapas Zapasy @relation("ZdrojovyZapas", fields: [zdrojovyZapasId], references: [id])
+}
+
+enum ZdrojTyp {
+  VITEZ
+  PORAZENY
+}
+

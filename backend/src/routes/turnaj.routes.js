@@ -1,0 +1,19 @@
+import express from 'express';
+import { createTurnaj, getSporty, getTurnajDetail, getVsechnyTurnaje} from '../controllers/turnaj.controller.js';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
+import { vypocitejTabulku } from '../controllers/zapas.controller.js';
+
+
+const router = express.Router();
+router.get("/sports", getSporty);
+router.get("/:id/table", vypocitejTabulku);
+router.get("/", getVsechnyTurnaje);
+router.get("/:id", getTurnajDetail);
+
+
+router.use(authMiddleware);
+
+router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), createTurnaj);
+
+export default router;
