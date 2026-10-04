@@ -15,7 +15,7 @@ async function overitEmail() {
     }
 
     try {
-        const response = await fetch(`http://localhost:5001/auth/validate/${token}`);
+        const response = await fetch(`${API_URL}/auth/validate/${token}`);
         const data = await response.json();
 
         if (!response.ok) {

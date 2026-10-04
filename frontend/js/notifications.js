@@ -1,6 +1,6 @@
 async function getNotifikace() {
     try {
-        const response = await fetch("http://localhost:5001/teacher-requests/notifications", {
+        const response = await fetch(`${API_URL}/teacher-requests/notifications`, {
             credentials: "include"
         });
 
@@ -63,7 +63,7 @@ function zobrazNotifikace(notifikace) {
 
 async function oznacJakoPrectenou(id) {
     try {
-        const response = await fetch(`http://localhost:5001/teacher-requests/notifications/${id}`, {
+        const response = await fetch(`${API_URL}/teacher-requests/notifications/${id}`, {
             method: "PUT",
             credentials: "include"
         });

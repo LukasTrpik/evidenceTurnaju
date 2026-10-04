@@ -1,6 +1,6 @@
 vyzadujRoli("ADMIN");
 
-const API = "http://localhost:5001";
+
 
 function badgeTrida(stav) {
     if (stav === "PRIJMUTA") return "badge-prijmuta";
@@ -18,7 +18,7 @@ async function nactiZadosti() {
     globalMsg.textContent = "";
     globalMsg.className = "small mb-3";
 
-    const response = await fetch(`${API}/teacher-requests`, {
+    const response = await fetch(`${API_URL}/teacher-requests`, {
         credentials: "include",
     });
     const data = await response.json();
@@ -76,7 +76,7 @@ document.getElementById("zadostiList").addEventListener("click", async (e) => {
 
     if (e.target.matches("[data-schvalit]")) {
         const id = e.target.dataset.schvalit;
-        const response = await fetch(`${API}/teacher-requests/${id}/approve`, {
+        const response = await fetch(`${API_URL}/teacher-requests/${id}/approve`, {
             method: "PUT",
             credentials: "include",
         });
@@ -93,7 +93,7 @@ document.getElementById("zadostiList").addEventListener("click", async (e) => {
 
     if (e.target.matches("[data-zamitnout]")) {
         const id = e.target.dataset.zamitnout;
-        const response = await fetch(`${API}/teacher-requests/${id}/reject`, {
+        const response = await fetch(`${API_URL}/teacher-requests/${id}/reject`, {
             method: "PUT",
             credentials: "include",
         });

@@ -1,5 +1,5 @@
 async function vyzadujRoli(...povoleneRole) {
-    const response = await fetch("http://localhost:5001/auth/me", {
+    const response = await fetch(`${API_URL}/auth/me`, {
         credentials: "include",
     });
 

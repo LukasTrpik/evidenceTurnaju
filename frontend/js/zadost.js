@@ -8,7 +8,7 @@ let zprava = document.getElementById("zprava").value
     formMsg.className = "text-center small mb-0";
 
  try {
-        const response = await fetch("http://localhost:5001/teacher-requests", {
+        const response = await fetch(`${API_URL}/teacher-requests`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

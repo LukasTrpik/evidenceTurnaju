@@ -15,7 +15,7 @@ async function isSigned() {
     const notifikace = document.getElementById("notifikace");
 
     try {
-        const response = await fetch("http://localhost:5001/auth/me", {
+        const response = await fetch(`${API_URL}/auth/me`, {
             credentials: "include",
         });
 
@@ -89,7 +89,7 @@ function napojLogout() {
         event.preventDefault();
 
         try {
-            const response = await fetch("http://localhost:5001/auth/logout", {
+            const response = await fetch(`${API_URL}/auth/logout`, {
                 method: "POST",
                 credentials: "include",
             });

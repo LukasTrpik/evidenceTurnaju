@@ -1,11 +1,11 @@
 vyzadujRoli("UCITEL", "ADMIN");
 
 
-let API = "http://localhost:5001";
+
 
 async function getSporty() {
     try{
-    const response = await fetch(`${API}/turnament/sports`,{
+    const response = await fetch(`${API_URL}/turnament/sports`,{
         credentials: "include",
     });
 
