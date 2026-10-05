@@ -1,27 +1,30 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
-
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-    },
-   
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const posliOverovaciEmail = async (email, token) => {
     const overovaciOdkaz = `${process.env.FRONTEND_URL}/overit.html?token=${token}`;
 
-    await transporter.sendMail({
-        from: `"Evidence turnajů" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: "Ověření emailu",
-        html: `
-            <p>Děkujeme za registraci. Pro dokončení prosím ověř svůj email kliknutím na odkaz:</p>
-            <p><a href="${overovaciOdkaz}">${overovaciOdkaz}</a></p>
-        `,
-    });
+    try {
+        const { data, error } = await resend.emails.send({
+            from: "Evidence turnajů <onboarding@resend.dev>",
+            to: email,
+            subject: "Ověření emailu",
+            html: `
+                <p>Děkujeme za registraci. Pro dokončení prosím ověř svůj email kliknutím na odkaz:</p>
+                <p><a href="${overovaciOdkaz}">${overovaciOdkaz}</a></p>
+            `,
+        });
+
+        if (error) {
+            console.error("Chyba při odesílání emailu:", error);
+            return;
+        }
+
+        console.log("Email odeslán úspěšně:", data.id);
+    } catch (error) {
+        console.error("Chyba při odesílání emailu:", error);
+    }
 };
 
 export { posliOverovaciEmail };
