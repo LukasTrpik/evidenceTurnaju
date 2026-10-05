@@ -34,7 +34,7 @@ formular.addEventListener("submit", async (e) => {
         }
 
        else{
-        window.location.href = "cekani.html";
+        window.location.href = "../html/cekani.html";
        }
     } catch (error) {
         formMsg.textContent = "Nepodařilo se připojit k serveru.";
