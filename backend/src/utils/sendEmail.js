@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 
+console.log("EMAIL_USER:", process.env.EMAIL_USER);
+console.log("EMAIL_PASS existuje:", !!process.env.EMAIL_PASS);
 
 const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -7,7 +9,7 @@ const transporter = nodemailer.createTransport({
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
     },
-     tls:{
+    tls: {
         rejectUnauthorized: false,
     }
 });
@@ -15,15 +17,23 @@ const transporter = nodemailer.createTransport({
 const posliOverovaciEmail = async (email, token) => {
     const overovaciOdkaz = `${process.env.FRONTEND_URL}/overit.html?token=${token}`;
 
-    await transporter.sendMail({
-        from: `"Evidence turnajů" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: "Ověření emailu",
-        html: `
-            <p>Děkujeme za registraci. Pro dokončení prosím ověř svůj email kliknutím na odkaz:</p>
-            <p><a href="${overovaciOdkaz}">${overovaciOdkaz}</a></p>
-        `,
-    });
+    console.log("Posílám email na:", email);
+    console.log("Ověřovací odkaz:", overovaciOdkaz);
+
+    try {
+        const info = await transporter.sendMail({
+            from: `"Evidence turnajů" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: "Ověření emailu",
+            html: `
+                <p>Děkujeme za registraci. Pro dokončení prosím ověř svůj email kliknutím na odkaz:</p>
+                <p><a href="${overovaciOdkaz}">${overovaciOdkaz}</a></p>
+            `,
+        });
+        console.log("Email odeslán úspěšně:", info.response);
+    } catch (error) {
+        console.error("Chyba při odesílání emailu:", error);
+    }
 };
 
 export { posliOverovaciEmail };
