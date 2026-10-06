@@ -1,0 +1,181 @@
+<nav class="navbar navbar-expand-lg shadow-sm sticky-top">
+
+    <div class="container">
+
+      
+        <a class="navbar-brand" href="../html/index.html">
+            <img
+                src="../css/img/logo-text.png"
+                class="img-fluid"
+                alt="logo"
+                style="width: 150px;"
+            >
+        </a>
+
+
+  
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Otevřít navigaci"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+          
+            <ul class="navbar-nav mx-auto align-items-md-center gap-md-3">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="../html/index.html">
+                        Domů
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        Turnaje
+                    </a>
+                </li>
+
+             
+                <li class="nav-item d-none" id="zadosti">
+                    <a class="nav-link" href="../html/admin-zadosti.html">
+                        Žádosti
+                    </a>
+                </li>
+
+                  <li class="nav-item d-none" id="vytvoritTurnaj">
+                    <a class="nav-link" href="../html/vytvorit-turnaj.html">
+                        Vytvořit turnaj
+                    </a>
+                </li>
+
+            </ul>
+
+
+           
+            <ul
+                class="navbar-nav align-items-md-center gap-md-3 d-none"
+                id="authNavbar"
+            >
+
+                <li
+                    id="uzivatel"
+                    class="nav-item d-flex align-items-center justify-content-center d-none"
+                    style="margin-right: 10px;"
+                >
+
+                    <img
+                        src="../css/img/user.svg"
+                        alt="user"
+                        class="img-fluid"
+                    >
+
+                    <span
+                        id="uzivatelJmeno"
+                        class="nav-link uzivatel d-none"
+                    ></span>
+
+                </li>
+
+
+              
+                <li class="nav-item">
+                    <a
+                        class="nav-link prihlasit px-3"
+                        id="prihlaseni"
+                        href="../html/login.html"
+                    >
+                        Přihlásit se
+                    </a>
+                </li>
+
+
+                
+                <li class="nav-item">
+                    <a
+                        class="nav-link registrovat px-3"
+                        id="registrace"
+                        href="../html/register.html"
+                    >
+                        Registrovat se
+                    </a>
+                </li>
+
+
+           
+                <li class="nav-item">
+                    <a
+                        class="nav-link prihlasit px-3 d-none"
+                        id="odhlaseni"
+                        href="#"
+                    >
+                        Odhlásit se
+                    </a>
+                </li>
+
+
+             
+                <li class="nav-item">
+                    <a
+                        class="nav-link registrovat px-3 d-none"
+                        id="zadost"
+                        href="../html/pozadat-ucitel.html"
+                    >
+                        Zažádat o roli učitele
+                    </a>
+                </li>
+
+<li class="nav-item dropdown d-none" id="notifikace">
+
+    <a
+        class="nav-link position-relative"
+        href="#"
+        id="notifikaceDropdown"
+        role="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+    >
+        <img
+            src="../css/img/bell.svg"
+            alt="Notifikace"
+            width="25"
+        >
+
+        <span
+            id="notifikacePocet"
+            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+        >
+            0
+        </span>
+    </a>
+
+    <ul
+        class="dropdown-menu dropdown-menu-end notifikace-menu"
+        id="notifikaceSeznam"
+        aria-labelledby="notifikaceDropdown"
+    >
+        <li>
+            <span class="dropdown-item-text">
+                Žádné nové notifikace
+            </span>
+        </li>
+    </ul>
+
+</li>
+
+            </ul>
+
+             
+        </div>
+
+    </div>
+
+</nav>
