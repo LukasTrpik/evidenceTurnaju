@@ -1,13 +1,17 @@
 let formular = document.getElementById("formular");
-formular.addEventListener("submit", async(e) =>{
-e.preventDefault();
-let zprava = document.getElementById("zprava").value
 
-  const formMsg = document.getElementById("formMsg");
+formular.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    let zprava = document.getElementById("zprava").value;
+    let kod = document.getElementById("kod").value;
+
+    const formMsg = document.getElementById("formMsg");
+
     formMsg.textContent = "";
     formMsg.className = "text-center small mb-0";
 
- try {
+    try {
         const response = await fetch(`${API_URL}/teacher-requests`, {
             method: "POST",
             headers: {
@@ -15,7 +19,8 @@ let zprava = document.getElementById("zprava").value
             },
             credentials: "include",
             body: JSON.stringify({
-                zprava: zprava, 
+                zprava: zprava,
+                kod: kod,
             }),
         });
 
@@ -29,7 +34,6 @@ let zprava = document.getElementById("zprava").value
 
         formMsg.textContent = "Žádost byla úspěšně odeslána";
         formMsg.classList.add("text-success");
- 
 
         setTimeout(() => {
             window.location.href = "../html/index.html";
