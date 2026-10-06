@@ -1,8 +1,14 @@
 import { prisma } from "../config/db.js";
 
 const vytvoritZadost = async (req, res) => {
-    const { zprava } = req.body;
+    const { zprava, kod } = req.body;
     const uzivatelId = req.uzivatel.id;
+
+    if (!kod) {
+        return res.status(400).json({
+            error: "Zadejte kód pro žádost o roli učitele",
+        });
+    }
 
     const existujiciZadost = await prisma.zadostUcitel.findFirst({
         where: {
@@ -17,39 +23,79 @@ const vytvoritZadost = async (req, res) => {
         });
     }
 
-    const vytvorenaZadost = await prisma.zadostUcitel.create({
+    const kodUcitel = await prisma.kodUcitel.findUnique({
+        where: {
+            kod: kod.trim().toUpperCase(),
+        },
+    });
+
+    if (!kodUcitel) {
+        return res.status(400).json({
+            error: "Neplatný kód pro žádost o roli učitele",
+        });
+    }
+
+    if (kodUcitel.pouzity) {
+        return res.status(400).json({
+            error: "Tento kód již byl použit",
+        });
+    }
+
+    const vysledek = await prisma.$transaction(async (tx) => {
+
+    const zadost = await tx.zadostUcitel.create({
         data: {
             uzivatelId,
             zprava,
         },
     });
 
-const admini = await prisma.uzivatel.findMany({
-    where: {
-        role: "ADMIN",
-    },
-    select: {
-        id: true,
-    },
+    const pouzityKod = await tx.kodUcitel.updateMany({
+        where: {
+            id: kodUcitel.id,
+            pouzity: false,
+        },
+        data: {
+            pouzity: true,
+            pouzilUzivatelId: uzivatelId,
+            pouzitV: new Date(),
+        },
+    });
+
+    if (pouzityKod.count === 0) {
+        throw new Error("Kód již byl použit");
+    }
+
+    return {
+        zadost,
+        pouzityKod,
+    };
 });
 
-const notifikace = await prisma.notifikace.createMany({
-    data: admini.map(admin => ({
-        uzivatelId: admin.id,
-        typ: "UCITEL_ZADOST",
-        zprava: `Uživatel ${req.uzivatel.jmeno} vytvořil novou žádost o roli učitele.`,
-        prectena: false,
-    })),
-});
+    const admini = await prisma.uzivatel.findMany({
+        where: {
+            role: "ADMIN",
+        },
+        select: {
+            id: true,
+        },
+    });
 
+    const notifikace = await prisma.notifikace.createMany({
+        data: admini.map(admin => ({
+            uzivatelId: admin.id,
+            typ: "UCITEL_ZADOST",
+            zprava: `Uživatel ${req.uzivatel.jmeno} vytvořil novou žádost o roli učitele.`,
+            prectena: false,
+        })),
+    });
 
     return res.status(201).json({
         result: "success",
-        data: { 
-            zadost: vytvorenaZadost,
-            notifikace: notifikace
-           
-         },
+        data: {
+            zadost: vysledek.zadost,
+            notifikace,
+        },
     });
 };
 
