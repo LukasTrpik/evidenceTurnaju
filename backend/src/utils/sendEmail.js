@@ -7,7 +7,7 @@ const posliOverovaciEmail = async (email, token) => {
 
     try {
         const { data, error } = await resend.emails.send({
-            from: "Evidence turnajů <onboarding@resend.dev>",
+            from: "Evidence turnajů <noreply@evidenceturnaju.eu>",
             to: email,
             subject: "Ověření emailu",
             html: `
