@@ -1,19 +1,12 @@
 <nav class="navbar navbar-expand-lg shadow-sm sticky-top">
-
     <div class="container">
-
+      
       
         <a class="navbar-brand" href="../html/index.html">
-            <img
-                src="../css/img/logo-text.png"
-                class="img-fluid"
-                alt="logo"
-                style="width: 150px;"
-            >
+            <img src="../css/img/logo-text.png" class="img-fluid" alt="logo" style="width: 150px;">
         </a>
 
-
-  
+      
         <button
             class="navbar-toggler"
             type="button"
@@ -26,156 +19,89 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-
         <div class="collapse navbar-collapse" id="navbarNav">
-
           
-            <ul class="navbar-nav mx-auto align-items-md-center gap-md-3">
-
+          
+            <ul class="navbar-nav mx-auto align-items-center gap-lg-3">
                 <li class="nav-item">
-                    <a class="nav-link" href="../html/index.html">
-                        Domů
-                    </a>
+                    <a class="nav-link" href="../html/index.html">Domů</a>
                 </li>
-
                 <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        Turnaje
-                    </a>
+                    <a class="nav-link" href="#">Turnaje</a>
                 </li>
-
-             
                 <li class="nav-item d-none" id="zadosti">
-                    <a class="nav-link" href="../html/admin-zadosti.html">
-                        Žádosti
-                    </a>
+                    <a class="nav-link" href="../html/admin-zadosti.html">Žádosti</a>
                 </li>
-
-                  <li class="nav-item d-none" id="vytvoritTurnaj">
-                    <a class="nav-link" href="../html/vytvorit-turnaj.html">
-                        Vytvořit turnaj
-                    </a>
+                <li class="nav-item d-none" id="vytvoritTurnaj">
+                    <a class="nav-link" href="../html/vytvorit-turnaj.html">Vytvořit turnaj</a>
                 </li>
-
             </ul>
 
-
            
-            <ul
-                class="navbar-nav align-items-md-center gap-md-3 d-none"
-                id="authNavbar"
-            >
+            <ul class="navbar-nav align-items-lg-center d-flex flex-column flex-lg-row gap-2 gap-lg-3 mt-3 mt-lg-0 d-none" id="authNavbar">
 
-                <li
-                    id="uzivatel"
-                    class="nav-item d-flex align-items-center justify-content-center d-none"
-                    style="margin-right: 10px;"
-                >
-
-                    <img
-                        src="../css/img/user.svg"
-                        alt="user"
-                        class="img-fluid"
-                    >
-
-                    <span
-                        id="uzivatelJmeno"
-                        class="nav-link uzivatel d-none"
-                    ></span>
-
+            
+                <li id="uzivatel" class="nav-item d-flex align-items-center justify-content-center d-none text-nowrap">
+                    <img src="../css/img/user.svg" alt="user" class="img-fluid">
+                    <span id="uzivatelJmeno" class="nav-link uzivatel d-none"></span>
                 </li>
-
-
               
+                
                 <li class="nav-item">
-                    <a
-                        class="nav-link prihlasit px-3"
-                        id="prihlaseni"
-                        href="../html/login.html"
-                    >
+                    <a class="nav-link prihlasit px-3 text-center" id="prihlaseni" href="../html/login.html">
                         Přihlásit se
                     </a>
                 </li>
-
-
                 
                 <li class="nav-item">
-                    <a
-                        class="nav-link registrovat px-3"
-                        id="registrace"
-                        href="../html/register.html"
-                    >
+                    <a class="nav-link registrovat px-3 text-center" id="registrace" href="../html/register.html">
                         Registrovat se
                     </a>
                 </li>
 
-
-           
+              
                 <li class="nav-item">
-                    <a
-                        class="nav-link prihlasit px-3 d-none"
-                        id="odhlaseni"
-                        href="#"
-                    >
+                    <a class="nav-link prihlasit px-3 text-center d-none" id="odhlaseni" href="#">
                         Odhlásit se
                     </a>
                 </li>
-
-
              
                 <li class="nav-item">
-                    <a
-                        class="nav-link registrovat px-3 d-none"
-                        id="zadost"
-                        href="../html/pozadat-ucitel.html"
-                    >
+                    <a class="nav-link registrovat px-3 text-center d-none" id="zadost" href="../html/pozadat-ucitel.html">
                         Zažádat o roli učitele
                     </a>
                 </li>
 
-<li class="nav-item dropdown d-none" id="notifikace">
-
-    <a
-        class="nav-link position-relative"
-        href="#"
-        id="notifikaceDropdown"
-        role="button"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-    >
-        <img
-            src="../css/img/bell.svg"
-            alt="Notifikace"
-            width="25"
-        >
-
-        <span
-            id="notifikacePocet"
-            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
-        >
-            0
-        </span>
-    </a>
-
-    <ul
-        class="dropdown-menu dropdown-menu-end notifikace-menu"
-        id="notifikaceSeznam"
-        aria-labelledby="notifikaceDropdown"
-    >
-        <li>
-            <span class="dropdown-item-text">
-                Žádné nové notifikace
-            </span>
-        </li>
-    </ul>
-
-</li>
+             
+                <li class="nav-item dropdown text-center d-none" id="notifikace">
+                    <div class="d-inline-block position-relative">
+                        <a
+                            class="nav-link"
+                            href="#"
+                            id="notifikaceDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            style="padding: 0 5px;"
+                        >
+                            <img src="../css/img/bell.svg" alt="Notifikace" width="25">
+                            <span id="notifikacePocet" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.65em; transform: translate(-30%, -30%) !important;">
+                                0
+                            </span>
+                        </a>
+                        
+                        <ul class="dropdown-menu dropdown-menu-end notifikace-menu" id="notifikaceSeznam" aria-labelledby="notifikaceDropdown">
+                            <li>
+                                <span class="dropdown-item-text">
+                                    Žádné nové notifikace
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
 
             </ul>
-
              
         </div>
-
     </div>
-
 </nav>

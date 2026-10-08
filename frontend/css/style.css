@@ -126,6 +126,7 @@ hr {
     opacity: 1;
 }
 
+
 .password-toggle-btn {
     position: absolute;
     right: 15px;
@@ -139,6 +140,22 @@ hr {
     display: flex;
     align-items: center;
     z-index: 5;
+}
+
+.password-toggle-btn + .invalid-feedback {
+    margin-top: 0;
+}
+
+input.is-invalid {
+    background-image: none !important;
+}
+
+.form-control.is-invalid {
+    background-image: none !important;
+}
+
+.invalid-feedback {
+    margin-top: 4px;
 }
 
 .password-toggle-btn:hover {

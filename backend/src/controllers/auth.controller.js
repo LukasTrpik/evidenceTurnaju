@@ -5,15 +5,41 @@ import crypto from "crypto";
 import { posliOverovaciEmail } from "../utils/sendEmail.js";
 
 const register = async (req, res) => {
-    const { jmeno, email, heslo } = req.body;
+    const { jmeno, email, heslo, hesloZnovu } = req.body;
 
     const alreadyExists = await prisma.uzivatel.findUnique({
         where: { email: email },
     });
 
-    if (alreadyExists) {
-        return res.status(400).json({ error: "Uživatel už existuje" });
+    
+    if (heslo !== hesloZnovu) {
+        return res.status(400).json({
+            error: "Hesla se neshodují"
+        });
     }
+
+if (alreadyExists) {
+    if (alreadyExists.emailOveren) {
+        return res.status(400).json({
+            error: "Uživatel už existuje"
+        });
+    }
+
+    const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
+    const vekUctu = Date.now() - alreadyExists.createdAt.getTime();
+
+    if (vekUctu < dvacetCtyriHodin) {
+        return res.status(400).json({
+            error: "Tento email ještě nebyl ověřen. Zkontroluj svou emailovou schránku."
+        });
+    }
+
+    await prisma.uzivatel.delete({
+        where: {
+            id: alreadyExists.id
+        }
+    });
+}
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(heslo, salt);
@@ -128,4 +154,34 @@ const getMe = async (req, res) => {
     });
 };
 
-export {register, login, logout, getMe, overitEmail};
+const checkEmail = async (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({ error: "E-mail je povinný" });
+    }
+
+    try {
+        const uzivatel = await prisma.uzivatel.findUnique({
+            where: { email: email },
+        });
+
+        if (uzivatel) {
+             if (uzivatel.emailOveren) {
+                 return res.json({ available: false, message: "E-mail je již registrován." });
+             } else {
+                 const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
+                 const vekUctu = Date.now() - uzivatel.createdAt.getTime();
+                 if (vekUctu < dvacetCtyriHodin) {
+                     return res.json({ available: false, message: "E-mail čeká na ověření." });
+                 }
+             }
+        }
+        return res.json({ available: true });
+    } catch (error) {
+        console.error("Chyba DB:", error); // Zaloguj chybu pro debugování
+        return res.status(500).json({ error: "Chyba serveru při kontrole e-mailu." });
+    }
+};
+
+export {register, login, logout, getMe, overitEmail, checkEmail};

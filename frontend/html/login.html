@@ -39,14 +39,22 @@
             <h2 class="mt-3">Přihlášení</h2>
         </div>
 
-        <div class="form-floating mt-2">
-            <input type="email" id="email" class="form-control" placeholder="example@gmail.com">
-            <label for="email" class="form-label">E-mail</label>
-        </div>
+    <div class="form-floating mt-2">
+    <input type="email" id="email" class="form-control" placeholder="example@gmail.com">
+    <label for="email" class="form-label">E-mail</label>
+    
 
-   <div class="form-floating mt-2 position-relative">
+    <div id="emailError" class="invalid-feedback"></div>
+</div>
+
+
+<div class="form-floating mt-2 position-relative">
     <input type="password" id="password" class="form-control pe-5" placeholder="password123">
     <label for="password" class="form-label">Heslo</label>
+    
+    
+    <div id="passwordError" class="invalid-feedback"></div>
+    
     <button type="button" id="togglePassword" class="password-toggle-btn">
         <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
