@@ -90,7 +90,8 @@ function pridatTym() {
         </div>
         <div class="row g-2 mb-2">
             <div class="col-sm-7">
-                <input type="text" class="form-control form-control-sm tym-nazev" placeholder="Název týmu" required>
+                <input type="text" class="form-control form-control-sm tym-nazev" placeholder="Název týmu">
+                <div class="invalid-feedback">Toto pole je povinné.</div>
             </div>
             <div class="col-sm-5">
                 <input type="text" class="form-control form-control-sm tym-trida" placeholder="Třída (nepovinné)">
@@ -109,8 +110,8 @@ function pridatHrace(tymDiv) {
     const row = document.createElement("div");
     row.className = "hrac-row";
     row.innerHTML = `
-        <input type="text" class="form-control form-control-sm hrac-jmeno" placeholder="Jméno" required>
-        <input type="text" class="form-control form-control-sm hrac-prijmeni" placeholder="Příjmení" required>
+        <input type="text" class="form-control form-control-sm hrac-jmeno" placeholder="Jméno">
+        <input type="text" class="form-control form-control-sm hrac-prijmeni" placeholder="Příjmení">
         <input type="number" min=1 class="form-control form-control-sm hrac-cislo" placeholder="Č." style="max-width: 70px;">
         <button type="button" class="btn btn-remove small-btn" data-remove-hrac>×</button>
     `;
@@ -214,5 +215,144 @@ document
     .addEventListener("change", aktualizujPostupujiciOptions);
 
 
+
+
+const formular = document.getElementById("formular");
+const formMsg = document.getElementById("formMsg");
+
+function getRequiredInputs() {
+    return [
+        document.getElementById("tNazev"),
+        document.getElementById("tSport"),
+        document.getElementById("tDatum"),
+        ...document.querySelectorAll(".tym-nazev"),
+        ...document.querySelectorAll(".hrac-jmeno"),
+        ...document.querySelectorAll(".hrac-prijmeni")
+    ].filter(Boolean);
+}
+
+
+formular.addEventListener("input", (e) => {
+    if (e.target.classList.contains("is-invalid")) {
+        e.target.classList.remove("is-invalid");
+    }
+});
+
+
+formular.addEventListener("blur", (e) => {
+    const target = e.target;
+    const isRequired = getRequiredInputs().includes(target);
+    if (isRequired) {
+        if (target.value.trim() === "") {
+            target.classList.add("is-invalid");
+        } else {
+            target.classList.remove("is-invalid");
+        }
+    }
+}, true);
+
+
+formular.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    let isValid = true;
+    formMsg.innerHTML = ""; 
+    formMsg.className = "small mb-3 text-danger fw-bold";
+
+    const requiredInputs = getRequiredInputs();
+
+    requiredInputs.forEach(input => {
+        if (input.value.trim() === "") {
+            input.classList.add("is-invalid");
+            isValid = false;
+        } else {
+            input.classList.remove("is-invalid");
+        }
+    });
+
+    const tymyBlocks = document.querySelectorAll(".tym-block");
+    if (tymyBlocks.length < 2) {
+        formMsg.innerHTML += "Turnaj musí obsahovat alespoň 2 týmy.<br>";
+        isValid = false;
+    }
+    
+    if (typ.value === "SKUPINY_PLAYOFF") {
+        if (tymyBlocks.length < 3) {
+        formMsg.innerHTML += "Turnaj musí obsahovat alespoň 3 týmy.<br>";
+        isValid = false;
+    }
+    }
+
+
+    if (!isValid) {
+        formMsg.innerHTML += "Prosím, opravte chyby ve formuláři.";
+        return;
+    }
+
+
+  const turnajData = {
+        nazev: document.getElementById("tNazev").value.trim(),
+        sport: document.getElementById("tSport").value,
+        lokace: document.getElementById("tLokace").value.trim(),
+        datum: new Date(document.getElementById("tDatum").value).toISOString(),
+        typ: document.getElementById("tTyp").value,
+        pocetSkupin: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetSkupin").value) : null,
+        pocetPostupujicich: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetPostupujicich").value) : null,
+        hratOTretiMisto: document.getElementById("tOTretiMisto").checked, 
+        tymy: []
+    };
+
+    tymyBlocks.forEach(tymDiv => {
+        const tymNazev = tymDiv.querySelector(".tym-nazev").value.trim();
+        const tymTrida = tymDiv.querySelector(".tym-trida").value.trim();
+        
+        const soupiska = [];
+        tymDiv.querySelectorAll(".hrac-row").forEach(hracRow => {
+            soupiska.push({
+                jmeno: hracRow.querySelector(".hrac-jmeno").value.trim(),
+                prijmeni: hracRow.querySelector(".hrac-prijmeni").value.trim(),
+                cislo: hracRow.querySelector(".hrac-cislo").value ? Number(hracRow.querySelector(".hrac-cislo").value) : null
+            });
+        });
+
+        turnajData.tymy.push({
+            nazev: tymNazev,
+            trida: tymTrida,
+            soupiska: soupiska
+        });
+    });
+
+   
+    try {
+        formMsg.className = "small mb-3 text-muted fw-bold";
+        formMsg.textContent = "Odesílám data na server...";
+
+        const response = await fetch(`${API_URL}/turnament/create-turnament`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(turnajData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Nastala chyba při vytváření turnaje.");
+        }
+
+        formMsg.className = "small mb-3 text-success fw-bold";
+        formMsg.textContent = "Turnaj byl úspěšně vytvořen! Přesměrovávám...";
+
+        setTimeout(() => {
+            window.location.href = "../html/index.html"; 
+        }, 1500);
+
+    } catch (error) {
+        formMsg.className = "small mb-3 text-danger fw-bold";
+        formMsg.textContent = error.message;
+    }
+});
 
 
