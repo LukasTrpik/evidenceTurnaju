@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import rateLimit from 'express-rate-limit';
 
 
 import { connectDB, disconnectDB } from "./config/db.js";
@@ -15,6 +16,19 @@ import zapasRoutes from "./routes/zapas.routes.js";
 connectDB();
 
 const app = express();
+
+app.set('trust proxy', 1);
+
+const generalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, 
+    max: 100,
+    message: { error: "Příliš mnoho požadavků z vaší IP adresy. Zkuste to prosím znovu za 15 minut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+
+app.use(generalLimiter);
 
 app.use(cors({
     origin: process.env.FRONTEND_ORIGIN,
