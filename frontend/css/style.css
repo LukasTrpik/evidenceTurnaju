@@ -125,8 +125,9 @@ hr {
 .password-toggle-btn {
     position: absolute;
     right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0;
+    height: 58px; 
+    transform: none;
     background: none;
     border: none;
     padding: 4px;
@@ -134,11 +135,17 @@ hr {
     cursor: pointer;
     display: flex;
     align-items: center;
-    z-index: 5;
+    z-index: 100; 
 }
 
 .password-toggle-btn + .invalid-feedback {
     margin-top: 0;
+}
+
+#password.is-invalid, 
+#passwordAgain.is-invalid {
+    background-image: none !important;
+    padding-right: 3rem !important;
 }
 
 input.is-invalid {
@@ -153,9 +160,6 @@ input.is-invalid {
     margin-top: 4px;
 }
 
-.password-toggle-btn:hover {
-    color: var(--modra);
-}
 
 
 
