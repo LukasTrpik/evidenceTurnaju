@@ -1,5 +1,5 @@
 import express from 'express';
-import { createTurnaj, getSporty, getTurnajDetail, getVsechnyTurnaje} from '../controllers/turnaj.controller.js';
+import { createTurnaj, getSporty, getTurnajDetail, getVsechnyTurnaje, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj} from '../controllers/turnaj.controller.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { vypocitejTabulku } from '../controllers/zapas.controller.js';
@@ -13,7 +13,9 @@ router.get("/:id", getTurnajDetail);
 
 
 router.use(authMiddleware);
-
+router.put('/:id/start', requireRole("UCITEL", "ADMIN"), zahajitTurnaj);
+router.put('/:id/end', requireRole("UCITEL", "ADMIN"), ukoncitTurnaj);
 router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), createTurnaj);
+router.delete("/:id", requireRole("UCITEL", "ADMIN"), smazatTurnaj)
 
 export default router;

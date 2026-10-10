@@ -5,6 +5,7 @@
     --pozadi: #faf8f8;
 }
 
+
 /* Poppins */
 
 @font-face {
@@ -475,6 +476,45 @@ input.is-invalid {
             font-weight: 700;
         }
 
+        
+        .kontejnerekKarty {
+    background-color: var(--bila);
+    transition: 0.2s ease;
+}
+
+
+.kontejnerekKarty .card-body,
+.kontejnerekKarty .card-footer {
+    background-color: transparent !important;
+}
+
+
+.kontejnerekKarty:hover {
+    background-color:  #e9e7e7!important;
+    transform: scale(1.01);
+}
+
+
+.btn-filter {
+    background-color: transparent !important;
+    color: #6c757d; 
+    border: 1px solid #ced4da;
+    transition: all 0.2s ease-in-out;
+}
+
+
+.btn-filter:hover {
+    background-color: var(--modra) !important;
+    border-color: var(--modra) !important;
+    color: var(--bila) !important;
+}
+
+
+.btn-filter.active {
+    background-color: var(--cervena) !important; 
+    border-color: var(--cervena) !important;
+    color: var(--bila) !important;
+}
 
 
 @media (max-width: 768px) {

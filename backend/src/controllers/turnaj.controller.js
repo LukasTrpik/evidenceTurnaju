@@ -166,4 +166,47 @@ const getTurnajDetail = async (req, res) => {
     res.status(200).json({ status: "success", data: { turnaj } });
 };
 
-export { createTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty };
+const zahajitTurnaj = async (req, res)=>{
+    const turnaj = await prisma.turnaj.update({
+         where: { id: req.params.id },
+         data: {
+                stav: "PROBIHA"
+            }
+    });
+
+
+     if (!turnaj) {
+        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
+    }
+
+    res.status(200).json({ status: "success", data: { turnaj } });
+};
+
+const ukoncitTurnaj = async (req, res)=>{
+    const turnaj = await prisma.turnaj.update({
+         where: { id: req.params.id },
+        data: {
+                stav: "DOKONCENO"
+            }
+    });
+
+     if (!turnaj) {
+        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
+    }
+
+    res.status(200).json({ status: "success", data: { turnaj } });
+}
+
+const smazatTurnaj = async (req, res) =>{
+    const turnaj = await prisma.turnaj.delete({
+         where: { id: req.params.id },
+    });
+
+     if (!turnaj) {
+        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
+    }
+
+    res.status(200).json({ status: "success", data: { turnaj } });
+}
+
+export { createTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj };
