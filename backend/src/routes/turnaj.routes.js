@@ -13,9 +13,10 @@ router.get("/:id", getTurnajDetail);
 
 
 router.use(authMiddleware);
+
+router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), createTurnaj);
 router.put('/:id/start', requireRole("UCITEL", "ADMIN"), zahajitTurnaj);
 router.put('/:id/end', requireRole("UCITEL", "ADMIN"), ukoncitTurnaj);
-router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), createTurnaj);
-router.delete("/:id", requireRole("UCITEL", "ADMIN"), smazatTurnaj)
+router.delete("/:id", requireRole("UCITEL", "ADMIN"), smazatTurnaj);
 
 export default router;

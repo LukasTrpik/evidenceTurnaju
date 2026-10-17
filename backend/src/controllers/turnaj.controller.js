@@ -93,22 +93,56 @@ const createTurnaj = async (req, res) => {
                 });
             }
 
-            const tymyVeSkupine = await prisma.skupinyTymy.findMany({
+          const tymyVeSkupine = await prisma.skupinyTymy.findMany({
                 where: { skupinaId: skupiny[index].id },
                 include: { tym: true },
             });
 
-            for (let i = 0; i < tymyVeSkupine.length; i++) {
-                for (let j = i + 1; j < tymyVeSkupine.length; j++) {
-                    await prisma.zapasy.create({
-                        data: {
+         
+            const n = tymyVeSkupine.length;
+            let teamIds = tymyVeSkupine.map(t => t.tymId);
+
+          
+            if (n % 2 !== 0) {
+                teamIds.push(null); 
+            }
+
+            const pocetTymuProLos = teamIds.length;
+            const pocetKol = pocetTymuProLos - 1;
+            const zapasuNaKolo = pocetTymuProLos / 2;
+
+            const rozlosovaneZapasy = [];
+
+         
+            for (let kolo = 0; kolo < pocetKol; kolo++) {
+                for (let i = 0; i < zapasuNaKolo; i++) {
+                    const domaciId = teamIds[i];
+                    const hosteId = teamIds[pocetTymuProLos - 1 - i];
+
+                 
+                    if (domaciId !== null && hosteId !== null) {
+                     
+                        const isEvenRound = kolo % 2 === 0;
+                        const tym1Id = isEvenRound ? domaciId : hosteId;
+                        const tym2Id = isEvenRound ? hosteId : domaciId;
+
+                        rozlosovaneZapasy.push({
                             fazeId: skupinovaFaze.id,
                             skupinyId: skupiny[index].id,
-                            tym1Id: tymyVeSkupine[i].tymId,
-                            tym2Id: tymyVeSkupine[j].tymId,
-                        },
-                    });
+                            tym1Id: tym1Id,
+                            tym2Id: tym2Id,
+                            
+                        });
+                    }
                 }
+
+              
+                teamIds.splice(1, 0, teamIds.pop());
+            }
+
+         
+            for (const zapas of rozlosovaneZapasy) {
+                await prisma.zapasy.create({ data: zapas });
             }
         }
     }
@@ -132,6 +166,11 @@ const createTurnaj = async (req, res) => {
 const getVsechnyTurnaje = async (req, res) => {
     const turnaje = await prisma.turnaj.findMany({
         orderBy: { createdAt: "desc" },
+        include: {
+        _count: {
+            select: { tymy: true }
+        }
+    }
     });
     res.status(200).json({ status: "success", data: { turnaje } });
 };
@@ -153,7 +192,7 @@ const getTurnajDetail = async (req, res) => {
                 orderBy: { poradi: "asc" },
                 include: {
                     skupiny: true,
-                    zapasy: { include: { tym1: true, tym2: true } },
+                    zapasy: { include: { tym1: true, tym2: true, sety: true } },
                 },
             },
         },
@@ -209,4 +248,7 @@ const smazatTurnaj = async (req, res) =>{
     res.status(200).json({ status: "success", data: { turnaj } });
 }
 
-export { createTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj };
+
+
+
+export { createTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj};

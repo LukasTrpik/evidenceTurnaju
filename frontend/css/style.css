@@ -517,6 +517,149 @@ input.is-invalid {
 }
 
 
+/* ===== TÝMY A SOUPISKY (Světlý design) ===== */
+.tym-karta { background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px; color: #212529; box-shadow: 0 2px 4px rgba(0,0,0,0.03); transition: transform 0.2s ease, box-shadow 0.2s ease; margin-bottom: 10px; }
+.tym-karta:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+.tym-karta summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; list-style: none; }
+.tym-karta summary::-webkit-details-marker { display: none; }
+.tym-cislo { font-size: 0.85rem; font-weight: 800; color: #0d6efd; }
+.tym-trida { color: #6c757d; font-size: 0.75rem; background: #e9ecef; padding: 2px 6px; border-radius: 4px; }
+.tym-nazev { font-weight: 700; flex: 1; min-width: 0; color: #212529; }
+.tym-soupiska { padding: 12px 16px; border-top: 1px solid #dee2e6; font-size: 0.85rem; background: #f8f9fa; border-radius: 0 0 8px 8px; color: #495057; }
+
+/* ===== SEZNAM ZÁPASŮ (Světlé karty) ===== */
+.zapas-radek { 
+    display: flex; align-items: center; gap: 10px; padding: 14px 16px; 
+    background: #ffffff; border: 1px solid #dee2e6; border-radius: 8px; 
+    color: #212529; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); 
+}
+.zapas-tym { flex: 1; min-width: 0; font-weight: 700; color: #212529; }
+.zapas-tym:last-child { text-align: right; }
+.zapas-stred { display: flex; align-items: center; gap: 8px; }
+
+/* Skóre zápasu - jasné a přehledné */
+.zapas-skore { 
+    font-weight: 800; min-width: 60px; text-align: center; 
+    color: #212529; background: #f1f3f5; padding: 6px 12px; 
+    border-radius: 6px; border: 1px solid #ced4da; font-size: 1.1rem;
+}
+.zapas-skore.text-danger { color: #dc3545 !important; background: #fff5f5; border-color: #f5c6cb; }
+
+/* ===== KONTRAST TLAČÍTEK V ADMIN PANELU (+ a -) ===== */
+/* Zajišťujeme, že tlačítka mínus a plus budou mít perfektně viditelný text i symboly */
+.zapas-radek .btn-outline-light { 
+    background-color: #e9ecef !important; 
+    border-color: #ced4da !important; 
+    color: #212529 !important; 
+    font-weight: bold;
+}
+.zapas-radek .btn-outline-light:hover { 
+    background-color: #dee2e6 !important; 
+    border-color: #adb5bd !important; 
+}
+.zapas-radek .btn-success { background-color: #198754 !important; border-color: #198754 !important; color: #fff !important; }
+.zapas-radek .btn-danger { background-color: #dc3545 !important; border-color: #dc3545 !important; color: #fff !important; }
+
+/* ===== KONEČNÉ UMÍSTĚNÍ – GRID LAYOUT (Styl obrázku č. 4, ale v bílém provedení) ===== */
+#standingsGrid .skupina-karta { background: transparent; border: none; box-shadow: none; padding: 0; }
+#standingsGrid .skupina-tabulka { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; width: 100%; }
+#standingsGrid .skupina-tabulka thead { display: none; }
+#standingsGrid .skupina-tabulka tbody { display: contents; }
+#standingsGrid .skupina-tabulka tr { 
+    display: flex; flex-direction: column; justify-content: center; align-items: center; 
+    background: #ffffff; border: 1px solid #dee2e6; border-radius: 10px; padding: 20px 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center; min-height: 110px;
+}
+#standingsGrid .skupina-tabulka td { border: none; padding: 0; }
+#standingsGrid .skupina-tabulka .tym { margin-top: 8px; font-size: 1.05rem; text-align: center; color: #212529; font-weight: 700; }
+#standingsGrid .skupina-tabulka .tym-trida { display: block; margin-top: 2px; color: #6c757d; font-size: 0.8rem; }
+
+/* Klasické tabulky pro skupiny */
+.skupina-karta { background: #ffffff; border-radius: 10px; padding: 16px; border: 1px solid #dee2e6; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 16px; }
+.skupina-nazev { color: #0d6efd; font-weight: 800; padding: 0 0 10px; text-transform: uppercase; font-size: 0.95rem; border-bottom: 2px solid #0d6efd; margin-bottom: 12px; }
+.skupina-tabulka { width: 100%; border-collapse: collapse; color: #212529; font-size: 0.9rem; }
+.skupina-tabulka th { color: #6c757d; font-weight: 700; font-size: 0.75rem; text-align: center; padding: 8px 6px; border-bottom: 2px solid #dee2e6; text-transform: uppercase; }
+.skupina-tabulka td { text-align: center; padding: 10px 6px; border-bottom: 1px solid #e9ecef; font-weight: 500; }
+.skupina-tabulka tr:last-child td { border-bottom: none; }
+.skupina-tabulka .tym { text-align: left; font-weight: 700; color: #212529; }
+.skupina-tabulka .body { font-weight: 800; color: #0d6efd; font-size: 1rem; }
+
+/* Odznaky medailí a pořadí */
+.poradi-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 6px; background: #e9ecef; color: #495057; font-size: 0.85rem; font-weight: 800; }
+.poradi-badge.postupuje { background: #0d6efd; color: #fff; }
+.poradi-badge.medaile-1 { background: #ffd700; color: #000; box-shadow: 0 2px 4px rgba(255, 215, 0, 0.4); }
+.poradi-badge.medaile-2 { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+.poradi-badge.medaile-3 { background: #d97706; color: #fff; }
+
+/* Světlý pavouk (Bracket) */
+.bracket-container { background-color: #ffffff !important; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; }
+.bracket-match { background-color: #f8f9fa !important; border: 1px solid #dee2e6 !important; border-radius: 6px; }
+.bracket-match::after { border-top: 2px solid #ced4da !important; }
+.bracket-team { color: #212529 !important; font-weight: 600; padding: 8px 12px !important; }
+.bracket-team:not(:last-child) { border-bottom: 1px solid #dee2e6 !important; }
+.bracket-score { color: #495057 !important; background: #ffffff; padding: 2px 8px; border-radius: 4px; border: 1px solid #dee2e6; }
+.bracket-score.text-danger { color: #dc3545 !important; background: #fff5f5; border-color: #f5c6cb; font-weight: 800; }
+.bracket-vitez { font-weight: 800; color: #0d6efd !important; }
+
+.bracket-container {
+            display: flex;
+            overflow-x: auto;
+            padding: 20px 0;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            min-width: 220px;
+            margin-right: 40px;
+            position: relative;
+        }
+        .bracket-match {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .bracket-team {
+            display: flex;
+            justify-content: space-between;
+            color: #212529;
+            font-size: 0.9rem;
+            padding: 6px 0;
+            font-weight: 600;
+        }
+        .bracket-team:not(:last-child) {
+            border-bottom: 1px solid #dee2e6;
+        }
+        .bracket-score {
+            color: #495057;
+            font-weight: bold;
+            background: #ffffff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+        }
+        .bracket-match::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            width: 20px;
+            border-top: 2px solid #ced4da;
+        }
+        .bracket-round:last-child .bracket-match::after {
+            display: none;
+        }
+
+
 @media (max-width: 768px) {
 
     .navbar-nav {

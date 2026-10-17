@@ -208,7 +208,7 @@ function vykresliTurnaje() {
             const sportNazev = sportFormat.charAt(0).toUpperCase() + sportFormat.slice(1);
             const typ = turnaj.typ === "SKUPINY_PLAYOFF" ? "Skupiny" : "Playoff";
             const lokace = turnaj.lokace ? turnaj.lokace : "Nespecifikováno";
-            const pocetTymu = turnaj.tymy ? turnaj.tymy.length : "?";
+            const pocetTymu = turnaj.tymy ? turnaj.tymy.length : (turnaj.pocetTymu ?? turnaj._count?.tymy ?? "?");
             
             const style = getSportDesign(turnaj.sport);
 
@@ -249,15 +249,19 @@ function vykresliTurnaje() {
                     }
                 }
 
+               let upravitTlacitko = jeUkonceny ? "" : `
+                    <button class="d-none btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
+                            style="border-radius: 8px; height: 38px;" 
+                            onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit">
+                        <img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;">
+                    </button>
+                `;
+
                 tlacitkaHtml = `
                     <div class="card-footer border-top-0 pt-3 pb-3 px-3 bg-transparent">
                         <div class="d-flex gap-2 align-items-center">
                             ${hlavniTlacitko}
-                            <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
-                                    style="border-radius: 8px; height: 38px;" 
-                                    onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit">
-                                <img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;">
-                            </button>
+                            ${upravitTlacitko}
                             <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
                                     style="border-radius: 8px; height: 38px;" 
                                     onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat">
@@ -270,7 +274,7 @@ function vykresliTurnaje() {
 
             return `
                 <div class="col">
-                    <div class="card h-100 turnaj-card kontejnerekKarty border-0 shadow-sm" style="overflow: hidden; cursor: pointer; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s;" onclick="window.location.href='/turnaj?id=${turnaj.id}'">
+                    <div class="card h-100 turnaj-card kontejnerekKarty border-0 shadow-sm" style="overflow: hidden; cursor: pointer; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s;" onclick="window.location.href='../html/turnaj-detail.html?id=${turnaj.id}'">
                         
                         <div style="height: 150px; background: ${style.bg}; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                             <img src="${style.silueta}" alt="" style="position: absolute; right: 15%; top: 55%; transform: translateY(-50%); height: 110%; opacity: 0.35; mix-blend-mode: overlay; pointer-events: none;">
@@ -402,9 +406,9 @@ window.otevritModalSmazat = function(id) {
 };
 
 window.upravitTurnaj = function(id) {
-    console.log("Přesměrování na úpravu turnaje ID:", id);
+    
+    window.location.href = `../html/upravit-turnaj.html?id=${id}`; 
 };
-
 const btnSmazani = document.getElementById('btnPotvrditSmazani');
 if (btnSmazani) {
     btnSmazani.addEventListener('click', async function() {
