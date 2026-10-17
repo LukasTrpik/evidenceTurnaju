@@ -19,7 +19,7 @@ const app = express();
 
 
 
-app.use(generalLimiter);
+
 
 app.use(cors({
     origin: process.env.FRONTEND_ORIGIN,
