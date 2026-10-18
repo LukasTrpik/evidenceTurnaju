@@ -119,9 +119,7 @@ async function nactiDataTurnaje() {
         if (nactenyTurnaj.stav === "PROBIHA" || nactenyTurnaj.stav === "DOKONCENO") {
             const blokada = document.getElementById("blokadaZprava");
             if (blokada) {
-                blokada.className = "alert alert-warning mb-3";
-                blokada.textContent = "Turnaj již probíhá nebo skončil. Nelze měnit jeho nastavení ani týmy.";
-                blokada.classList.remove("d-none");
+               window.location.href = "../html/pristup-odepren.html";
             }
             document.querySelector("button[type='submit']").disabled = true;
             document.getElementById("btnPridatTym").disabled = true;
