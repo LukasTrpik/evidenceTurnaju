@@ -120,7 +120,7 @@ async function nactiDataTurnaje() {
             const blokada = document.getElementById("blokadaZprava");
             if (blokada) {
                 blokada.className = "alert alert-warning mb-3";
-                blokada.textContent = "⚠️ Turnaj již probíhá nebo skončil. Nelze měnit jeho nastavení ani týmy.";
+                blokada.textContent = "Turnaj již probíhá nebo skončil. Nelze měnit jeho nastavení ani týmy.";
                 blokada.classList.remove("d-none");
             }
             document.querySelector("button[type='submit']").disabled = true;

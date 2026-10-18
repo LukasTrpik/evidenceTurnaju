@@ -250,7 +250,7 @@ function vykresliTurnaje() {
                 }
 
                let upravitTlacitko = jeUkonceny ? "" : `
-                    <button class="d-none btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
+                    <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
                             style="border-radius: 8px; height: 38px;" 
                             onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit">
                         <img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;">

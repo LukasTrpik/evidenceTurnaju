@@ -8,7 +8,7 @@ async function overitEmail() {
     const token = urlParametry.get("token");
 
     if (!token) {
-        stavIkona.innerHTML = `<img src="img/warning.svg" alt="Chyba" style="width: 60px;">`;
+        stavIkona.innerHTML = `<img src="../css/img/warning.svg" alt="Chyba" style="width: 60px;">`;
         stavZpravy.textContent = "Chybí ověřovací token v odkazu.";
         registerOdkaz.classList.remove("d-none");
         return;

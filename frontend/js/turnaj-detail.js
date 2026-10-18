@@ -463,7 +463,7 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
                 </div>`;
             } 
             else if (jeSetovy) {
-                const labelSetu = sport === "TENIS" ? "Ukončit game" : "Ukončit set";
+                const labelSetu = sport === "TENIS" ? "Ukončit gem" : "Ukončit set";
                 adminPanel = `
                 <div class="mt-3 pt-3 w-100 d-flex justify-content-between align-items-center" style="border-top: 1px solid #363d45;">
                     <div class="d-flex gap-1">
