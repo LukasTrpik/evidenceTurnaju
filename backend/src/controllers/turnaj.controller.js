@@ -342,17 +342,87 @@ const ukoncitTurnaj = async (req, res) => {
 };
  
 const smazatTurnaj = async (req, res) => {
-    const turnaj = await prisma.turnaj.delete({
-        where: { id: req.params.id },
-    });
- 
-    if (!turnaj) {
-        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
-    }
- 
-    res.status(200).json({ status: "success", data: { turnaj } });
-};
+    try {
+        const turnajId = req.params.id;
 
+        const existujiciTurnaj = await prisma.turnaj.findUnique({
+            where: { id: turnajId }
+        });
+
+        if (!existujiciTurnaj) {
+            return res.status(404).json({ error: "Turnaj nebyl nalezen" });
+        }
+
+      
+        if (existujiciTurnaj.vitezTymId) {
+            await prisma.turnaj.update({
+                where: { id: turnajId },
+                data: { vitezTymId: null }
+            });
+        }
+
+  
+        await prisma.$transaction(async (tx) => {
+            
+       
+            const fazeTurnaje = await tx.turnajFaze.findMany({ where: { turnajId } });
+            const fazeIds = fazeTurnaje.map(f => f.id);
+
+            if (fazeIds.length > 0) {
+                
+                const zapasy = await tx.zapasy.findMany({ where: { fazeId: { in: fazeIds } } });
+                const zapasIds = zapasy.map(z => z.id);
+
+                if (zapasIds.length > 0) {
+                  
+                    await tx.zdrojZapasu.deleteMany({
+                        where: { 
+                            OR: [
+                                { cilovyZapasId: { in: zapasIds } }, 
+                                { zdrojovyZapasId: { in: zapasIds } }
+                            ] 
+                        }
+                    });
+                    
+             
+                    await tx.sety.deleteMany({ where: { zapasId: { in: zapasIds } } });
+                }
+                
+                
+                await tx.zapasy.deleteMany({ where: { fazeId: { in: fazeIds } } });
+
+             
+                const skupiny = await tx.skupiny.findMany({ where: { fazeId: { in: fazeIds } } });
+                const skupinyIds = skupiny.map(s => s.id);
+                
+                if (skupinyIds.length > 0) {
+                    await tx.skupinyTymy.deleteMany({ where: { skupinaId: { in: skupinyIds } } });
+                    await tx.skupiny.deleteMany({ where: { fazeId: { in: fazeIds } } });
+                }
+
+                
+                await tx.turnajFaze.deleteMany({ where: { turnajId } });
+            }
+
+            const tymy = await tx.turnajTymy.findMany({ where: { turnajId } });
+            const tymyIds = tymy.map(t => t.id);
+            
+            if (tymyIds.length > 0) {
+                await tx.soupiska.deleteMany({ where: { turnajTymId: { in: tymyIds } } });
+                await tx.turnajTymy.deleteMany({ where: { turnajId } });
+            }
+
+           
+            await tx.turnaj.delete({ where: { id: turnajId } });
+        });
+
+        res.status(200).json({ status: "success", message: "Turnaj byl kompletně smazán." });
+
+    } catch (error) {
+        console.error(error.message || error);
+        res.status(500).json({ error: "Interní chyba serveru při mazání turnaje" });
+    }
+};
 const getVitez = async (req, res) => {
     try {
         const turnaj = await prisma.turnaj.findMany({
