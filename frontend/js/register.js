@@ -4,12 +4,14 @@ const jmeno = document.getElementById("name");
 const email = document.getElementById("email");
 const password = document.getElementById("password");
 const passwordAgain = document.getElementById("passwordAgain");
+const kodUcitele = document.getElementById("kod");
 
 const nameError = document.getElementById("nameError");
 const emailError = document.getElementById("emailError");
 const passwordError = document.getElementById("passwordError"); 
 const passwordAgainError = document.getElementById("passwordAgainError");
 const formMsg = document.getElementById("formMsg");
+const kodError = document.getElementById("kodError");
 
 
 function zobrazChybu(input, errorElement, zprava) {
@@ -27,7 +29,7 @@ const pole = [
     { input: jmeno, error: nameError },
     { input: email, error: emailError },
     { input: password, error: passwordError },
-    { input: passwordAgain, error: passwordAgainError }
+    { input: passwordAgain, error: passwordAgainError },
 ];
 
 pole.forEach(polozka => {
@@ -73,7 +75,9 @@ password.addEventListener("input", () => {
     }
 });
 
-
+kodUcitele.addEventListener("input", () => {
+    odstranChybu(kodUcitele, kodError);
+});
 
 let emailTimeout;
 email.addEventListener("input", () => {
@@ -146,7 +150,8 @@ formular.addEventListener("submit", async (e) => {
                 jmeno: jmeno.value,
                 email: email.value,
                 heslo: password.value,
-                hesloZnovu: passwordAgain.value
+                hesloZnovu: passwordAgain.value,
+                kodUcitele: kodUcitele.value
             })
         });
 
@@ -162,6 +167,12 @@ formular.addEventListener("submit", async (e) => {
                 zobrazChybu(email, emailError, "Tento e-mail ještě nebyl ověřen. Zkontroluj svou schránku.");
                 return;
             }
+            if (data.error === "Zadali jste neplatný kód pro učitele"){
+                zobrazChybu(kodUcitele, kodError, "Zadali jste neplatný kód pro učitele.");
+                return;
+            }
+            
+
             formMsg.textContent = data.error;
             formMsg.className = "text-center small mb-0 text-danger";
             return;

@@ -1,4 +1,5 @@
 import { prisma } from "../config/db.js";
+import crypto from 'crypto';
 
 const vytvoritZadost = async (req, res) => {
     const { zprava } = req.body;
@@ -231,4 +232,38 @@ const oznacNotifikaciJakoPrectenou = async (req, res) => {
     }
 };
 
-export { vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou };
+const vygenerujKod = async (req, res) => {
+    const novyKod = crypto.randomBytes(4).toString("hex").toUpperCase(); 
+
+    const ulozenyKod = await prisma.registracniKod.create({
+        data: { kod: novyKod }
+    });
+
+    res.status(201).json({ status: "success", kod: ulozenyKod.kod });
+};
+
+const getKody = async (req, res) => {
+    try {
+        const kody = await prisma.registracniKod.findMany({
+            where: {
+                pouzito: false
+            },
+            orderBy: {
+                createdAt: "desc"
+            },
+        });
+
+        res.status(200).json({
+            status: "success",
+            data: {
+                kody
+            }
+        });
+    } catch (error) {
+        console.error("Chyba při načítání kódů:", error);
+        res.status(500).json({ error: "Nepodařilo se načíst registrační kódy." });
+    }
+};
+
+
+export { vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody};

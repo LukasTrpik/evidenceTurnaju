@@ -1,6 +1,94 @@
 vyzadujRoli("ADMIN");
 
 
+const generateCode = document.getElementById("generateCode");
+
+generateCode.addEventListener("click", async (e) => {
+    e.preventDefault(); 
+
+    try {
+      
+        const response = await fetch(`${API_URL}/teacher-requests/generovat-kod`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include" 
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Kód se nepodařilo vygenerovat");
+        }
+
+    
+        
+    
+    } catch (error) {
+        console.error("Chyba při generování:", error);
+        alert(error.message);
+    }
+    nactiKody()
+});
+
+async function nactiKody() {
+    const seznam = document.getElementById("seznamKodu");
+    if (!seznam) return;
+
+    try {
+       
+        const response = await fetch(`${API_URL}/teacher-requests/get-codes`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Chyba při načítání kódů");
+        }
+
+        const kody = result.data.kody;
+        seznam.innerHTML = ""; 
+
+        if (kody.length === 0) {
+            seznam.innerHTML = `<li class="list-group-item text-center text-muted py-4">Zatím nejsou k dispozici žádné nepoužité kódy.</li>`;
+            return;
+        }
+
+        
+        kody.forEach(polozka => {
+           
+            const datum = new Date(polozka.createdAt).toLocaleDateString("cs-CZ", {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            seznam.innerHTML += `
+                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <strong class="fs-5 text-primary tracking-widest">${polozka.kod}</strong>
+                        <div class="text-muted small">Vytvořeno: ${datum}</div>
+                    </div>
+                   
+                </li>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Nepodařilo se načíst kódy:", error);
+        seznam.innerHTML = `<li class="list-group-item text-danger text-center">Nepodařilo se načíst kódy.</li>`;
+    }
+}
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    nactiKody();
+});
+
+
 
 function badgeTrida(stav) {
     if (stav === "PRIJMUTA") return "badge-prijmuta";

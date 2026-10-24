@@ -102,6 +102,17 @@ h6,
     color: var(--bila);
 }
 
+.kod-btn {
+    background-color: var(--modra);
+    color: var(--bila);
+    font-weight: 600;
+}
+
+.kod-btn:hover {
+    background-color: var(--cervena);
+    color: var(--bila);
+}
+
 .form-check-input:checked {
     background-color: var(--modra);
     border-color: var(--modra);

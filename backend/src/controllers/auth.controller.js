@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { posliOverovaciEmail } from "../utils/sendEmail.js";
 
 const register = async (req, res) => {
-    const { jmeno, email, heslo, hesloZnovu } = req.body;
+    const { jmeno, email, heslo, hesloZnovu, kodUcitele } = req.body;
 
     const alreadyExists = await prisma.uzivatel.findUnique({
         where: { email: email },
@@ -18,12 +18,26 @@ const register = async (req, res) => {
         });
     }
 
+let roleUzivatele = "UZIVATEL";
+
+if (kodUcitele) {
+    const platnyKod = await prisma.registracniKod.findUnique({
+        where: { kod: kodUcitele }
+    });
+
+    if (!platnyKod || platnyKod.pouzito) {
+        return res.status(400).json({ error: "Zadali jste neplatný nebo již použitý kód pro učitele." });
+    }
+    roleUzivatele = "UCITEL";
+}
+
 if (alreadyExists) {
     if (alreadyExists.emailOveren) {
         return res.status(400).json({
             error: "Uživatel už existuje"
         });
     }
+
 
     const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
     const vekUctu = Date.now() - alreadyExists.createdAt.getTime();
@@ -50,11 +64,20 @@ if (alreadyExists) {
             jmeno,
             email,
             heslo: hashedPassword,
+            role: roleUzivatele,
             overovaciToken,
+            
         },
     });
 
     await posliOverovaciEmail(email, overovaciToken);
+
+if (roleUzivatele === "UCITEL") {
+    await prisma.registracniKod.update({
+        where: { kod: kodUcitele },
+        data: { pouzito: true }
+    });
+}
 
     res.status(201).json({
         result: "success",
@@ -83,6 +106,8 @@ const overitEmail = async (req, res) => {
             overovaciToken: null,
         },
     });
+
+    
 
     res.status(200).json({
         result: "success",
@@ -179,7 +204,7 @@ const checkEmail = async (req, res) => {
         }
         return res.json({ available: true });
     } catch (error) {
-        console.error("Chyba DB:", error); // Zaloguj chybu pro debugování
+        console.error("Chyba DB:", error); 
         return res.status(500).json({ error: "Chyba serveru při kontrole e-mailu." });
     }
 };

@@ -8,17 +8,17 @@ datasource db {
 }
 
 model Uzivatel {
-  id        String   @id @default(uuid())
-  jmeno     String
-  email     String   @unique
-  heslo     String
-  role      Role     @default(UZIVATEL)
+  id             String   @id @default(uuid())
+  jmeno          String
+  email          String   @unique
+  heslo          String
+  role           Role     @default(UZIVATEL)
   emailOveren    Boolean  @default(false)
   overovaciToken String?  @unique
-  createdAt DateTime @default(now())
+  createdAt      DateTime @default(now())
 
-  turnaje Turnaj[]
-  zadosti ZadostUcitel[]
+  turnaje    Turnaj[]
+  zadosti    ZadostUcitel[]
   notifikace Notifikace[]
 }
 
@@ -28,23 +28,22 @@ enum Role {
   ADMIN
 }
 
-
 model Notifikace {
-    id          String   @id @default(uuid())
-    uzivatelId  String
-    typ         TypNotifikace
-    zprava      String
-    prectena    Boolean  @default(false)
-    createdAt   DateTime @default(now())
+  id         String        @id @default(uuid())
+  uzivatelId String
+  typ        TypNotifikace
+  zprava     String
+  prectena   Boolean       @default(false)
+  createdAt  DateTime      @default(now())
 
-    uzivatel Uzivatel @relation(fields: [uzivatelId], references: [id],onDelete: Cascade)
+  uzivatel Uzivatel @relation(fields: [uzivatelId], references: [id], onDelete: Cascade)
 }
 
 enum TypNotifikace {
-    UCITEL_SCHVALEN
-    UCITEL_ZAMITNUT
-    UCITEL_ZADOST
-    SYSTEM
+  UCITEL_SCHVALEN
+  UCITEL_ZAMITNUT
+  UCITEL_ZADOST
+  SYSTEM
 }
 
 model ZadostUcitel {
@@ -62,6 +61,12 @@ enum ZadostStav {
   PROBIHA
   PRIJMUTA
   ODMITNUTA
+}
+model RegistracniKod {
+  id        String   @id @default(uuid())
+  kod       String   @unique
+  pouzito   Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 model Turnaj {
@@ -227,4 +232,3 @@ enum ZdrojTyp {
   VITEZ
   PORAZENY
 }
-
