@@ -227,6 +227,10 @@ input.is-invalid {
     transform: scale(1.05);
 }
 
+#bug:hover{
+    transform: scale(1.05);
+    cursor: pointer;
+}
 
 .prihlasit {
     background-color: var(--modra);

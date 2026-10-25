@@ -1,59 +1,53 @@
-import {prisma} from "../config/db.js";
-import bcrypt, { genSalt, hash } from "bcryptjs";
-import { generateToken } from "../utils/generateJWT.js"
+import { prisma } from "../config/db.js";
+import bcrypt from "bcryptjs";
+import { generateToken } from "../utils/generateJWT.js";
 import crypto from "crypto";
 import { posliOverovaciEmail } from "../utils/sendEmail.js";
 
 const register = async (req, res) => {
-    const { jmeno, email, heslo, hesloZnovu, kodUcitele } = req.body;
+    const { jmeno, email, heslo, kodUcitele } = req.body;
 
     const alreadyExists = await prisma.uzivatel.findUnique({
         where: { email: email },
+        select: { id: true, emailOveren: true, createdAt: true }
     });
 
-    
-    if (heslo !== hesloZnovu) {
-        return res.status(400).json({
-            error: "Hesla se neshodují"
+    let roleUzivatele = "UZIVATEL";
+
+    if (kodUcitele) {
+        const platnyKod = await prisma.registracniKod.findUnique({
+            where: { kod: kodUcitele },
+            select: { id: true, pouzito: true }
         });
-    }
 
-let roleUzivatele = "UZIVATEL";
-
-if (kodUcitele) {
-    const platnyKod = await prisma.registracniKod.findUnique({
-        where: { kod: kodUcitele }
-    });
-
-    if (!platnyKod || platnyKod.pouzito) {
-        return res.status(400).json({ error: "Zadali jste neplatný nebo již použitý kód pro učitele." });
-    }
-    roleUzivatele = "UCITEL";
-}
-
-if (alreadyExists) {
-    if (alreadyExists.emailOveren) {
-        return res.status(400).json({
-            error: "Uživatel už existuje"
-        });
-    }
-
-
-    const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
-    const vekUctu = Date.now() - alreadyExists.createdAt.getTime();
-
-    if (vekUctu < dvacetCtyriHodin) {
-        return res.status(400).json({
-            error: "Tento email ještě nebyl ověřen. Zkontroluj svou emailovou schránku."
-        });
-    }
-
-    await prisma.uzivatel.delete({
-        where: {
-            id: alreadyExists.id
+        if (!platnyKod || platnyKod.pouzito) {
+            return res.status(400).json({ error: "Zadali jste neplatný nebo již použitý kód pro učitele." });
         }
-    });
-}
+        roleUzivatele = "UCITEL";
+    }
+
+    if (alreadyExists) {
+        if (alreadyExists.emailOveren) {
+            return res.status(400).json({
+                error: "Uživatel už existuje"
+            });
+        }
+
+        const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
+        const vekUctu = Date.now() - alreadyExists.createdAt.getTime();
+
+        if (vekUctu < dvacetCtyriHodin) {
+            return res.status(400).json({
+                error: "Tento email ještě nebyl ověřen. Zkontroluj svou emailovou schránku."
+            });
+        }
+
+        await prisma.uzivatel.delete({
+            where: {
+                id: alreadyExists.id
+            }
+        });
+    }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(heslo, salt);
@@ -66,18 +60,22 @@ if (alreadyExists) {
             heslo: hashedPassword,
             role: roleUzivatele,
             overovaciToken,
-            
         },
+        select: {
+            id: true,
+            jmeno: true,
+            email: true
+        }
     });
 
     await posliOverovaciEmail(email, overovaciToken);
 
-if (roleUzivatele === "UCITEL") {
-    await prisma.registracniKod.update({
-        where: { kod: kodUcitele },
-        data: { pouzito: true }
-    });
-}
+    if (roleUzivatele === "UCITEL") {
+        await prisma.registracniKod.update({
+            where: { kod: kodUcitele },
+            data: { pouzito: true }
+        });
+    }
 
     res.status(201).json({
         result: "success",
@@ -93,6 +91,7 @@ const overitEmail = async (req, res) => {
 
     const uzivatel = await prisma.uzivatel.findUnique({
         where: { overovaciToken: token },
+        select: { id: true }
     });
 
     if (!uzivatel) {
@@ -107,8 +106,6 @@ const overitEmail = async (req, res) => {
         },
     });
 
-    
-
     res.status(200).json({
         result: "success",
         data: { message: "Email byl úspěšně ověřen, teď se můžeš přihlásit" },
@@ -117,8 +114,18 @@ const overitEmail = async (req, res) => {
 
 const login = async (req, res) => {
     const { email, heslo, zapamatovat } = req.body;
+    
+    
     const uzivatel = await prisma.uzivatel.findUnique({
         where: { email: email },
+        select: {
+            id: true,
+            jmeno: true,
+            email: true,
+            role: true,
+            heslo: true,
+            emailOveren: true
+        }
     });
 
     if (!uzivatel) {
@@ -165,7 +172,15 @@ const logout = async (req, res) => {
         message: "Odhlášení proběhlo úspěšně",
     });
 };
+
 const getMe = async (req, res) => {
+   
+    if (!req.uzivatel) {
+        return res.status(401).json({ error: "Neautorizovaný přístup" });
+    }
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+
     res.status(200).json({
         status: "success",
         data: {
@@ -182,31 +197,27 @@ const getMe = async (req, res) => {
 const checkEmail = async (req, res) => {
     const { email } = req.body;
 
-    if (!email) {
-        return res.status(400).json({ error: "E-mail je povinný" });
-    }
-
-    try {
-        const uzivatel = await prisma.uzivatel.findUnique({
-            where: { email: email },
-        });
-
-        if (uzivatel) {
-             if (uzivatel.emailOveren) {
-                 return res.json({ available: false, message: "E-mail je již registrován." });
-             } else {
-                 const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
-                 const vekUctu = Date.now() - uzivatel.createdAt.getTime();
-                 if (vekUctu < dvacetCtyriHodin) {
-                     return res.json({ available: false, message: "E-mail čeká na ověření." });
-                 }
-             }
+    const uzivatel = await prisma.uzivatel.findUnique({
+        where: { email: email },
+        select: {
+            id: true,
+            emailOveren: true,
+            createdAt: true
         }
-        return res.json({ available: true });
-    } catch (error) {
-        console.error("Chyba DB:", error); 
-        return res.status(500).json({ error: "Chyba serveru při kontrole e-mailu." });
+    });
+
+    if (uzivatel) {
+         if (uzivatel.emailOveren) {
+             return res.json({ available: false, message: "E-mail je již registrován." });
+         } else {
+             const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
+             const vekUctu = Date.now() - uzivatel.createdAt.getTime();
+             if (vekUctu < dvacetCtyriHodin) {
+                 return res.json({ available: false, message: "E-mail čeká na ověření." });
+             }
+         }
     }
+    return res.json({ available: true });
 };
 
-export {register, login, logout, getMe, overitEmail, checkEmail};
+export { register, login, logout, getMe, overitEmail, checkEmail };

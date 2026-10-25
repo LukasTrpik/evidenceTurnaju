@@ -14,60 +14,42 @@ async function isSigned() {
     const vytvoritTurnaj = document.getElementById("vytvoritTurnaj");
     const notifikace = document.getElementById("notifikace");
 
-    try {
-        const response = await fetch(`${API_URL}/auth/me`, {
-            credentials: "include",
-        });
+  const data = await getAktualnihoUzivatele();
 
-        if (response.ok) {
-            const data = await response.json();
-            const user = data.data.uzivatel;
+    if (data && data.data && data.data.uzivatel) {
+        const user = data.data.uzivatel;
 
-            prihlasitBtn.classList.add("d-none");
-            registrovatBtn.classList.add("d-none");
-            odhlaseniBtn.classList.remove("d-none");
-            uzivatel.classList.remove("d-none");
+        prihlasitBtn.classList.add("d-none");
+        registrovatBtn.classList.add("d-none");
+        odhlaseniBtn.classList.remove("d-none");
+        uzivatel.classList.remove("d-none");
 
-            jmeno.textContent = user.jmeno;
-            jmeno.classList.remove("d-none");
+        jmeno.textContent = user.jmeno;
+        jmeno.classList.remove("d-none");
 
-            pozadatUcitel.classList.add("d-none");
-            zadosti.classList.add("d-none");
-            vytvoritTurnaj.classList.add("d-none");
+        pozadatUcitel.classList.add("d-none");
+        zadosti.classList.add("d-none");
+        vytvoritTurnaj.classList.add("d-none");
 
-            if (user.role === "UZIVATEL") {
-                pozadatUcitel.classList.remove("d-none");
-            }
-
-            if (user.role === "UCITEL") {
-                vytvoritTurnaj.classList.remove("d-none");
-                jmeno.textContent = user.jmeno + " (Učitel)";
-            }
-
-            if (user.role === "ADMIN") {
-                vytvoritTurnaj.classList.remove("d-none");
-                zadosti.classList.remove("d-none");
-                jmeno.textContent = user.jmeno + " (Admin)";
-            }
-
-            notifikace.classList.remove("d-none");
-            getNotifikace();
-
-        } else {
-            prihlasitBtn.classList.remove("d-none");
-            registrovatBtn.classList.remove("d-none");
-            odhlaseniBtn.classList.add("d-none");
-            uzivatel.classList.add("d-none");
-            jmeno.classList.add("d-none");
-            pozadatUcitel.classList.add("d-none");
-            zadosti.classList.add("d-none");
-            vytvoritTurnaj.classList.add("d-none");
-            notifikace.classList.add("d-none");
+        if (user.role === "UZIVATEL") {
+            pozadatUcitel.classList.remove("d-none");
         }
 
-    } catch (error) {
-        console.error("Nepodařilo se ověřit přihlášení:", error);
+        if (user.role === "UCITEL") {
+            vytvoritTurnaj.classList.remove("d-none");
+            jmeno.textContent = user.jmeno + " (Učitel)";
+        }
 
+        if (user.role === "ADMIN") {
+            vytvoritTurnaj.classList.remove("d-none");
+            zadosti.classList.remove("d-none");
+            jmeno.textContent = user.jmeno + " (Admin)";
+        }
+
+        notifikace.classList.remove("d-none");
+        getNotifikace();
+
+    } else {
         prihlasitBtn.classList.remove("d-none");
         registrovatBtn.classList.remove("d-none");
         odhlaseniBtn.classList.add("d-none");
@@ -87,6 +69,8 @@ function napojLogout() {
 
     logout.addEventListener("click", async (event) => {
         event.preventDefault();
+        const puvodniText = logout.textContent;
+        logout.textContent = "Odhlašuji...";
 
         try {
             const response = await fetch(`${API_URL}/auth/logout`, {
@@ -96,10 +80,123 @@ function napojLogout() {
 
             if (response.ok) {
                 window.location.href = "../html/index.html";
+            } else {
+                logout.textContent = puvodniText;
             }
         } catch (error) {
-            console.error("Chyba při odhlašování:", error);
+            logout.textContent = puvodniText;
+            if (typeof ukazGlobalniChybu === "function") {
+                ukazGlobalniChybu("Nepodařilo se odhlásit. Zkontrolujte připojení.");
+            }
         }
     });
 }
 
+
+
+document.addEventListener("input", (e) => {
+    if (e.target.id === "bugNadpis" || e.target.id === "bugPopis") {
+        const errElement = document.getElementById(e.target.id + "Error");
+        
+       
+        if (e.target.value.trim().length > 0 && e.target.value.trim().length < 3) {
+            e.target.classList.add("is-invalid");
+            if (errElement) errElement.textContent = "Text musí mít alespoň 3 znaky.";
+        } else {
+            e.target.classList.remove("is-invalid");
+            if (errElement) errElement.textContent = "";
+        }
+        
+        const msgBox = document.getElementById("bugMsg");
+        if (msgBox) msgBox.textContent = "";
+    }
+});
+
+document.addEventListener("submit", async (e) => {
+    if (e.target && e.target.id === "bugForm") {
+        e.preventDefault();
+        
+        const bugForm = e.target;
+        const nadpisInput = document.getElementById("bugNadpis");
+        const popisInput = document.getElementById("bugPopis");
+        const msgBox = document.getElementById("bugMsg");
+        
+    
+        if (document.querySelectorAll('#bugForm .is-invalid').length > 0 || nadpisInput.value.trim() === "" || popisInput.value.trim() === "") {
+            msgBox.className = "small text-center text-danger mt-2";
+            msgBox.textContent = "Prosím, vyplňte správně všechna pole.";
+            return;
+        }
+
+        const submitBtn = bugForm.querySelector("button[type='submit']");
+        const puvodniText = submitBtn.innerText;
+        submitBtn.innerText = "Odesílám...";
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}/bugs`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    nadpis: nadpisInput.value,
+                    popis: popisInput.value,
+                    strankaUrl: window.location.href 
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+               
+                if (data.errors) {
+                    const mapaPoli = {
+                        "nadpis": { input: nadpisInput, error: document.getElementById("bugNadpisError") },
+                        "popis": { input: popisInput, error: document.getElementById("bugPopisError") }
+                    };
+                    for (const [klic, zprava] of Object.entries(data.errors)) {
+                        if (mapaPoli[klic]) {
+                            mapaPoli[klic].input.classList.add("is-invalid");
+                            mapaPoli[klic].error.textContent = zprava;
+                        }
+                    }
+                    msgBox.textContent = "Opravte vyznačené chyby.";
+                } else {
+                    msgBox.textContent = data.message || "Nepodařilo se odeslat hlášení.";
+                }
+                msgBox.className = "small text-center text-danger mt-2";
+                submitBtn.innerText = puvodniText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+           
+            
+           msgBox.textContent = ""; 
+            submitBtn.innerText = puvodniText;
+            submitBtn.disabled = false;
+            
+         
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Hlášení bylo úspěšně odesláno.", "success");
+            }
+            
+            setTimeout(() => {
+                bugForm.reset();
+                const modal = bootstrap.Modal.getInstance(document.getElementById("bugModal"));
+                if(modal) modal.hide();
+            }, 500);
+
+        } catch (error) {
+            msgBox.className = "small text-center text-danger mt-2";
+            msgBox.textContent = "";
+            submitBtn.innerText = "Odeslat hlášení";
+            submitBtn.disabled = false;
+            
+           
+            if (typeof ukazGlobalniChybu === "function") {
+                ukazGlobalniChybu("Nepodařilo se připojit k serveru. Hlášení nebylo odesláno.");
+            }
+        }
+    }
+});

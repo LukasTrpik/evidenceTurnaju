@@ -4,21 +4,30 @@ async function nactiStatistikyVitezu() {
             credentials: "include",
         });
 
-        if (!response.ok) return;
+        if (!response.ok) {
+            console.error("Nepodařilo se načíst statistiky vítězů:", response.status);
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Nepodařilo se načíst data pro síň slávy.", "danger");
+            }
+            return;
+        }
 
         const data = await response.json();
-        const turnaje = data.data.turnaj; 
+        const turnaje = data?.data?.turnaj || []; 
 
-       
         zobrazPosledniViteze(turnaje);
         zobrazZebricekTrid(turnaje);
 
     } catch (error) {
         console.error("Nepodařilo se načíst data pro síň slávy:", error);
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nastala chyba při komunikaci se serverem.", "danger");
+        }
     }
 };
 
 function formatSport(sport) {
+    if (!sport) return "";
     const text = sport.toLowerCase();
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -34,12 +43,12 @@ function zobrazPosledniViteze(turnaje) {
         return;
     }
 
-    turnaje.forEach((t, index) => {
+    turnaje.forEach((t) => {
         const vitezNazev = t.vitez ? t.vitez.nazev : "Neznámý tým";
         const vitezTrida = t.vitez && t.vitez.trida ? `(${t.vitez.trida})` : "";
 
         tabulka1.innerHTML += `
-        <tr class="align-middle">
+            <tr class="align-middle">
                 <td class="fw-semibold text-dark py-3">${t.nazev}</td>
                 <td><span>${formatSport(t.sport)}</span></td>
                 <td class="py-3"><strong>${vitezNazev}</strong> ${vitezTrida}</td>
@@ -47,7 +56,6 @@ function zobrazPosledniViteze(turnaje) {
         `;
     });
 }
-
 
 function zobrazZebricekTrid(turnaje) {
     const tabulka2 = document.getElementById("tabulkaZeblicekTrid");
@@ -57,7 +65,7 @@ function zobrazZebricekTrid(turnaje) {
 
     const statistikyMap = {};
 
-    turnaje.forEach(t => {
+    (turnaje || []).forEach(t => {
         if (t.vitez && t.vitez.trida) {
             const trida = t.vitez.trida.trim();
             if (trida) {
@@ -75,8 +83,13 @@ function zobrazZebricekTrid(turnaje) {
 
     nejlepsiTridy.sort((a, b) => b.vyhry - a.vyhry); 
 
+    if (nejlepsiTridy.length === 100 && nejlepsiTridy.length === 0) { 
+        tabulka2.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">Zatím žádná data pro žebříček tříd.</td></tr>`;
+        return;
+    }
+
     if (nejlepsiTridy.length === 0) {
-        tabulka2.innerHTML = `<tr><td colspan="3" class="text-center text-muted">Zatím žádná data pro žebříček tříd.</td></tr>`;
+        tabulka2.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">Zatím žádná data pro žebříček tříd.</td></tr>`;
         return;
     }
 
@@ -89,20 +102,18 @@ function zobrazZebricekTrid(turnaje) {
             predchoziVyhry = item.vyhry;
         }
 
-        
-let zobrazeniPozice = `<span class="text-secondary fw-bold">${aktualniPozice}.</span>`;
+        let zobrazeniPozice = `<span class="text-secondary fw-bold">${aktualniPozice}.</span>`;
         
         
         if (aktualniPozice === 1) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/gold-medal.png" alt="Gold" style="width: 24px;"><span class="fw-bold text-dark"></span></div>`;
+            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/gold-medal.png" alt="Gold" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
         } else if (aktualniPozice === 2) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/silver-medal.png" alt="Silver" style="width: 24px;"><span class="fw-bold text-dark"></span></div>`;
+            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/silver-medal.png" alt="Silver" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
         } else if (aktualniPozice === 3) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/bronze-medal.png" alt="Bronze" style="width: 24px;"><span class="fw-bold text-dark"></span></div>`;
+            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/bronze-medal.png" alt="Bronze" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
         }
-        
 
-     const rowClass = aktualniPozice === 1 ? "table-warning bg-opacity-10 align-middle" : "align-middle";
+        const rowClass = aktualniPozice === 1 ? "table-warning bg-opacity-10 align-middle" : "align-middle";
 
         tabulka2.innerHTML += `
             <tr class="${rowClass}">
@@ -113,6 +124,5 @@ let zobrazeniPozice = `<span class="text-secondary fw-bold">${aktualniPozice}.</
         `;
     });
 }
-
 
 nactiStatistikyVitezu();

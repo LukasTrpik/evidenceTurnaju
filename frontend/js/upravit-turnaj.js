@@ -2,6 +2,13 @@ vyzadujRoli("UCITEL", "ADMIN");
 
 let nactenyTurnaj = null;
 
+
+const dnes = new Date().toISOString().split("T")[0];
+const datumInput = document.getElementById("tDatum");
+if (datumInput) {
+    datumInput.setAttribute("min", dnes);
+}
+
 async function getSporty() {
     try {
         const response = await fetch(`${API_URL}/turnament/sports`, {
@@ -53,6 +60,7 @@ function vykresliTymyForm(tymy) {
             <div class="row g-2">
                 <div class="col-sm-8">
                     <input type="text" class="form-control form-control-sm t-nazev-input" placeholder="Název týmu" value="${tym.nazev || ''}" required>
+                    <div class="invalid-feedback">Název týmu je povinný.</div>
                 </div>
                 <div class="col-sm-4">
                     <input type="text" class="form-control form-control-sm t-trida-input" placeholder="Třída (např. 4.A)" value="${tym.trida || ''}">
@@ -140,7 +148,6 @@ async function nactiDataTurnaje() {
             document.getElementById("tOTretiMisto").checked = nactenyTurnaj.hratOTretiMisto ?? nactenyTurnaj.oTretiMisto ?? true;
         }
 
-    
         vykresliTymyForm(nactenyTurnaj.tymy);
 
     } catch (error) {
@@ -159,6 +166,11 @@ const formMsg = document.getElementById("formMsg");
 formular.addEventListener("submit", async (e) => {
     e.preventDefault();
     
+    const submitBtn = formular.querySelector("button[type='submit']");
+    const puvodniText = submitBtn.innerText;
+    submitBtn.innerText = "Ukládám...";
+    submitBtn.disabled = true;
+
     const params = new URLSearchParams(window.location.search);
     const turnajId = params.get("id");
 
@@ -175,6 +187,8 @@ formular.addEventListener("submit", async (e) => {
     if (sbiraneTymy.length < 2) {
         formMsg.className = "small mb-3 text-danger fw-bold";
         formMsg.textContent = "Turnaj musí obsahovat alespoň dva platné týmy.";
+        submitBtn.innerText = puvodniText;
+        submitBtn.disabled = false;
         return;
     }
 
@@ -204,18 +218,77 @@ formular.addEventListener("submit", async (e) => {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error || "Uložení změn se nezdařilo.");
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            document.querySelectorAll('.tym-block').forEach(b => b.classList.remove('border-danger', 'border'));
+            
+            let chybovaZprava = "";
+
+            if (result.errors && typeof result.errors === "object") {
+                Object.entries(result.errors).forEach(([path, message]) => {
+                    if (!message) return;
+                    if (!chybovaZprava) chybovaZprava = message;
+
+                    const parts = path.split('.');
+                    if (parts[0] === "nazev") {
+                        document.getElementById("tNazev")?.classList.add("is-invalid");
+                    } else if (parts[0] === "sport") {
+                        document.getElementById("tSport")?.classList.add("is-invalid");
+                    } else if (parts[0] === "datum") {
+                        document.getElementById("tDatum")?.classList.add("is-invalid");
+                    } else if (parts[0] === "tymy") {
+                        if (parts.length >= 3) {
+                            const tymIndex = parseInt(parts[1], 10);
+                            const tymBlock = document.querySelectorAll(".tym-block")[tymIndex];
+                            if (tymBlock) {
+                                const typPolozky = parts[2];
+                                if (typPolozky === "nazev") {
+                                    tymBlock.querySelector(".t-nazev-input")?.classList.add("is-invalid");
+                                }
+                            }
+                        } else {
+                            document.querySelectorAll(".tym-block").forEach(b => b.classList.add("border", "border-danger"));
+                        }
+                    }
+                });
+            }
+
+            if (!chybovaZprava) {
+                chybovaZprava = result.error || result.message || "Uložení změn se nezdařilo.";
+            }
+
+            formMsg.className = "small mb-3 text-danger fw-bold";
+            formMsg.textContent = chybovaZprava;
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(chybovaZprava, "danger");
+            }
+
+            submitBtn.innerText = puvodniText;
+            submitBtn.disabled = false;
+            return;
         }
 
         formMsg.className = "small mb-3 text-success fw-bold";
         formMsg.textContent = "Změny byly úspěšně uloženy a rozpis přegenerován! Přesměrovávám...";
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Změny byly úspěšně uloženy!", "success");
+        }
 
         setTimeout(() => {
             window.location.href = "../html/turnaje.html"; 
         }, 1500);
 
     } catch (error) {
+        console.error("Chyba při ukládání:", error);
         formMsg.className = "small mb-3 text-danger fw-bold";
-        formMsg.textContent = error.message;
+        formMsg.textContent = "Nepodařilo se připojit k serveru.";
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
+        }
+
+        submitBtn.innerText = puvodniText;
+        submitBtn.disabled = false;
     }
 });

@@ -20,12 +20,24 @@ model Uzivatel {
   turnaje    Turnaj[]
   zadosti    ZadostUcitel[]
   notifikace Notifikace[]
+  bugy BugReport[]
 }
 
 enum Role {
   UZIVATEL
   UCITEL
   ADMIN
+}
+
+model BugReport {
+  id          String   @id @default(uuid())
+  uzivatelId  String?  
+  nadpis      String
+  popis       String
+  strankaUrl  String?
+  createdAt   DateTime @default(now())
+
+  uzivatel    Uzivatel? @relation(fields: [uzivatelId], references: [id], onDelete: SetNull)
 }
 
 model Notifikace {
@@ -44,6 +56,7 @@ enum TypNotifikace {
   UCITEL_ZAMITNUT
   UCITEL_ZADOST
   SYSTEM
+  BUG_REPORT
 }
 
 model ZadostUcitel {

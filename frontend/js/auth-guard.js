@@ -1,35 +1,22 @@
 async function vyzadujRoli(...povoleneRole) {
-    const response = await fetch(`${API_URL}/auth/me`, {
-        credentials: "include",
-    });
+    const data = await getAktualnihoUzivatele();
 
-    if (!response.ok) {
+    if (!data || !data.data || !data.data.uzivatel) {
         window.location.href = "../html/pristup-odepren.html";
         return;
     }
 
-    const data = await response.json();
     const role = data.data.uzivatel.role;
-
     if (!povoleneRole.includes(role)) {
         window.location.href = "../html/pristup-odepren.html";
     }
 }
 
 async function maUzivatelOpraneni(...povoleneRole) {
-    try {
-        const response = await fetch(`${API_URL}/auth/me`, {
-            credentials: "include",
-        });
-
-        if (!response.ok) return false;
-
-        const data = await response.json();
-        const role = data.data.uzivatel.role;
-
-        return povoleneRole.includes(role);
-    } catch (error) {
-        console.error("Chyba při ověřování role:", error);
-        return false;
-    }
+    const data = await getAktualnihoUzivatele();
+    
+    if (!data || !data.data || !data.data.uzivatel) return false;
+    
+    const role = data.data.uzivatel.role;
+    return povoleneRole.includes(role);
 }

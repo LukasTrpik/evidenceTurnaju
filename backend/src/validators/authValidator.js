@@ -1,0 +1,22 @@
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+    jmeno: z.string().min(2, "Jméno musí mít alespoň 2 znaky."),
+    email: z.string().email("Neplatný formát e-mailu."),
+    heslo: z.string().min(6, "Heslo musí mít alespoň 6 znaků."),
+    hesloZnovu: z.string(),
+    kodUcitele: z.string().optional().nullable(),
+}).refine((data) => data.heslo === data.hesloZnovu, {
+    message: "Hesla se neshodují.",
+    path: ["hesloZnovu"],
+});
+
+export const loginSchema = z.object({
+    email: z.string().email("Neplatný formát e-mailu."),
+    heslo: z.string().min(1, "Heslo je povinné."),
+    zapamatovat: z.boolean().optional(),
+});
+
+export const checkEmailSchema = z.object({
+    email: z.string().email("Neplatný formát e-mailu."),
+});

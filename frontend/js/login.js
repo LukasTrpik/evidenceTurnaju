@@ -83,32 +83,48 @@ formular.addEventListener("submit", async(e) => {
     let pamatujCheckbox = document.getElementById("pamatujHeslo");
     let zapamatovat = pamatujCheckbox ? pamatujCheckbox.checked : false;
 
-    try {
+
+const submitBtn = e.target.querySelector("button[type='submit']");
+const puvodniText = submitBtn.innerText;
+submitBtn.innerText = "Zpracovávám...";
+submitBtn.disabled = true;
+  try {
         const response = await fetch(`${API_URL}/auth/login`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify({
-                email: email,
-                heslo: heslo,
-                zapamatovat: zapamatovat,
-            }),
+            body: JSON.stringify({ email, heslo, zapamatovat }),
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            formMsg.textContent = data.error;
+          
+            if (data.errors) {
+                const mapaPoli = {
+                    "email": { input: emailInput, error: emailError },
+                    "heslo": { input: passwordInput, error: passwordError }
+                };
+                
+                for (const [klic, zprava] of Object.entries(data.errors)) {
+                    if (mapaPoli[klic]) {
+                        zobrazChybu(mapaPoli[klic].input, mapaPoli[klic].error, zprava);
+                    }
+                }
+            }
+            
+       
+            formMsg.textContent = data.message || data.error || "Přihlášení se nezdařilo.";
             formMsg.classList.add("text-danger");
+            submitBtn.innerText = puvodniText; 
+            submitBtn.disabled = false;
             return;
         }
 
         window.location.href = "../html/index.html";
 
     } catch (error) {
-        formMsg.textContent = "Nepodařilo se připojit k serveru.";
-        formMsg.classList.add("text-danger");
+        submitBtn.innerText = puvodniText; submitBtn.disabled = false;
+        ukazGlobalniChybu("Nepodařilo se připojit k serveru. Zkontrolujte připojení k internetu.");
     }
 });

@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.routes.js";
 import turnajRoutes from "./routes/turnaj.routes.js";
 import zadostRoutes from "./routes/zadost.routes.js";
 import zapasRoutes from "./routes/zapas.routes.js";
+import bugRoutes from "./routes/bug.routes.js";
 
 
 connectDB();
@@ -34,6 +35,15 @@ app.use("/auth", authRoutes);
 app.use("/turnament", turnajRoutes);
 app.use("/teacher-requests", zadostRoutes);
 app.use("/match", zapasRoutes);
+app.use("/bugs", bugRoutes);
+
+
+app.use((err, req, res, next) => {
+    console.error("Neošetřená chyba:", err);
+    res.status(err.status || 500).json({ 
+        error: err.message || "Interní chyba serveru" 
+    });
+});
 
 const PORT = process.env.PORT || 5001;
 

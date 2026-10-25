@@ -1,4 +1,3 @@
-
 let vsechnyTurnajeData = [];
 let aktivniFiltry = []; 
 let uzivatelMaOpraneni = false;
@@ -92,8 +91,10 @@ async function getVsechnyTurnaje() {
 
         if (!response.ok) {
             container.innerHTML = "";
-            globalMsg.textContent = data.error || "Turnaje se nepodařilo načíst.";
-            globalMsg.className = "text-danger fw-bold text-center mt-3";
+            if (globalMsg) {
+                globalMsg.textContent = data.error || "Turnaje se nepodařilo načíst.";
+                globalMsg.className = "text-danger fw-bold text-center mt-3";
+            }
             return;
         }
 
@@ -109,8 +110,10 @@ async function getVsechnyTurnaje() {
     } catch (error) {
         console.error("Chyba při načítání turnajů:", error);
         container.innerHTML = "";
-        globalMsg.textContent = "Nastala chyba při komunikaci se serverem.";
-        globalMsg.className = "text-danger fw-bold text-center mt-3";
+        if (globalMsg) {
+            globalMsg.textContent = "Nastala chyba při komunikaci se serverem.";
+            globalMsg.className = "text-danger fw-bold text-center mt-3";
+        }
     }
 }
 
@@ -218,7 +221,6 @@ function vykresliTurnaje() {
                 let hlavniTlacitko = "";
                 
                if (jeUkonceny) {
-                  
                     hlavniTlacitko = `<span class="text-muted small flex-grow-1  fst-italic py-1">Turnaj je uzavřen</span>`;
                 } else if (turnaj.stav === "PROBIHA" || turnaj.isOngoing === true) {
                     hlavniTlacitko = `
@@ -406,13 +408,13 @@ window.otevritModalSmazat = function(id) {
 };
 
 window.upravitTurnaj = function(id) {
-    
     window.location.href = `../html/upravit-turnaj.html?id=${id}`; 
 };
+
 const btnSmazani = document.getElementById('btnPotvrditSmazani');
 if (btnSmazani) {
     btnSmazani.addEventListener('click', async function() {
-    if (!vybranyTurnajId) return;
+        if (!vybranyTurnajId) return;
         try {
             const response = await fetch(`${API_URL}/turnament/${vybranyTurnajId}`, {
                 method: 'DELETE',
@@ -421,18 +423,25 @@ if (btnSmazani) {
 
             if (!response.ok) {
                 const data = await response.json();
-                alert(data.error || "Turnaj se nepodařilo smazat.");
+                if (typeof ukazGlobalniToast === "function") {
+                    ukazGlobalniToast(data.error || "Turnaj se nepodařilo smazat.", "danger");
+                }
                 return;
             }
 
-        aktivniModal.hide();
-        getVsechnyTurnaje(); 
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Turnaj byl úspěšně smazán.", "success");
+            }
+
+            aktivniModal.hide();
+            getVsechnyTurnaje(); 
         } catch (error) {
             console.error("Chyba při mazání turnaje:", error);
-            alert("Nastala chyba při komunikaci se serverem.");
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Nastala chyba při komunikaci se serverem.", "danger");
+            }
         }
-    
-});
+    });
 }
 
 document.getElementById('btnPotvrditZahajeni')?.addEventListener('click', async function() {
@@ -447,15 +456,23 @@ document.getElementById('btnPotvrditZahajeni')?.addEventListener('click', async 
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.error || "Turnaj se nepodařilo zahájit.");
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || "Turnaj se nepodařilo zahájit.", "danger");
+            }
             return;
+        }
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Turnaj byl úspěšně zahájen.", "success");
         }
 
         aktivniModal.hide();
         getVsechnyTurnaje(); 
     } catch (error) {
         console.error("Chyba při zahajování turnaje:", error);
-        alert("Nastala chyba při komunikaci se serverem.");
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nastala chyba při komunikaci se serverem.", "danger");
+        }
     }
 });
 
@@ -471,8 +488,14 @@ document.getElementById('btnPotvrditUkonceni')?.addEventListener('click', async 
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.error || "Turnaj se nepodařilo ukončit.");
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || "Turnaj se nepodařilo ukončit.", "danger");
+            }
             return;
+        }
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Turnaj byl úspěšně ukončen.", "success");
         }
 
         aktivniModal.hide();
@@ -480,6 +503,8 @@ document.getElementById('btnPotvrditUkonceni')?.addEventListener('click', async 
 
     } catch (error) {
         console.error("Chyba při ukončování turnaje:", error);
-        alert("Nastala chyba při komunikaci se serverem.");
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nastala chyba při komunikaci se serverem.", "danger");
+        }
     }
 });

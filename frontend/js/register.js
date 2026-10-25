@@ -42,30 +42,42 @@ pole.forEach(polozka => {
             if (polozka.input.id === "email") return;
 
           
-            if (polozka.input.id === "passwordAgain") {
+          if (polozka.input.id === "email") return;
+
+            if (polozka.input.id === "password" && polozka.input.value.length < 6) {
+                zobrazChybu(polozka.input, polozka.error, "Heslo musí mít alespoň 6 znaků.");
+            } else if (polozka.input.id === "name" && polozka.input.value.trim().length < 2) {
+                zobrazChybu(polozka.input, polozka.error, "Jméno musí mít alespoň 2 znaky.");
+            } else if (polozka.input.id === "passwordAgain") {
                 if (passwordAgain.value !== password.value) {
                     zobrazChybu(passwordAgain, passwordAgainError, "Hesla se neshodují.");
                 } else {
                     odstranChybu(passwordAgain, passwordAgainError);
                 }
             } else {
-               
                 odstranChybu(polozka.input, polozka.error);
             }
         }
     });
 });
 
-
-passwordAgain.addEventListener("input", () => {
-    if (passwordAgain.value !== password.value) {
-        zobrazChybu(passwordAgain, passwordAgainError, "Hesla se neshodují.");
+jmeno.addEventListener("input", () => {
+    if (jmeno.value.trim().length > 0 && jmeno.value.trim().length < 2) {
+        zobrazChybu(jmeno, nameError, "Jméno musí mít alespoň 2 znaky.");
     } else {
-        odstranChybu(passwordAgain, passwordAgainError);
+        odstranChybu(jmeno, nameError);
     }
 });
+
 password.addEventListener("input", () => {
    
+    if (password.value.length > 0 && password.value.length < 6) {
+        zobrazChybu(password, passwordError, "Heslo musí mít alespoň 6 znaků.");
+    } else {
+        odstranChybu(password, passwordError);
+    }
+   
+  
     if (passwordAgain.value !== "") {
          if (passwordAgain.value !== password.value) {
             zobrazChybu(passwordAgain, passwordAgainError, "Hesla se neshodují.");
@@ -125,6 +137,7 @@ formular.addEventListener("submit", async (e) => {
     if (document.querySelectorAll('.is-invalid').length > 0) {
          formMsg.textContent = "Prosím, opravte chyby ve formuláři.";
          formMsg.className = "text-center small mb-0 text-danger";
+         submitBtn.innerText = puvodniText; submitBtn.disabled = false;
          return;
     }
     
@@ -139,12 +152,15 @@ formular.addEventListener("submit", async (e) => {
     
     if(jePrazdne) return;
 
-    try {
+const submitBtn = e.target.querySelector("button[type='submit']");
+const puvodniText = submitBtn.innerText;
+submitBtn.innerText = "Zpracovávám...";
+submitBtn.disabled = true;
+   
+try {
         const response = await fetch(`${API_URL}/auth/register`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
             body: JSON.stringify({
                 jmeno: jmeno.value,
@@ -158,30 +174,34 @@ formular.addEventListener("submit", async (e) => {
         const data = await response.json();
 
         if (!response.ok) {
-       
-            if (data.error === "Uživatel už existuje") {
-                zobrazChybu(email, emailError, "Tento e-mail je již registrován.");
-                return;
-            }
-            if (data.error && data.error.includes("email ještě nebyl ověřen")) {
-                zobrazChybu(email, emailError, "Tento e-mail ještě nebyl ověřen. Zkontroluj svou schránku.");
-                return;
-            }
-            if (data.error === "Zadali jste neplatný kód pro učitele"){
-                zobrazChybu(kodUcitele, kodError, "Zadali jste neplatný kód pro učitele.");
-                return;
+            if (data.errors) {
+                const mapaPoli = {
+                    "jmeno": { input: jmeno, error: nameError },
+                    "email": { input: email, error: emailError },
+                    "heslo": { input: password, error: passwordError },
+                    "hesloZnovu": { input: passwordAgain, error: passwordAgainError },
+                    "kodUcitele": { input: kodUcitele, error: kodError }
+                };
+
+                for (const [klic, zprava] of Object.entries(data.errors)) {
+                    if (mapaPoli[klic]) {
+                        zobrazChybu(mapaPoli[klic].input, mapaPoli[klic].error, zprava);
+                    }
+                }
+                formMsg.textContent = "Prosím, opravte chyby vyznačené výše.";
+            } else {
+                formMsg.textContent = data.message || data.error || "Registrace se nezdařila.";
             }
             
-
-            formMsg.textContent = data.error;
             formMsg.className = "text-center small mb-0 text-danger";
+            submitBtn.innerText = puvodniText; submitBtn.disabled = false;
             return;
         }
 
         window.location.href = "../html/cekani.html";
 
     } catch (error) {
-        formMsg.textContent = "Nepodařilo se připojit k serveru.";
-        formMsg.className = "text-center small mb-0 text-danger";
+        submitBtn.innerText = puvodniText; submitBtn.disabled = false;
+        ukazGlobalniChybu("Nepodařilo se připojit k serveru. Zkontrolujte připojení k internetu.");
     }
 });

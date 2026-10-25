@@ -1,7 +1,11 @@
 vyzadujRoli("UCITEL", "ADMIN");
 
 
-
+const dnes = new Date().toISOString().split("T")[0];
+const datumInput = document.getElementById("tDatum");
+if (datumInput) {
+    datumInput.setAttribute("min", dnes);
+}
 
 async function getSporty() {
     try{
@@ -255,6 +259,11 @@ formular.addEventListener("blur", (e) => {
 formular.addEventListener("submit", async (e) => {
     e.preventDefault();
     
+    const submitBtn = formular.querySelector("button[type='submit']");
+    const puvodniText = submitBtn.innerText;
+    submitBtn.innerText = "Ukládám...";
+    submitBtn.disabled = true;
+
     let isValid = true;
     formMsg.innerHTML = ""; 
     formMsg.className = "small mb-3 text-danger fw-bold";
@@ -278,19 +287,19 @@ formular.addEventListener("submit", async (e) => {
     
     if (typ.value === "SKUPINY_PLAYOFF") {
         if (tymyBlocks.length < 3) {
-        formMsg.innerHTML += "Turnaj musí obsahovat alespoň 3 týmy.<br>";
-        isValid = false;
+            formMsg.innerHTML += "Turnaj musí obsahovat alespoň 3 týmy.<br>";
+            isValid = false;
+        }
     }
-    }
-
 
     if (!isValid) {
         formMsg.innerHTML += "Prosím, opravte chyby ve formuláři.";
+        submitBtn.innerText = puvodniText;
+        submitBtn.disabled = false;
         return;
     }
 
-
-  const turnajData = {
+    const turnajData = {
         nazev: document.getElementById("tNazev").value.trim(),
         sport: document.getElementById("tSport").value,
         lokace: document.getElementById("tLokace").value.trim(),
@@ -324,9 +333,6 @@ formular.addEventListener("submit", async (e) => {
 
    
     try {
-        formMsg.className = "small mb-3 text-muted fw-bold";
-        formMsg.textContent = "Odesílám data na server...";
-
         const response = await fetch(`${API_URL}/turnament/create-turnament`, {
             method: "POST",
             headers: {
@@ -338,12 +344,49 @@ formular.addEventListener("submit", async (e) => {
 
         const result = await response.json();
 
-        if (!response.ok) {
-            throw new Error(result.error || "Nastala chyba při vytváření turnaje.");
+     if (!response.ok) {
+            console.log("Struktura chyby z backendu:", result);
+
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            document.querySelectorAll('.tym-block').forEach(b => b.classList.remove('border-danger', 'border'));
+            
+            let chybovaZprava = "";
+
+           
+            if (result.errors && typeof result.errors === "object") {
+                const errorValues = Object.values(result.errors).filter(val => typeof val === "string" && val.trim() !== "");
+                if (errorValues.length > 0) {
+                    chybovaZprava = errorValues[0];
+                }
+            }
+
+            
+            if (!chybovaZprava || chybovaZprava === "Zkontrolujte prosím zadaná data.") {
+                if (result.message && result.message !== "Zkontrolujte prosím zadaná data.") {
+                    chybovaZprava = result.message;
+                } else if (result.error) {
+                    chybovaZprava = result.error;
+                } else {
+                    
+                    chybovaZprava = "Zkontrolujte data ve formuláři. Pro typ Play-off musí být počet týmů mocninou dvou (např. 2, 4, 8, 16).";
+                }
+            }
+
+         
+            formMsg.textContent = chybovaZprava;
+            formMsg.className = "small mb-3 text-danger fw-bold";
+
+            submitBtn.innerText = puvodniText;
+            submitBtn.disabled = false;
+            return;
         }
 
         formMsg.className = "small mb-3 text-success fw-bold";
         formMsg.textContent = "Turnaj byl úspěšně vytvořen! Přesměrovávám...";
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Turnaj byl úspěšně vytvořen!", "success");
+        }
 
         setTimeout(() => {
             window.location.href = "../html/index.html"; 
@@ -351,7 +394,13 @@ formular.addEventListener("submit", async (e) => {
 
     } catch (error) {
         formMsg.className = "small mb-3 text-danger fw-bold";
-        formMsg.textContent = error.message;
+        formMsg.textContent = "Nepodařilo se připojit k serveru.";
+        submitBtn.innerText = puvodniText;
+        submitBtn.disabled = false;
+
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
+        }
     }
 });
 

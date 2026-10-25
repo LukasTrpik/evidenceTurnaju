@@ -1,22 +1,25 @@
 let formular = document.getElementById("formular");
-formular.addEventListener("submit", async(e) =>{
-e.preventDefault();
-let zprava = document.getElementById("zprava").value
 
-  const formMsg = document.getElementById("formMsg");
+formular.addEventListener("submit", async(e) => {
+    e.preventDefault();
+    let zprava = document.getElementById("zprava").value;
+    const formMsg = document.getElementById("formMsg");
+    
+   
+    const submitBtn = formular.querySelector("button[type='submit']");
+    const puvodniText = submitBtn.innerText;
+    submitBtn.innerText = "Odesílám...";
+    submitBtn.disabled = true;
+
     formMsg.textContent = "";
     formMsg.className = "text-center small mb-0";
 
- try {
+    try {
         const response = await fetch(`${API_URL}/teacher-requests`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify({
-                zprava: zprava, 
-            }),
+            body: JSON.stringify({ zprava: zprava }),
         });
 
         const data = await response.json();
@@ -24,19 +27,25 @@ let zprava = document.getElementById("zprava").value
         if (!response.ok) {
             formMsg.textContent = data.error;
             formMsg.classList.add("text-danger");
+            submitBtn.innerText = puvodniText;
+            submitBtn.disabled = false;
             return;
         }
 
-        formMsg.textContent = "Žádost byla úspěšně odeslána";
-        formMsg.classList.add("text-success");
- 
+    
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Žádost byla úspěšně odeslána", "success");
+        }
 
         setTimeout(() => {
             window.location.href = "../html/index.html";
         }, 1500);
 
     } catch (error) {
-        formMsg.textContent = "Nepodařilo se připojit k serveru.";
-        formMsg.classList.add("text-danger");
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
+        }
+        submitBtn.innerText = puvodniText;
+        submitBtn.disabled = false;
     }
 });

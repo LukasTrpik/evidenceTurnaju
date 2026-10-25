@@ -1,15 +1,12 @@
 import { prisma } from "../config/db.js";
 
-const jePocetPlatny = (pocet) => {
-    return pocet >= 2 && (pocet & (pocet - 1)) === 0;
-};
-
 const jsouVsechnySkupinoveZapasyHotove = async (turnajId) => {
     const nedokoncene = await prisma.zapasy.findFirst({
         where: {
             faze: { turnajId: turnajId, typ: "SKUPINOVA" },
             stav: { not: "DOKONCENO" },
         },
+        select: { id: true },
     });
     return nedokoncene === null;
 };
@@ -20,6 +17,7 @@ const posunVysledekDoDalsihoKola = async (zapas) => {
 
     const cekajiciNaVysledek = await prisma.zdrojZapasu.findMany({
         where: { zdrojovyZapasId: zapas.id },
+        select: { id: true, cilovyZapasId: true, strana: true, typ: true },
     });
 
     for (const zdroj of cekajiciNaVysledek) {
@@ -31,6 +29,7 @@ const posunVysledekDoDalsihoKola = async (zapas) => {
         await prisma.zapasy.update({
             where: { id: zdroj.cilovyZapasId },
             data: updateData,
+            select: { id: true },
         });
     }
 };
@@ -38,48 +37,61 @@ const posunVysledekDoDalsihoKola = async (zapas) => {
 const zjistiPostupujici = async (turnajId) => {
     const skupiny = await prisma.skupiny.findMany({
         where: { faze: { turnajId: turnajId } },
+        select: { id: true },
     });
 
     const turnaj = await prisma.turnaj.findUnique({
         where: { id: turnajId },
+        select: { pocetPostupujicich: true },
     });
 
     let postupujiciPoSkupinach = [];
 
     for (const skupina of skupiny) {
-        const zapasy = await prisma.zapasy.findMany({
-            where: { skupinyId: skupina.id, stav: "DOKONCENO" },
-            include: { tym1: true, tym2: true },
+        const skupinaTymy = await prisma.skupinyTymy.findMany({
+            where: { skupinaId: skupina.id },
+            select: {
+                tym: { select: { id: true, nazev: true } }
+            }
         });
 
         const statistiky = {};
-
-        const zajistiTym = (tym) => {
-            if (!statistiky[tym.id]) {
-                statistiky[tym.id] = {
-                    tymId: tym.id, nazev: tym.nazev,
+        skupinaTymy.forEach(st => {
+            if (st.tym) {
+                statistiky[st.tym.id] = {
+                    tymId: st.tym.id, nazev: st.tym.nazev,
                     zapasy: 0, vyhry: 0, remizy: 0, prohry: 0,
                     dano: 0, obdrzeno: 0, body: 0,
                 };
             }
-        };
+        });
+
+        const zapasy = await prisma.zapasy.findMany({
+            where: { skupinyId: skupina.id, stav: "DOKONCENO" },
+            select: {
+                skore1: true,
+                skore2: true,
+                tym1Id: true,
+                tym2Id: true,
+            },
+        });
 
         zapasy.forEach((zapas) => {
-            zajistiTym(zapas.tym1);
-            zajistiTym(zapas.tym2);
             const s1 = statistiky[zapas.tym1Id];
             const s2 = statistiky[zapas.tym2Id];
 
-            s1.zapasy++; s2.zapasy++;
-            s1.dano += zapas.skore1; s1.obdrzeno += zapas.skore2;
-            s2.dano += zapas.skore2; s2.obdrzeno += zapas.skore1;
+            if (s1 && s2) {
+                s1.zapasy++; s2.zapasy++;
+                s1.dano += zapas.skore1; s1.obdrzeno += zapas.skore2;
+                s2.dano += zapas.skore2; s2.obdrzeno += zapas.skore1;
 
-            if (zapas.skore1 > zapas.skore2) {
-                s1.vyhry++; s1.body += 3; s2.prohry++;
-            } else if (zapas.skore2 > zapas.skore1) {
-                s2.vyhry++; s2.body += 3; s1.prohry++;
-            } else {
-                s1.remizy++; s2.remizy++; s1.body += 1; s2.body += 1;
+                if (zapas.skore1 > zapas.skore2) {
+                    s1.vyhry++; s1.body += 3; s2.prohry++;
+                } else if (zapas.skore2 > zapas.skore1) {
+                    s2.vyhry++; s2.body += 3; s1.prohry++;
+                } else {
+                    s1.remizy++; s2.remizy++; s1.body += 1; s2.body += 1;
+                }
             }
         });
 
@@ -91,7 +103,10 @@ const zjistiPostupujici = async (turnajId) => {
 };
 
 const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
-    const turnaj = await prisma.turnaj.findUnique({ where: { id: turnajId } });
+    const turnaj = await prisma.turnaj.findUnique({
+        where: { id: turnajId },
+        select: { hratOTretiMisto: true },
+    });
 
     const pocetPostupujicichZeSkupiny = postupujiciPoSkupinach[0].length;
     const poty = [];
@@ -111,6 +126,7 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
     for (let i = 0; i < fazeNazvy.length; i++) {
         const faze = await prisma.turnajFaze.create({
             data: { turnajId, typ: fazeNazvy[i], poradi: posledniPoradi + i + 1 },
+            select: { id: true },
         });
         vytvoreneFaze[fazeNazvy[i]] = faze;
     }
@@ -124,6 +140,7 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
                 tym1Id: seedList[i].tymId,
                 tym2Id: seedList[T - 1 - i].tymId,
             },
+            select: { id: true },
         });
         aktualniKoloZapasy.push(zapas);
     }
@@ -136,13 +153,18 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
             const zapasA = aktualniKoloZapasy[i * 2];
             const zapasB = aktualniKoloZapasy[i * 2 + 1];
 
-            const novyZapas = await prisma.zapasy.create({ data: { fazeId: faze.id } });
+            const novyZapas = await prisma.zapasy.create({
+                data: { fazeId: faze.id },
+                select: { id: true },
+            });
 
             await prisma.zdrojZapasu.create({
                 data: { cilovyZapasId: novyZapas.id, zdrojovyZapasId: zapasA.id, strana: 1, typ: "VITEZ" },
+                select: { id: true },
             });
             await prisma.zdrojZapasu.create({
                 data: { cilovyZapasId: novyZapas.id, zdrojovyZapasId: zapasB.id, strana: 2, typ: "VITEZ" },
+                select: { id: true },
             });
 
             noveKoloZapasy.push(novyZapas);
@@ -151,14 +173,20 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
         if (kolo === fazeNazvy.length - 1 && turnaj.hratOTretiMisto && aktualniKoloZapasy.length === 2) {
             const o3misto = await prisma.turnajFaze.create({
                 data: { turnajId, typ: "O_TRETI_MISTO", poradi: faze.poradi },
+                select: { id: true },
             });
-            const zapasO3 = await prisma.zapasy.create({ data: { fazeId: o3misto.id } });
+            const zapasO3 = await prisma.zapasy.create({
+                data: { fazeId: o3misto.id },
+                select: { id: true },
+            });
 
             await prisma.zdrojZapasu.create({
                 data: { cilovyZapasId: zapasO3.id, zdrojovyZapasId: aktualniKoloZapasy[0].id, strana: 1, typ: "PORAZENY" },
+                select: { id: true },
             });
             await prisma.zdrojZapasu.create({
                 data: { cilovyZapasId: zapasO3.id, zdrojovyZapasId: aktualniKoloZapasy[1].id, strana: 2, typ: "PORAZENY" },
+                select: { id: true },
             });
         }
 
@@ -168,10 +196,4 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
     return { fazeNazvy };
 };
 
-export {
-    jePocetPlatny,
-    jsouVsechnySkupinoveZapasyHotove,
-    posunVysledekDoDalsihoKola,
-    zjistiPostupujici,
-    vygenerujPlayoff,
-};
+export {jsouVsechnySkupinoveZapasyHotove, posunVysledekDoDalsihoKola, zjistiPostupujici, vygenerujPlayoff,};

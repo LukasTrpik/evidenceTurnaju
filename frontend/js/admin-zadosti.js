@@ -5,9 +5,12 @@ const generateCode = document.getElementById("generateCode");
 
 generateCode.addEventListener("click", async (e) => {
     e.preventDefault(); 
+    
+    const puvodniText = generateCode.innerText;
+    generateCode.innerText = "Generuji...";
+    generateCode.disabled = true;
 
     try {
-      
         const response = await fetch(`${API_URL}/teacher-requests/generovat-kod`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -20,14 +23,19 @@ generateCode.addEventListener("click", async (e) => {
             throw new Error(result.error || "Kód se nepodařilo vygenerovat");
         }
 
-    
-        
-    
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Kód byl úspěšně vygenerován.", "success");
+        }
+
     } catch (error) {
-        console.error("Chyba při generování:", error);
-        alert(error.message);
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast(error.message, "danger");
+        }
     }
-    nactiKody()
+    
+    generateCode.innerText = puvodniText;
+    generateCode.disabled = false;
+    nactiKody();
 });
 
 async function nactiKody() {
@@ -106,94 +114,124 @@ async function nactiZadosti() {
     globalMsg.textContent = "";
     globalMsg.className = "small mb-3";
 
-    const response = await fetch(`${API_URL}/teacher-requests`, {
-        credentials: "include",
-    });
-    const data = await response.json();
+    try {
+        const response = await fetch(`${API_URL}/teacher-requests`, {
+            credentials: "include",
+        });
+        const data = await response.json();
 
-    if (!response.ok) {
+        if (!response.ok) {
+            container.innerHTML = "";
+            globalMsg.textContent = data.error || "Žádosti se nepodařilo načíst.";
+            globalMsg.classList.add("text-danger");
+            return;
+        }
+
+        const zadosti = data.data.zadosti;
+
+        if (zadosti.length === 0) {
+            container.innerHTML = `<p class="text-muted">Žádné žádosti.</p>`;
+            return;
+        }
+
         container.innerHTML = "";
-        globalMsg.textContent = data.error || "Žádosti se nepodařilo načíst.";
-        globalMsg.classList.add("text-danger");
-        return;
-    }
 
-    const zadosti = data.data.zadosti;
+        zadosti.forEach((zadost) => {
+            const card = document.createElement("div");
+            card.className = "zadost-card";
 
-    if (zadosti.length === 0) {
-        container.innerHTML = `<p class="text-muted">Žádné žádosti.</p>`;
-        return;
-    }
+            const akceHtml = zadost.stav === "PROBIHA"
+                ? `
+                    <button class="btn btn-schvalit btn-sm" data-schvalit="${zadost.id}">Schválit</button>
+                    <button class="btn btn-zamitnout btn-sm" data-zamitnout="${zadost.id}">Zamítnout</button>
+                `
+                : "";
 
-    container.innerHTML = "";
-
-    zadosti.forEach((zadost) => {
-        const card = document.createElement("div");
-        card.className = "zadost-card";
-
-        const akceHtml = zadost.stav === "PROBIHA"
-            ? `
-                <button class="btn btn-schvalit btn-sm" data-schvalit="${zadost.id}">Schválit</button>
-                <button class="btn btn-zamitnout btn-sm" data-zamitnout="${zadost.id}">Zamítnout</button>
-            `
-            : "";
-
-        card.innerHTML = `
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                <div>
-                    <strong class="jmeno-text">${zadost.uzivatel.jmeno}</strong>
-                    <div class="text-muted small">${zadost.uzivatel.email}</div>
+            card.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <div>
+                        <strong class="jmeno-text">${zadost.uzivatel.jmeno}</strong>
+                        <div class="text-muted small">${zadost.uzivatel.email}</div>
+                    </div>
+                    <span class="badge badge-stav ${badgeTrida(zadost.stav)}">${zadost.stav}</span>
                 </div>
-                <span class="badge badge-stav ${badgeTrida(zadost.stav)}">${zadost.stav}</span>
-            </div>
 
-            ${zadost.zprava ? `<p class="zprava-text small mb-2">${zadost.zprava}</p>` : `<p class="text-muted small mb-2">Bez zprávy</p>`}
+                ${zadost.zprava ? `<p class="zprava-text small mb-2">${zadost.zprava}</p>` : `<p class="text-muted small mb-2">Bez zprávy</p>`}
 
-            <div class="text-muted small mb-2">Odesláno: ${formatDatum(zadost.createdAt)}</div>
-            ${zadost.vyrizeno ? `<div class="text-muted small mb-2">Vyřízeno: ${formatDatum(zadost.vyrizeno)}</div>` : ""}
+                <div class="text-muted small mb-2">Odesláno: ${formatDatum(zadost.createdAt)}</div>
+                ${zadost.vyrizeno ? `<div class="text-muted small mb-2">Vyřízeno: ${formatDatum(zadost.vyrizeno)}</div>` : ""}
 
-            <div class="d-flex gap-2 mt-2">${akceHtml}</div>
-        `;
+                <div class="d-flex gap-2 mt-2">${akceHtml}</div>
+            `;
 
-        container.appendChild(card);
-    });
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Chyba při načítání žádostí:", error);
+        container.innerHTML = `<p class="text-danger text-center">Nepodařilo se připojit k serveru.</p>`;
+    }
 }
 
 document.getElementById("zadostiList").addEventListener("click", async (e) => {
     const globalMsg = document.getElementById("globalMsg");
 
     if (e.target.matches("[data-schvalit]")) {
-        const id = e.target.dataset.schvalit;
-        const response = await fetch(`${API_URL}/teacher-requests/${id}/approve`, {
-            method: "PUT",
-            credentials: "include",
-        });
-        const data = await response.json();
+        const btn = e.target;
+        btn.innerText = "Zpracovávám...";
+        btn.disabled = true;
+        const id = btn.dataset.schvalit;
+        
+        try {
+            const response = await fetch(`${API_URL}/teacher-requests/${id}/approve`, {
+                method: "PUT",
+                credentials: "include",
+            });
+            const data = await response.json();
 
-        if (!response.ok) {
-            globalMsg.textContent = data.error || "Schválení se nezdařilo.";
-            globalMsg.classList.add("text-danger");
-            return;
+            if (!response.ok) {
+                if (typeof ukazGlobalniToast === "function") ukazGlobalniToast(data.error || "Schválení se nezdařilo.", "danger");
+                btn.innerText = "Schválit";
+                btn.disabled = false;
+                return;
+            }
+            
+            if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Žádost byla schválena.", "success");
+            nactiZadosti();
+        } catch (error) {
+            if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Chyba připojení.", "danger");
+            btn.innerText = "Schválit";
+            btn.disabled = false;
         }
-
-        nactiZadosti();
     }
 
     if (e.target.matches("[data-zamitnout]")) {
-        const id = e.target.dataset.zamitnout;
-        const response = await fetch(`${API_URL}/teacher-requests/${id}/reject`, {
-            method: "PUT",
-            credentials: "include",
-        });
-        const data = await response.json();
+        const btn = e.target;
+        btn.innerText = "Zpracovávám...";
+        btn.disabled = true;
+        const id = btn.dataset.zamitnout;
+        
+        try {
+            const response = await fetch(`${API_URL}/teacher-requests/${id}/reject`, {
+                method: "PUT",
+                credentials: "include",
+            });
+            const data = await response.json();
 
-        if (!response.ok) {
-            globalMsg.textContent = data.error || "Zamítnutí se nezdařilo.";
-            globalMsg.classList.add("text-danger");
-            return;
+            if (!response.ok) {
+                if (typeof ukazGlobalniToast === "function") ukazGlobalniToast(data.error || "Zamítnutí se nezdařilo.", "danger");
+                btn.innerText = "Zamítnout";
+                btn.disabled = false;
+                return;
+            }
+
+            if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Žádost byla zamítnuta.", "success");
+            nactiZadosti();
+        } catch (error) {
+            if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Chyba připojení.", "danger");
+            btn.innerText = "Zamítnout";
+            btn.disabled = false;
         }
-
-        nactiZadosti();
     }
 });
 

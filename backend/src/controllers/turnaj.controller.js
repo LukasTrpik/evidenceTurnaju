@@ -1,67 +1,6 @@
 import { prisma } from "../config/db.js";
-import { jePocetPlatny, vygenerujPlayoff } from "./playoff.helpers.controller.js";
+import {vygenerujPlayoff } from "./playoff.helpers.controller.js";
 import { Sport } from "@prisma/client";
-
-const validujTurnaj = ({ typ, tymy, pocetSkupin, pocetPostupujicich }) => {
-    if (!Array.isArray(tymy) || tymy.length < 2) {
-        return "V turnaji musí být alespoň dva týmy";
-    }
- 
-    for (const tym of tymy) {
-        if (!tym || typeof tym.nazev !== "string" || !tym.nazev.trim()) {
-            return "Každý tým musí mít název";
-        }
- 
-        for (const hrac of tym.soupiska || []) {
-            if (!hrac || typeof hrac.jmeno !== "string" || !hrac.jmeno.trim() || typeof hrac.prijmeni !== "string" || !hrac.prijmeni.trim()) {
-                return `Každý hráč týmu ${tym.nazev} musí mít jméno i příjmení`;
-            }
-        }
-    }
- 
-    if (typ === "PLAYOFF") {
-        if (!jePocetPlatny(tymy.length)) {
-            return "U typu Playoff musí být počet týmů mocnina dvou (2, 4, 8, 16...)";
-        }
-    }
- 
-    if (typ === "SKUPINY_PLAYOFF") {
-        if (!Number.isInteger(pocetSkupin) || pocetSkupin <= 0) {
-            return "Turnaj musí mít alespoň jednu skupinu";
-        }
-        if (pocetSkupin > tymy.length) {
-            return "Počet týmů musí být větší než počet skupin";
-        }
-        if (tymy.length % pocetSkupin !== 0) {
-            return "Počet týmů musí být dělitelný počtem skupin";
-        }
- 
-        const tymuNaSkupinu = tymy.length / pocetSkupin;
-        if (!Number.isInteger(pocetPostupujicich) || pocetPostupujicich < 1 || pocetPostupujicich > tymuNaSkupinu) {
-            return `Z jedné skupiny může postoupit 1 až ${tymuNaSkupinu} týmů`;
-        }
- 
-        const celkemPostupuje = pocetSkupin * pocetPostupujicich;
-        if (!jePocetPlatny(celkemPostupuje)) {
-            return `Počet postupujících (${celkemPostupuje}) musí být mocnina dvou (2, 4, 8...) pro sestavení playoff`;
-        }
-    }
- 
-    return null;
-};
-
-const validujZaklad = ({ nazev, sport, datum }) => {
-    if (typeof nazev !== "string" || !nazev.trim()) {
-        return "Název turnaje nesmí být prázdný";
-    }
-    if (!Object.values(Sport).includes(sport)) {
-        return "Neplatný sport";
-    }
-    if (!datum || Number.isNaN(new Date(datum).getTime())) {
-        return "Neplatné datum";
-    }
-    return null;
-};
 
 const sestavTymyData = (tymy) => tymy.map((tym) => ({
     nazev: tym.nazev.trim(),
@@ -81,6 +20,7 @@ const vygenerujRozpis = async (turnaj) => {
     if (turnaj.typ === "SKUPINY_PLAYOFF") {
         const skupinovaFaze = await prisma.turnajFaze.create({
             data: { turnajId: turnaj.id, typ: "SKUPINOVA", poradi: 1 },
+            select: { id: true }
         });
  
         const skupiny = [];
@@ -90,6 +30,7 @@ const vygenerujRozpis = async (turnaj) => {
                     fazeId: skupinovaFaze.id,
                     nazev: "Skupina " + String.fromCharCode(65 + index),
                 },
+                select: { id: true }
             });
             skupiny.push(vytvorenaSkupina);
         }
@@ -112,7 +53,7 @@ const vygenerujRozpis = async (turnaj) => {
  
             const tymyVeSkupine = await prisma.skupinyTymy.findMany({
                 where: { skupinaId: skupiny[index].id },
-                include: { tym: true },
+                select: { tymId: true }
             });
  
             const n = tymyVeSkupine.length;
@@ -175,19 +116,33 @@ const createTurnaj = async (req, res) => {
         hratOTretiMisto, pocetSkupin, pocetPostupujicich, tymy,
     } = req.body;
  
-    const chyba = validujTurnaj({ typ, tymy, pocetSkupin, pocetPostupujicich });
-    if (chyba) {
-        return res.status(400).json({ error: chyba });
-    }
- 
     const turnaj = await prisma.turnaj.create({
         data: {
-            nazev, sport: sport, lokace, datum, typ, hratOTretiMisto,
+            nazev, sport, lokace, datum: new Date(datum), typ, hratOTretiMisto,
             pocetSkupin, pocetPostupujicich,
             ucitelId: req.uzivatel.id,
             tymy: { create: sestavTymyData(tymy) },
         },
-        include: { tymy: { include: { soupiska: true } } },
+        select: {
+            id: true,
+            nazev: true,
+            sport: true,
+            lokace: true,
+            datum: true,
+            typ: true,
+            stav: true,
+            hratOTretiMisto: true,
+            pocetSkupin: true,
+            pocetPostupujicich: true,
+            tymy: {
+                select: {
+                    id: true,
+                    nazev: true,
+                    trida: true,
+                    soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
+                }
+            }
+        },
     });
  
     await vygenerujRozpis(turnaj);
@@ -195,83 +150,93 @@ const createTurnaj = async (req, res) => {
     res.status(201).json({ status: "success", data: { turnaj } });
 };
  
-
- 
 const upravitTurnaj = async (req, res) => {
-    try {
-        const turnaj = await prisma.turnaj.findUnique({ where: { id: req.params.id } });
+    const turnaj = await prisma.turnaj.findUnique({
+        where: { id: req.params.id },
+        select: { id: true, ucitelId: true, stav: true, typ: true, hratOTretiMisto: true }
+    });
  
-        if (!turnaj) {
-            return res.status(404).json({ error: "Turnaj nebyl nalezen" });
-        }
- 
-        if (req.uzivatel.role !== "ADMIN" && turnaj.ucitelId !== req.uzivatel.id) {
-            return res.status(403).json({ error: "Nemáš oprávnění upravovat tento turnaj" });
-        }
- 
-        const zacalyZapasy = await prisma.zapasy.count({
-            where: { faze: { turnajId: turnaj.id }, stav: { not: "PRIPRAVENO" } },
-        });
- 
-        if (turnaj.stav !== "PRIPRAVUJE_SE" || zacalyZapasy > 0) {
-            return res.status(400).json({ error: "Turnaj už začal nebo skončil, upravit ho nejde" });
-        }
- 
-        const { nazev, sport, lokace, datum, hratOTretiMisto, pocetSkupin, pocetPostupujicich, tymy } = req.body;
-        const typ = turnaj.typ;
- 
-        const chyba = validujZaklad({ nazev, sport, datum }) || validujTurnaj({ typ, tymy, pocetSkupin, pocetPostupujicich });
-        if (chyba) {
-            return res.status(400).json({ error: chyba });
-        }
- 
-        const jeSkupiny = typ === "SKUPINY_PLAYOFF";
- 
-      
-        const upraveny = await prisma.$transaction(async (tx) => {
-            await tx.zdrojZapasu.deleteMany({
-                where: {
-                    OR: [
-                        { cilovyZapas: { faze: { turnajId: turnaj.id } } },
-                        { zdrojovyZapas: { faze: { turnajId: turnaj.id } } },
-                    ],
-                },
-            });
-            await tx.turnajFaze.deleteMany({ where: { turnajId: turnaj.id } });
-            await tx.turnajTymy.deleteMany({ where: { turnajId: turnaj.id } });
- 
-            return tx.turnaj.update({
-                where: { id: turnaj.id },
-                data: {
-                    nazev: nazev.trim(),
-                    sport,
-                    lokace: lokace?.trim() || null,
-                    datum: new Date(datum),
-                    hratOTretiMisto: hratOTretiMisto ?? turnaj.hratOTretiMisto,
-                    pocetSkupin: jeSkupiny ? pocetSkupin : null,
-                    pocetPostupujicich: jeSkupiny ? pocetPostupujicich : null,
-                    tymy: { create: sestavTymyData(tymy) },
-                },
-                include: { tymy: { include: { soupiska: true } } },
-            });
-        }, { timeout: 15000 });
- 
-      
-        await vygenerujRozpis(upraveny);
- 
-        res.status(200).json({ status: "success", data: { turnaj: upraveny } });
-    } catch (error) {
-        console.error("Chyba při úpravě turnaje:", error);
-        res.status(500).json({ error: "Interní chyba serveru" });
+    if (!turnaj) {
+        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
     }
-};
  
-
+    if (req.uzivatel.role !== "ADMIN" && turnaj.ucitelId !== req.uzivatel.id) {
+        return res.status(403).json({ error: "Nemáš oprávnění upravovat tento turnaj" });
+    }
+ 
+    const zacalyZapasy = await prisma.zapasy.count({
+        where: { faze: { turnajId: turnaj.id }, stav: { not: "PRIPRAVENO" } },
+    });
+ 
+    if (turnaj.stav !== "PRIPRAVUJE_SE" || zacalyZapasy > 0) {
+        return res.status(400).json({ error: "Turnaj už začal nebo skončil, upravit ho nejde" });
+    }
+ 
+    const { nazev, sport, lokace, datum, hratOTretiMisto, pocetSkupin, pocetPostupujicich, tymy } = req.body;
+    const typ = turnaj.typ;
+    const jeSkupiny = typ === "SKUPINY_PLAYOFF";
+ 
+    const upraveny = await prisma.$transaction(async (tx) => {
+        await tx.zdrojZapasu.deleteMany({
+            where: {
+                OR: [
+                    { cilovyZapas: { faze: { turnajId: turnaj.id } } },
+                    { zdrojovyZapas: { faze: { turnajId: turnaj.id } } },
+                ],
+            },
+        });
+        await tx.turnajFaze.deleteMany({ where: { turnajId: turnaj.id } });
+        await tx.turnajTymy.deleteMany({ where: { turnajId: turnaj.id } });
+ 
+        return tx.turnaj.update({
+            where: { id: turnaj.id },
+            data: {
+                nazev: nazev.trim(),
+                sport,
+                lokace: lokace?.trim() || null,
+                datum: new Date(datum),
+                hratOTretiMisto: hratOTretiMisto ?? turnaj.hratOTretiMisto,
+                pocetSkupin: jeSkupiny ? pocetSkupin : null,
+                pocetPostupujicich: jeSkupiny ? pocetPostupujicich : null,
+                tymy: { create: sestavTymyData(tymy) },
+            },
+            select: {
+                id: true,
+                nazev: true,
+                sport: true,
+                lokace: true,
+                datum: true,
+                typ: true,
+                stav: true,
+                tymy: {
+                    select: {
+                        id: true,
+                        nazev: true,
+                        trida: true,
+                        soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
+                    }
+                }
+            },
+        });
+    }, { timeout: 15000 });
+ 
+    await vygenerujRozpis(upraveny);
+ 
+    res.status(200).json({ status: "success", data: { turnaj: upraveny } });
+};
  
 const getVsechnyTurnaje = async (req, res) => {
     const turnaje = await prisma.turnaj.findMany({
         orderBy: { createdAt: "desc" },
-        include: {
+        select: {
+            id: true,
+            nazev: true,
+            sport: true,
+            lokace: true,
+            datum: true,
+            typ: true,
+            stav: true,
+            createdAt: true,
             _count: {
                 select: { tymy: true }
             }
@@ -290,33 +255,76 @@ const getSporty = async (req, res) => {
 const getTurnajDetail = async (req, res) => {
     const turnaj = await prisma.turnaj.findUnique({
         where: { id: req.params.id },
-        include: {
-            tymy: { include: { soupiska: true } },
+        select: {
+            id: true,
+            nazev: true,
+            sport: true,
+            lokace: true,
+            datum: true,
+            typ: true,
+            stav: true,
+            hratOTretiMisto: true,
+            pocetSkupin: true,
+            pocetPostupujicich: true,
+            vitezTymId: true,
+            tymy: {
+                select: {
+                    id: true,
+                    nazev: true,
+                    trida: true,
+                    soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
+                }
+            },
             faze: {
                 orderBy: { poradi: "asc" },
-                include: {
-                    skupiny: true,
-                    zapasy: { include: { tym1: true, tym2: true, sety: true } },
+                select: {
+                    id: true,
+                    typ: true,
+                    poradi: true,
+                    skupiny: { 
+                        select: { 
+                            id: true, 
+                            nazev: true,
+                         
+                            skupinyTymy: {
+                                select: {
+                                    tym: { select: { id: true, nazev: true, trida: true } }
+                                }
+                            }
+                        } 
+                    },
+                    zapasy: {
+                        select: {
+                            id: true,
+                            stav: true,
+                            skore1: true,
+                            skore2: true,
+                            casZapasu: true,
+                            skupinyId: true,
+                            tym1Id: true,
+                            tym2Id: true,
+                            tym1: { select: { id: true, nazev: true } },
+                            tym2: { select: { id: true, nazev: true } },
+                            sety: { select: { id: true, cislo: true, skore1: true, skore2: true } }
+                        }
+                    },
                 },
             },
         },
     });
- 
+
     if (!turnaj) {
         return res.status(404).json({ error: "Turnaj nebyl nalezen" });
     }
- 
+
     res.status(200).json({ status: "success", data: { turnaj } });
 };
- 
-
  
 const zahajitTurnaj = async (req, res) => {
     const turnaj = await prisma.turnaj.update({
         where: { id: req.params.id },
-        data: {
-            stav: "PROBIHA"
-        }
+        data: { stav: "PROBIHA" },
+        select: { id: true, stav: true }
     });
  
     if (!turnaj) {
@@ -329,9 +337,8 @@ const zahajitTurnaj = async (req, res) => {
 const ukoncitTurnaj = async (req, res) => {
     const turnaj = await prisma.turnaj.update({
         where: { id: req.params.id },
-        data: {
-            stav: "DOKONCENO"
-        }
+        data: { stav: "DOKONCENO" },
+        select: { id: true, stav: true }
     });
  
     if (!turnaj) {
@@ -342,102 +349,87 @@ const ukoncitTurnaj = async (req, res) => {
 };
  
 const smazatTurnaj = async (req, res) => {
-    try {
-        const turnajId = req.params.id;
+    const turnajId = req.params.id;
 
-        const existujiciTurnaj = await prisma.turnaj.findUnique({
-            where: { id: turnajId }
-        });
+    const existujiciTurnaj = await prisma.turnaj.findUnique({
+        where: { id: turnajId },
+        select: { id: true, vitezTymId: true }
+    });
 
-        if (!existujiciTurnaj) {
-            return res.status(404).json({ error: "Turnaj nebyl nalezen" });
-        }
-
-      
-        if (existujiciTurnaj.vitezTymId) {
-            await prisma.turnaj.update({
-                where: { id: turnajId },
-                data: { vitezTymId: null }
-            });
-        }
-
+    if (!existujiciTurnaj) {
+        return res.status(404).json({ error: "Turnaj nebyl nalezen" });
+    }
   
-        await prisma.$transaction(async (tx) => {
-            
-       
-            const fazeTurnaje = await tx.turnajFaze.findMany({ where: { turnajId } });
-            const fazeIds = fazeTurnaje.map(f => f.id);
-
-            if (fazeIds.length > 0) {
-                
-                const zapasy = await tx.zapasy.findMany({ where: { fazeId: { in: fazeIds } } });
-                const zapasIds = zapasy.map(z => z.id);
-
-                if (zapasIds.length > 0) {
-                  
-                    await tx.zdrojZapasu.deleteMany({
-                        where: { 
-                            OR: [
-                                { cilovyZapasId: { in: zapasIds } }, 
-                                { zdrojovyZapasId: { in: zapasIds } }
-                            ] 
-                        }
-                    });
-                    
-             
-                    await tx.sety.deleteMany({ where: { zapasId: { in: zapasIds } } });
-                }
-                
-                
-                await tx.zapasy.deleteMany({ where: { fazeId: { in: fazeIds } } });
-
-             
-                const skupiny = await tx.skupiny.findMany({ where: { fazeId: { in: fazeIds } } });
-                const skupinyIds = skupiny.map(s => s.id);
-                
-                if (skupinyIds.length > 0) {
-                    await tx.skupinyTymy.deleteMany({ where: { skupinaId: { in: skupinyIds } } });
-                    await tx.skupiny.deleteMany({ where: { fazeId: { in: fazeIds } } });
-                }
-
-                
-                await tx.turnajFaze.deleteMany({ where: { turnajId } });
-            }
-
-            const tymy = await tx.turnajTymy.findMany({ where: { turnajId } });
-            const tymyIds = tymy.map(t => t.id);
-            
-            if (tymyIds.length > 0) {
-                await tx.soupiska.deleteMany({ where: { turnajTymId: { in: tymyIds } } });
-                await tx.turnajTymy.deleteMany({ where: { turnajId } });
-            }
-
-           
-            await tx.turnaj.delete({ where: { id: turnajId } });
+    if (existujiciTurnaj.vitezTymId) {
+        await prisma.turnaj.update({
+            where: { id: turnajId },
+            data: { vitezTymId: null },
+            select: { id: true }
         });
-
-        res.status(200).json({ status: "success", message: "Turnaj byl kompletně smazán." });
-
-    } catch (error) {
-        console.error(error.message || error);
-        res.status(500).json({ error: "Interní chyba serveru při mazání turnaje" });
     }
+
+    await prisma.$transaction(async (tx) => {
+        const fazeTurnaje = await tx.turnajFaze.findMany({ where: { turnajId }, select: { id: true } });
+        const fazeIds = fazeTurnaje.map(f => f.id);
+
+        if (fazeIds.length > 0) {
+            const zapasy = await tx.zapasy.findMany({ where: { fazeId: { in: fazeIds } }, select: { id: true } });
+            const zapasIds = zapasy.map(z => z.id);
+
+            if (zapasIds.length > 0) {
+                await tx.zdrojZapasu.deleteMany({
+                    where: { 
+                        OR: [
+                            { cilovyZapasId: { in: zapasIds } }, 
+                            { zdrojovyZapasId: { in: zapasIds } }
+                        ] 
+                    }
+                });
+                await tx.sety.deleteMany({ where: { zapasId: { in: zapasIds } } });
+            }
+            
+            await tx.zapasy.deleteMany({ where: { fazeId: { in: fazeIds } } });
+
+            const skupiny = await tx.skupiny.findMany({ where: { fazeId: { in: fazeIds } }, select: { id: true } });
+            const skupinyIds = skupiny.map(s => s.id);
+            
+            if (skupinyIds.length > 0) {
+                await tx.skupinyTymy.deleteMany({ where: { skupinaId: { in: skupinyIds } } });
+                await tx.skupiny.deleteMany({ where: { fazeId: { in: fazeIds } } });
+            }
+
+            await tx.turnajFaze.deleteMany({ where: { turnajId } });
+        }
+
+        const tymy = await tx.turnajTymy.findMany({ where: { turnajId }, select: { id: true } });
+        const tymyIds = tymy.map(t => t.id);
+        
+        if (tymyIds.length > 0) {
+            await tx.soupiska.deleteMany({ where: { turnajTymId: { in: tymyIds } } });
+            await tx.turnajTymy.deleteMany({ where: { turnajId } });
+        }
+
+        await tx.turnaj.delete({ where: { id: turnajId } });
+    });
+
+    res.status(200).json({ status: "success", message: "Turnaj byl kompletně smazán." });
 };
+
 const getVitez = async (req, res) => {
-    try {
-        const turnaj = await prisma.turnaj.findMany({
-            where: { stav: "DOKONCENO" }, 
-            orderBy: { createdAt: "desc" },
-            include: {
-                vitez: true 
+    const turnaj = await prisma.turnaj.findMany({
+        where: { stav: "DOKONCENO" }, 
+        orderBy: { createdAt: "desc" },
+        select: {
+            id: true,
+            nazev: true,
+            sport: true,
+            datum: true,
+            vitez: {
+                select: { id: true, nazev: true, trida: true }
             }
-        });
-        res.status(200).json({ status: "success", data: { turnaj } });
-    } catch (error) {
-        console.error("Chyba při načítání vítězů:", error);
-        res.status(500).json({ error: "Interní chyba serveru" });
-    }
+        }
+    });
+    res.status(200).json({ status: "success", data: { turnaj } });
 };
 
- 
 export { createTurnaj, upravitTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez };

@@ -2,6 +2,9 @@ import express from 'express';
 import {login, logout, register, overitEmail, getMe, checkEmail} from "../controllers/auth.controller.js";
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import rateLimit from 'express-rate-limit';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { validateRequest } from '../middleware/validateRequests.js';
+import { registerSchema, loginSchema, checkEmailSchema } from '../validators/authValidator.js';
 
 const router = express.Router();
 
@@ -13,13 +16,13 @@ const authLimiter = rateLimit({
     message: { error: "Příliš mnoho pokusů o přihlášení/registraci. Zkuste to za 15 minut." }
 });
 
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
-router.get("/validate/:token", overitEmail);
+router.post("/register", authLimiter, validateRequest(registerSchema), asyncHandler(register));
+router.post("/login", authLimiter, validateRequest(loginSchema), asyncHandler(login));
+router.post("/check-email", validateRequest(checkEmailSchema), asyncHandler(checkEmail));
 
-router.post("/logout", logout);
-router.get("/me", authMiddleware, getMe);
-router.post("/check-email", checkEmail);
+router.get("/validate/:token", asyncHandler(overitEmail));
+router.post("/logout", asyncHandler(logout));
+router.get("/me", authMiddleware, asyncHandler(getMe));
 
 
 export default router;

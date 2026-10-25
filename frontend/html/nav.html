@@ -33,7 +33,7 @@
                     <a class="nav-link" href="../html/statistiky.html">Síň slávy</a>
                 </li>
                 <li class="nav-item d-none" id="zadosti">
-                    <a class="nav-link" href="../html/admin-zadosti.html">Žádosti</a>
+                    <a class="nav-link" href="../html/admin-zadosti.html">Dashboard</a>
                 </li>
                 <li class="nav-item d-none" id="vytvoritTurnaj">
                     <a class="nav-link" href="../html/vytvorit-turnaj.html">Vytvořit turnaj</a>
@@ -81,13 +81,14 @@
                 <li class="nav-item dropdown text-center d-none" id="notifikace">
                     
                     <a
-                        class="nav-link"
-                        href="#"
-                        id="notifikaceDropdown"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                        style="padding: 0 5px;"
+                    class="nav-link"
+                    href="#"
+                    id="notifikaceDropdown"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                    style="padding: 0 5px;"
                     >
                       
                         <span class="position-relative d-inline-block">
@@ -110,7 +111,59 @@
                 </li>
 
             </ul>
-             
+            <div class="d-flex justify-content-center mt-3 mt-lg-0 ms-lg-5">
+            <a class="nav-link" id="bug" data-bs-toggle="modal" data-bs-target="#bugModal" style="cursor: pointer;">
+                <img src="../css/img/bug.svg" alt="Bug report" width="33">
+            </a>
         </div>
+    
+        </div>
+         
+       
     </div>
+    
 </nav>
+
+
+<div class="modal fade" id="bugModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Nahlásit chybu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+        <form id="bugForm">
+        <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label small">Co se pokazilo?</label>
+            <input type="text" class="form-control" id="bugNadpis" placeholder="Např. Nejde smazat turnaj">
+            <div class="invalid-feedback" id="bugNadpisError"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label small">Popis chyby</label>
+            <textarea class="form-control" id="bugPopis" rows="3" placeholder="Detailní popis chyby"></textarea>
+            <div class="invalid-feedback" id="bugPopisError"></div>
+        </div>
+        <div id="bugMsg" class="small text-center mt-2"></div>
+        </div>
+          <div class="modal-footer border-0">
+            <button type="submit" class="btn registrovat w-100">Odeslat hlášení</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
+  <div id="globalToast" class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage">
+        Nepodařilo se připojit k serveru.
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Zavřít"></button>
+    </div>
+  </div>
+</div>
+
+
+   

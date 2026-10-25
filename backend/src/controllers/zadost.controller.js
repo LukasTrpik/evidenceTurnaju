@@ -5,11 +5,13 @@ const vytvoritZadost = async (req, res) => {
     const { zprava } = req.body;
     const uzivatelId = req.uzivatel.id;
 
+
     const existujiciZadost = await prisma.zadostUcitel.findFirst({
         where: {
             uzivatelId: uzivatelId,
             stav: "PROBIHA",
         },
+        select: { id: true }
     });
 
     if (existujiciZadost) {
@@ -18,54 +20,62 @@ const vytvoritZadost = async (req, res) => {
         });
     }
 
+  
     const vytvorenaZadost = await prisma.zadostUcitel.create({
         data: {
             uzivatelId,
             zprava,
         },
+        select: {
+            id: true,
+            zprava: true,
+            stav: true,
+            createdAt: true
+        }
     });
 
-const admini = await prisma.uzivatel.findMany({
-    where: {
-        role: "ADMIN",
-    },
-    select: {
-        id: true,
-    },
-});
+   
+    const admini = await prisma.uzivatel.findMany({
+        where: { role: "ADMIN" },
+        select: { id: true },
+    });
 
-const notifikace = await prisma.notifikace.createMany({
-    data: admini.map(admin => ({
-        uzivatelId: admin.id,
-        typ: "UCITEL_ZADOST",
-        zprava: `Uživatel ${req.uzivatel.jmeno} vytvořil novou žádost o roli učitele.`,
-        prectena: false,
-    })),
-});
-
+    const notifikace = await prisma.notifikace.createMany({
+        data: admini.map(admin => ({
+            uzivatelId: admin.id,
+            typ: "UCITEL_ZADOST",
+            zprava: `Uživatel ${req.uzivatel.jmeno} vytvořil novou žádost o roli učitele.`,
+            prectena: false,
+        })),
+    });
 
     return res.status(201).json({
         result: "success",
         data: { 
             zadost: vytvorenaZadost,
             notifikace: notifikace
-           
-         },
+        },
     });
 };
 
 const getZadosti = async (req, res) => {
+    
     const zadosti = await prisma.zadostUcitel.findMany({
-        include: {
+        orderBy: {
+            createdAt: "desc"
+        },
+        select: {
+            id: true,
+            zprava: true,
+            stav: true,
+            createdAt: true,
+            vyrizeno: true,
             uzivatel: {
                 select: {
                     jmeno: true,
                     email: true,
                 },
             },
-        },
-        orderBy: {
-            createdAt: "desc"
         },
     });
 
@@ -77,9 +87,8 @@ const getZadosti = async (req, res) => {
 
 const schvalitZadost = async (req, res) => {
     const zadost = await prisma.zadostUcitel.findUnique({
-        where: {
-            id: req.params.id,
-        },
+        where: { id: req.params.id },
+        select: { id: true, uzivatelId: true, stav: true }
     });
 
     if (!zadost) {
@@ -89,31 +98,28 @@ const schvalitZadost = async (req, res) => {
     }
 
     const updateStav = await prisma.zadostUcitel.update({
-        where: {
-            id: req.params.id,
-        },
+        where: { id: req.params.id },
         data: {
             stav: "PRIJMUTA",
             vyrizeno: new Date(),
         },
+        select: { id: true, stav: true, vyrizeno: true }
     });
 
     const updateRole = await prisma.uzivatel.update({
-        where: {
-            id: zadost.uzivatelId,
-        },
-        data: {
-            role: "UCITEL",
-        },
+        where: { id: zadost.uzivatelId },
+        data: { role: "UCITEL" },
+        select: { id: true, role: true }
     });
 
-   const notifikace = await prisma.notifikace.create({
-    data: {
-        uzivatelId: zadost.uzivatelId,
-        typ: "UCITEL_SCHVALEN",
-        zprava: "Vaše žádost o roli učitele byla schválena."
-    }
-});
+    const notifikace = await prisma.notifikace.create({
+        data: {
+            uzivatelId: zadost.uzivatelId,
+            typ: "UCITEL_SCHVALEN",
+            zprava: "Vaše žádost o roli učitele byla schválena."
+        },
+        select: { id: true, zprava: true }
+    });
 
     return res.status(200).json({
         result: "success",
@@ -127,9 +133,8 @@ const schvalitZadost = async (req, res) => {
 
 const zamitnoutZadost = async (req, res) => {
     const zadost = await prisma.zadostUcitel.findUnique({
-        where: {
-            id: req.params.id,
-        },
+        where: { id: req.params.id },
+        select: { id: true, uzivatelId: true }
     });
 
     if (!zadost) {
@@ -139,22 +144,22 @@ const zamitnoutZadost = async (req, res) => {
     }
 
     const updateStav = await prisma.zadostUcitel.update({
-        where: {
-            id: req.params.id,
-        },
+        where: { id: req.params.id },
         data: {
             stav: "ODMITNUTA",
             vyrizeno: new Date(),
         },
+        select: { id: true, stav: true, vyrizeno: true }
     });
 
     const notifikace = await prisma.notifikace.create({
-    data: {
-        uzivatelId: zadost.uzivatelId,
-        typ: "UCITEL_ZAMITNUT",
-        zprava: "Vaše žádost o roli učitele byla zamítnuta."
-    }
-});
+        data: {
+            uzivatelId: zadost.uzivatelId,
+            typ: "UCITEL_ZAMITNUT",
+            zprava: "Vaše žádost o roli učitele byla zamítnuta."
+        },
+        select: { id: true, zprava: true }
+    });
 
     return res.status(200).json({
         result: "success",
@@ -166,104 +171,81 @@ const zamitnoutZadost = async (req, res) => {
 };
 
 const getNotifikace = async (req, res) => {
-
     const notifikace = await prisma.notifikace.findMany({
-        where: {
-            uzivatelId: req.uzivatel.id
-        },
-        orderBy: {
-            createdAt: "desc"
-        },
-        take: 20
+        where: { uzivatelId: req.uzivatel.id },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+        select: {
+            id: true,
+            typ: true,
+            zprava: true,
+            prectena: true,
+            createdAt: true
+        }
     });
 
     res.status(200).json({
         status: "success",
-        data: {
-            notifikace
-        }
+        data: { notifikace }
     });
 };
 
 const oznacNotifikaciJakoPrectenou = async (req, res) => {
-    try {
+    const { id } = req.params;
 
-        const { id } = req.params;
+    const notifikace = await prisma.notifikace.findFirst({
+        where: {
+            id: id,
+            uzivatelId: req.uzivatel.id
+        },
+        select: { id: true }
+    });
 
-        const notifikace = await prisma.notifikace.findFirst({
-            where: {
-                id: id,
-                uzivatelId: req.uzivatel.id
-            }
-        });
-
-        if (!notifikace) {
-            return res.status(404).json({
-                status: "error",
-                message: "Notifikace nebyla nalezena."
-            });
-        }
-
-        await prisma.notifikace.update({
-            where: {
-                id: id
-            },
-            data: {
-                prectena: true
-            }
-        });
-
-        res.status(200).json({
-            status: "success",
-            message: "Notifikace byla označena jako přečtená."
-        });
-
-    } catch (error) {
-
-        console.error(
-            "Chyba při označování notifikace:",
-            error
-        );
-
-        res.status(500).json({
+    if (!notifikace) {
+        return res.status(404).json({
             status: "error",
-            message: "Nepodařilo se označit notifikaci."
+            message: "Notifikace nebyla nalezena."
         });
     }
+
+    await prisma.notifikace.update({
+        where: { id: id },
+        data: { prectena: true },
+        select: { id: true }
+    });
+
+    res.status(200).json({
+        status: "success",
+        message: "Notifikace byla označena jako přečtená."
+    });
 };
 
 const vygenerujKod = async (req, res) => {
     const novyKod = crypto.randomBytes(4).toString("hex").toUpperCase(); 
 
     const ulozenyKod = await prisma.registracniKod.create({
-        data: { kod: novyKod }
+        data: { kod: novyKod },
+        select: { kod: true }
     });
 
     res.status(201).json({ status: "success", kod: ulozenyKod.kod });
 };
 
 const getKody = async (req, res) => {
-    try {
-        const kody = await prisma.registracniKod.findMany({
-            where: {
-                pouzito: false
-            },
-            orderBy: {
-                createdAt: "desc"
-            },
-        });
+    const kody = await prisma.registracniKod.findMany({
+        where: { pouzito: false },
+        orderBy: { createdAt: "desc" },
+        select: {
+            id: true,
+            kod: true,
+            createdAt: true
+        }
+    });
 
-        res.status(200).json({
-            status: "success",
-            data: {
-                kody
-            }
-        });
-    } catch (error) {
-        console.error("Chyba při načítání kódů:", error);
-        res.status(500).json({ error: "Nepodařilo se načíst registrační kódy." });
-    }
+    res.status(200).json({
+        status: "success",
+        data: { kody }
+    });
 };
 
-
-export { vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody};
+export {vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody};

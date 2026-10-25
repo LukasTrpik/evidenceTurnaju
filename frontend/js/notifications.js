@@ -75,7 +75,10 @@ async function oznacJakoPrectenou(id) {
 
         await getNotifikace();
 
-    } catch (error) {
-        console.error("Chyba při označování notifikace:", error);
+        } catch (error) {
+    console.error("Chyba při označování notifikace:", error);
+    if (typeof ukazGlobalniToast === "function") {
+        ukazGlobalniToast("Nepodařilo se označit notifikaci.", "danger");
     }
+}
 }

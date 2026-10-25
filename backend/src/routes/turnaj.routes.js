@@ -3,23 +3,26 @@ import { createTurnaj, upravitTurnaj, getSporty, getTurnajDetail, getVsechnyTurn
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { vypocitejTabulku } from '../controllers/zapas.controller.js';
-
+import { validateRequest } from '../middleware/validateRequests.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { turnajSchema } from '../validators/turnajValidator.js';
 
 const router = express.Router();
-router.get("/sports", getSporty);
-router.get("/winners", getVitez);
-router.get("/:id/table", vypocitejTabulku);
-router.get("/", getVsechnyTurnaje);
-router.get("/:id", getTurnajDetail);
 
 
+router.get("/sports", asyncHandler(getSporty));
+router.get("/winners", asyncHandler(getVitez));
+router.get("/:id/table", asyncHandler(vypocitejTabulku));
+router.get("/", asyncHandler(getVsechnyTurnaje));
+router.get("/:id", asyncHandler(getTurnajDetail));
 
 router.use(authMiddleware);
 
-router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), createTurnaj);
-router.put("/:id", requireRole("UCITEL", "ADMIN"), upravitTurnaj);
-router.put('/:id/start', requireRole("UCITEL", "ADMIN"), zahajitTurnaj);
-router.put('/:id/end', requireRole("UCITEL", "ADMIN"), ukoncitTurnaj);
-router.delete("/:id", requireRole("UCITEL", "ADMIN"), smazatTurnaj);
+
+router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), validateRequest(turnajSchema), asyncHandler(createTurnaj));
+router.put("/:id", requireRole("UCITEL", "ADMIN"), validateRequest(turnajSchema), asyncHandler(upravitTurnaj));
+router.put('/:id/start', requireRole("UCITEL", "ADMIN"), asyncHandler(zahajitTurnaj));
+router.put('/:id/end', requireRole("UCITEL", "ADMIN"), asyncHandler(ukoncitTurnaj));
+router.delete("/:id", requireRole("UCITEL", "ADMIN"), asyncHandler(smazatTurnaj));
 
 export default router;
