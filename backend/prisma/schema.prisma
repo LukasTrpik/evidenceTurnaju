@@ -16,6 +16,8 @@ model Uzivatel {
   emailOveren    Boolean  @default(false)
   overovaciToken String?  @unique
   createdAt      DateTime @default(now())
+  resetToken         String?   @unique
+  resetTokenExpirace DateTime?
 
   turnaje    Turnaj[]
   zadosti    ZadostUcitel[]
@@ -91,6 +93,7 @@ model Turnaj {
   datum              DateTime
   typ                TurnajTyp
   hratOTretiMisto    Boolean    @default(true)
+  informace          String? 
   pocetSkupin        Int?
   pocetPostupujicich Int?
   vitezTymId         String?
@@ -200,6 +203,7 @@ model Zapasy {
   skore1     Int?
   skore2     Int?
   stav       ZapasStav @default(PRIPRAVENO)
+  rozhodci   String?
   casZapasu  DateTime?
   zahajenoV  DateTime?
   dokoncenoV DateTime?

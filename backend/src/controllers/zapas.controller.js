@@ -322,4 +322,30 @@ const ukoncitZapas = async (req, res) => {
     return res.status(200).json({ status: "success", data: { zapas: updateStavDokonceno } });
 };
 
-export { vypocitejTabulku, zahajitZapas, updateSkore, ukoncitZapas, pridatSet, updateSetPoint, finishSet };
+const upravCasZapasu = async (req, res) => {
+    const { id } = req.params;
+    const { casZapasu } = req.body; 
+
+    const upravenyZapas = await prisma.zapasy.update({
+        where: { id },
+        data: { 
+            casZapasu: casZapasu ? new Date(casZapasu) : null 
+        }
+    });
+
+    res.status(200).json({ status: "success", data: { zapas: upravenyZapas } });
+};
+
+const upravRozhodciho = async (req, res) => {
+    const { id } = req.params;
+    const { rozhodci } = req.body; 
+
+    const upravenyZapas = await prisma.zapasy.update({
+        where: { id },
+        data: { rozhodci: rozhodci || null }
+    });
+
+    res.status(200).json({ status: "success", data: { zapas: upravenyZapas } });
+};
+
+export { vypocitejTabulku, zahajitZapas, updateSkore, ukoncitZapas, pridatSet, updateSetPoint, finishSet, upravCasZapasu, upravRozhodciho };

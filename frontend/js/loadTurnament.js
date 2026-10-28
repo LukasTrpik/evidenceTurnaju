@@ -251,7 +251,8 @@ function vykresliTurnaje() {
                     }
                 }
 
-               let upravitTlacitko = jeUkonceny ? "" : `
+              const jeProbiehajici = turnaj.stav === "PROBIHA"
+                let upravitTlacitko = (jeUkonceny || jeProbiehajici) ? "" : `
                     <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
                             style="border-radius: 8px; height: 38px;" 
                             onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit">

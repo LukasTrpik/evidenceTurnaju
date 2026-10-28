@@ -45,9 +45,27 @@
             <ul class="navbar-nav align-items-lg-center d-flex flex-column flex-lg-row gap-2 gap-lg-3 mt-3 mt-lg-0 d-none" id="authNavbar">
 
             
-                <li id="uzivatel" class="nav-item d-flex align-items-center justify-content-center d-none text-nowrap">
-                    <img src="../css/img/user.svg" alt="user" class="img-fluid">
-                    <span id="uzivatelJmeno" class="nav-link uzivatel d-none"></span>
+              <li id="uzivatel" class="nav-item dropdown d-flex flex-column align-items-center justify-content-center d-none my-2 my-lg-0">
+                    <a class="dropdown-toggle d-flex align-items-center gap-2 text-decoration-none uzivatel-link py-1 px-2"
+                    href="#" 
+                    id="uzivatelDropdown" 
+                    role="button" 
+                    data-bs-toggle="dropdown" 
+                    data-bs-display="static"
+                    aria-expanded="false">
+                        <img src="../css/img/user.svg" alt="user" class="img-fluid">
+                        <span id="uzivatelJmeno" class="uzivatel d-none"></span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-center dropdown-menu-lg-end shadow-sm p-0 overflow-hidden border-0 mt-2" aria-labelledby="uzivatelDropdown">
+                        <li>
+                            <button class="dropdown-item text-danger d-flex align-items-center justify-content-center justify-content-lg-start gap-2 py-2 px-3" 
+                                    type="button" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#smazatUcetModal">
+                                Smazat účet
+                            </button>
+                        </li>
+                    </ul>
                 </li>
               
                 
@@ -116,10 +134,10 @@
                 <img src="../css/img/bug.svg" alt="Bug report" width="33">
             </a>
         </div>
-    
+   
         </div>
          
-       
+   
     </div>
     
 </nav>
@@ -154,6 +172,24 @@
   </div>
 </div>
 
+<div class="modal fade" id="smazatUcetModal" tabindex="-1" aria-labelledby="smazatUcetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger fw-bold" id="smazatUcetModalLabel">Smazat účet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+            </div>
+            <div class="modal-body">
+                Opravdu chcete trvale smazat svůj účet? Tato akce je <strong>nevratná</strong> a dojde k odstranění vašich údajů.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                <button type="button" id="btnPotvrditSmazaniUctu" class="btn btn-danger fw-bold">Ano, smazat účet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
   <div id="globalToast" class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
     <div class="d-flex">
@@ -165,5 +201,3 @@
   </div>
 </div>
 
-
-   

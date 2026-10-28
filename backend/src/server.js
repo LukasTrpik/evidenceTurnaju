@@ -27,9 +27,13 @@ app.use(cors({
     credentials: true,
 }));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cookieParser());
+
+app.get('/health', (req, res) => {
+    res.status(200).send('OK');
+});
 
 app.use("/auth", authRoutes);
 app.use("/turnament", turnajRoutes);
@@ -51,7 +55,7 @@ const server = app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
 
-// Handle unhandled promise rejections = DB connection errors
+
 process.on("unhandledRejection", (err) => {
     console.error("Unhandled Rejection", err);
 
@@ -61,7 +65,7 @@ process.on("unhandledRejection", (err) => {
     });
 });
 
-// Handle uncaught exceptions
+
 process.on("uncaughtException", async (err) => {
     console.error("Uncaught Exception", err);
 
@@ -69,7 +73,7 @@ process.on("uncaughtException", async (err) => {
     process.exit(1);
 });
 
-// Graceful shutdown
+
 process.on("SIGTERM", async () => {
     console.log("SIGTERM received, shutting down gracefully");
 

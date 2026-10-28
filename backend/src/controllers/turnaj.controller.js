@@ -267,6 +267,7 @@ const getTurnajDetail = async (req, res) => {
             pocetSkupin: true,
             pocetPostupujicich: true,
             vitezTymId: true,
+            informace: true,
             tymy: {
                 select: {
                     id: true,
@@ -300,9 +301,11 @@ const getTurnajDetail = async (req, res) => {
                             skore1: true,
                             skore2: true,
                             casZapasu: true,
+                            zahajenoV: true,
                             skupinyId: true,
                             tym1Id: true,
                             tym2Id: true,
+                            rozhodci: true,
                             tym1: { select: { id: true, nazev: true } },
                             tym2: { select: { id: true, nazev: true } },
                             sety: { select: { id: true, cislo: true, skore1: true, skore2: true } }
@@ -432,4 +435,35 @@ const getVitez = async (req, res) => {
     res.status(200).json({ status: "success", data: { turnaj } });
 };
 
-export { createTurnaj, upravitTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez };
+const upravitInformaceTurnaje = async (req, res) => {
+    const { id } = req.params;
+    const { informace } = req.body;
+
+    const upravenyTurnaj = await prisma.turnaj.update({
+        where: { id },
+        data: { 
+            informace: informace ?? "" 
+        }
+    });
+
+    res.status(200).json({ status: "success", data: { turnaj: upravenyTurnaj } });
+};
+
+const getUcitele = async (req, res) =>{
+   
+        const ucitele = await prisma.uzivatel.findMany({
+            where: { 
+                role: { in: ["UCITEL"] } 
+            },
+            select: { id: true, jmeno: true}
+        });
+
+        res.status(200).json({ status: "success", data: { ucitele } });
+
+};
+
+
+
+
+
+export { createTurnaj, upravitTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez, upravitInformaceTurnaje, getUcitele };

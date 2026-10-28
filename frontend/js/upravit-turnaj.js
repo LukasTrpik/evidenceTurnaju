@@ -125,14 +125,10 @@ async function nactiDataTurnaje() {
         nactenyTurnaj = result.data.turnaj;
 
         if (nactenyTurnaj.stav === "PROBIHA" || nactenyTurnaj.stav === "DOKONCENO") {
-            const blokada = document.getElementById("blokadaZprava");
-            if (blokada) {
-               window.location.href = "../html/pristup-odepren.html";
-            }
-            document.querySelector("button[type='submit']").disabled = true;
-            document.getElementById("btnPridatTym").disabled = true;
+            window.location.href = "../html/pristup-odepren.html";
+            return; 
         }
-
+          
 
         document.getElementById("tNazev").value = nactenyTurnaj.nazev || "";
         document.getElementById("tSport").value = nactenyTurnaj.sport || "";

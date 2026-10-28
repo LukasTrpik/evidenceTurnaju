@@ -308,6 +308,7 @@ formular.addEventListener("submit", async (e) => {
         pocetSkupin: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetSkupin").value) : null,
         pocetPostupujicich: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetPostupujicich").value) : null,
         hratOTretiMisto: document.getElementById("tOTretiMisto").checked, 
+        rucniRozlosovani: document.getElementById("tRucniRozlosovani")?.checked || false, 
         tymy: []
     };
 

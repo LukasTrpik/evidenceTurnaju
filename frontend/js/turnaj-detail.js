@@ -4,12 +4,71 @@ let timerInterval = null;
 window.vybranyZapasId = null;
 window.vybranySetCislo = null;
 
+window.vybranyZapasIdProCas = null;
+window.aktualniDatumTurnaje = null;
+
+
+window.otvoritZmenuCasuJS = function(zapasId, stavajiciCasFormatovany) {
+    window.vybranyZapasIdProCas = zapasId;
+    const inputCas = document.getElementById("inputCasZapasu");
+    
+ 
+    if (stavajiciCasFormatovany && stavajiciCasFormatovany !== "Plánováno") {
+        inputCas.value = stavajiciCasFormatovany;
+    } else {
+        inputCas.value = "";
+    }
+
+    const modal = new bootstrap.Modal(document.getElementById('nastavitCasZapasuModal'));
+    modal.show();
+};
+
+
+document.getElementById("btnUlozitCasZapasu")?.addEventListener("click", async () => {
+    if (!window.vybranyZapasIdProCas) return;
+
+    const casHodnota = document.getElementById("inputCasZapasu").value; 
+    let isoDatumCas = null;
+
+    if (casHodnota && window.aktualniDatumTurnaje) {
+      
+        const [hodiny, minuty] = casHodnota.split(":");
+        const d = new Date(window.aktualniDatumTurnaje);
+        d.setHours(parseInt(hodiny, 10), parseInt(minuty, 10), 0, 0);
+        isoDatumCas = d.toISOString();
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/match/update-time/${window.vybranyZapasIdProCas}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ casZapasu: isoDatumCas })
+        });
+
+        if (response.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('nastavitCasZapasuModal')).hide();
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Čas zápasu byl aktualizován.", "success");
+            }
+            nactiDetail();
+        } else {
+            const data = await response.json();
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || "Nepodařilo se uložit čas.", "danger");
+            }
+        }
+    } catch (error) {
+        console.error("Chyba při změně času zápasu:", error);
+    }
+});
+
+
 window.zahajitZapasJS = function(zapasId) {
     window.vybranyZapasId = zapasId;
     const modal = new bootstrap.Modal(document.getElementById('zahajitZapasModal'));
     modal.show();
 }
-
 
 document.getElementById('btnPotvrditZahajeniZapasu')?.addEventListener('click', async function() {
     if (!window.vybranyZapasId) return;
@@ -141,7 +200,6 @@ document.getElementById('btnPotvrditUkonceniSetu')?.addEventListener('click', as
 });
 
 window.upravitSkoreJS = async function(zapasId, tymCislo, akce, hodnota = 1) {
-    const scrollPozice = window.scrollY; 
     try {
         const response = await fetch(`${API_URL}/match/update-score/${zapasId}`, {
             method: 'PUT',
@@ -149,15 +207,22 @@ window.upravitSkoreJS = async function(zapasId, tymCislo, akce, hodnota = 1) {
             credentials: 'include',
             body: JSON.stringify({ tym: tymCislo, akce: akce, hodnota: hodnota }) 
         });
+        
         if (response.ok) {
-            await nactiDetail();
-            window.scrollTo(0, scrollPozice); 
+            const result = await response.json();
+           
+            if (result.data && result.data.zapas) {
+                aktualizujSkoreVDomu(result.data.zapas);
+                 nactiDetail();
+            } else {
+              
+                nactiDetail();
+            }
         }
     } catch (error) { console.error("Chyba:", error); }
 }
 
 window.upravitBodSetyJS = async function(zapasId, tymCislo, akce) {
-    const scrollPozice = window.scrollY;
     try {
         const response = await fetch(`${API_URL}/match/update-set-point/${zapasId}`, {
             method: 'PUT',
@@ -165,11 +230,31 @@ window.upravitBodSetyJS = async function(zapasId, tymCislo, akce) {
             credentials: 'include',
             body: JSON.stringify({ tym: tymCislo, akce: akce })
         });
+        
         if (response.ok) {
-            await nactiDetail(); 
-            window.scrollTo(0, scrollPozice);
+            const result = await response.json();
+            if (result.data && result.data.zapas) {
+                aktualizujSkoreVDomu(result.data.zapas);
+            } else {
+                nactiDetail();
+            }
         }
     } catch (error) { console.error("Chyba:", error); }
+}
+
+function aktualizujSkoreVDomu(zapas) {
+  
+    const zapasElement = document.getElementById(`zapas-${zapas.id}`);
+    if (!zapasElement) {
+     
+        nactiDetail();
+        return;
+    }
+
+    const skoreElement = zapasElement.querySelector('.zapas-skore');
+    if (skoreElement) {
+        skoreElement.textContent = `${zapas.skore1 ?? 0} : ${zapas.skore2 ?? 0}`;
+    }
 }
 
 function prevedTenisoveSkore(body1, body2) {
@@ -216,6 +301,9 @@ async function nactiDetail() {
     try {
         uzivatelMaOpraneniAdmin = await maUzivatelOpraneni("ADMIN", "UCITEL");
        
+        if (uzivatelMaOpraneniAdmin) {
+            await nactiSeznamRozhodcich(); 
+        }
         const response = await fetch(`${API_URL}/turnament/${turnajId}`, {
             credentials: "include",
         });
@@ -229,13 +317,14 @@ async function nactiDetail() {
 
         const turnaj = result.data.turnaj;
         const mapaTymu = new Map(turnaj.tymy.map((t) => [t.id, t]));
-
+        window.aktualniDatumTurnaje = turnaj.datum;
         vykresliHlavicku(turnaj);
         vykresliTymy(turnaj.tymy);
         vykresliZapasy(turnaj.faze, mapaTymu, turnaj);
         vykresliSkupiny(turnaj, mapaTymu);
         vykresliPlayoff(turnaj, mapaTymu);
         vykresliUmisteni(turnaj, mapaTymu);
+        vykreslitInformace(turnaj, uzivatelMaOpraneniAdmin);
         
         spustitCasomiry();
 
@@ -380,7 +469,7 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     let body2 = skoreText(zapas.skore2, zapas);
     let infoSetyTop = "";
 
-  
+
     if (jeSetovy && zapas.stav === "LIVE") {
         let liveSetBody1 = 0; 
         let liveSetBody2 = 0;
@@ -404,20 +493,62 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
         }
     }
 
+
+   let selectRozhodciHtml = "";
+    
+    if (uzivatelMaOpraneniAdmin) {
+        const options = (typeof seznamRozhodcich !== "undefined" ? seznamRozhodcich : []).map(r => {
+            const selected = (zapas.rozhodci && zapas.rozhodci.trim() === r.zkratka) ? "selected" : "";
+            return `<option value="${r.zkratka}" ${selected} title="${r.celeJmeno}">${r.zkratka}</option>`;
+        }).join("");
+
+        selectRozhodciHtml = `
+            <select class="border rounded text-secondary bg-white px-1 ms-1" 
+                    style="font-size: 0.7rem; height: 22px; line-height: 1; cursor: pointer; background-image: none !important; appearance: auto;" 
+                    onchange="zmenitRozhodcihoJS('${zapas.id}', this.value)"
+                    title="Vybrat rozhodčího">
+                <option value="" ${!zapas.rozhodci ? "selected" : ""}>RZD</option>
+                ${options}
+            </select>`;
+    } else if (zapas.rozhodci && zapas.rozhodci.trim() !== "") {
+      
+        selectRozhodciHtml = `<span class="badge border border-secondary text-secondary ms-1" style="font-size: 0.75rem; font-weight: normal;">R: ${zapas.rozhodci}</span>`;
+    }
+
+ 
     if (zapas.stav === "LIVE") {
         const startTime = zapas.zahajenoV || new Date().toISOString(); 
         statusTop = `
             ${infoSetyTop}
-            <div class="text-center w-100 mb-2">
+            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
                 <span class="badge bg-danger pulse">LIVE</span>
                 <span class="match-timer text-danger small fw-bold ms-1" data-start="${startTime}">00:00</span>
+                ${selectRozhodciHtml}
             </div>`;
     } else if (zapas.stav === "DOKONCENO") {
-        statusTop = `<div class="text-center w-100 mb-2"><span class="badge" style="background: #3a424c;">Konec</span></div>`;
+        statusTop = `
+            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
+                <span class="badge" style="background: #3a424c;">Konec</span>
+                ${selectRozhodciHtml}
+            </div>`;
     } else {
-        const info = zapas.casZapasu ? new Date(zapas.casZapasu).toLocaleTimeString("cs-CZ", {hour: '2-digit', minute:'2-digit'}) : "Plánováno";
-        statusTop = `<div class="text-center w-100 mb-2"><span class="badge border border-secondary text-secondary" style="font-size: 0.7rem; font-weight: normal;">${info}</span></div>`;
+        const info = zapas.casZapasu 
+            ? new Date(zapas.casZapasu).toLocaleTimeString("cs-CZ", {hour: '2-digit', minute:'2-digit'}) 
+            : "Plánováno";
+            
+        const btnUpravitCas = uzivatelMaOpraneniAdmin && zapas.stav === "PRIPRAVENO" 
+            ? `<button class="btn btn-link btn-sm p-0 ms-1 text-secondary" style="text-decoration: none;" onclick="otvoritZmenuCasuJS('${zapas.id}', '${info}')" title="Upravit čas zápasu"><img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;"></button>`
+            : "";
+
+        statusTop = `
+            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
+                <span class="badge border border-secondary text-secondary" style="font-size: 0.75rem; font-weight: normal;">
+                    ${info}${btnUpravitCas}
+                </span>
+                ${selectRozhodciHtml}
+            </div>`;
     }
+
 
     let adminPanel = "";
     if (uzivatelMaOpraneniAdmin && zapas.tym1Id && zapas.tym2Id && turnaj.stav === "PROBIHA") {
@@ -490,7 +621,7 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     }
 
     return `
-        <div class="zapas-radek" style="flex-direction: column; align-items: stretch;">
+        <div class="zapas-radek" id="zapas-${zapas.id}" style="flex-direction: column; align-items: stretch;">
             ${statusTop}
             <div class="d-flex w-100 align-items-center" style="gap: 10px;">
                 <span class="zapas-tym text-truncate" title="${n1}">${n1}</span>
@@ -502,7 +633,6 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
             ${adminPanel}
         </div>`;
 }
-
 
 function vykresliZapasy(faze, mapaTymu, turnaj) {
     const container = document.getElementById("matchesListContainer");
@@ -892,3 +1022,153 @@ function spustitCasomiry() {
         });
     }, 1000);
 }
+
+
+let quill = null;
+
+function inicializujQuill() {
+    if (!quill && document.getElementById("editor")) {
+     
+        if (window.ImageResize) {
+            Quill.register('modules/imageResize', window.ImageResize.default || window.ImageResize);
+        }
+
+        quill = new Quill("#editor", {
+            theme: "snow",
+            placeholder: "Zadejte pravidla, rozpis časů nebo pokyny pro turnaj...",
+            modules: {
+                toolbar: [
+                    [{ header: [1, 2, 3, false] }],
+                    ["bold", "italic", "underline", "strike"],
+                    [{ color: [] }, { background: [] }],
+                    [{ align: [] }],
+                    [{ list: "ordered" }, { list: "bullet" }, { list: "check" }],
+                    ["blockquote", "link", "image"],
+                    ["clean"]
+                ],
+                imageResize: {
+                    displaySize: true
+                }
+            }
+        });
+    }
+}
+function vykreslitInformace(turnaj, jeAdmin) {
+    const btnUpravit = document.getElementById("btnUpravitInformace");
+    const obsahKontejner = document.getElementById("informaceObsah");
+
+    if (jeAdmin && btnUpravit) {
+        btnUpravit.classList.remove("d-none");
+    }
+
+   
+    inicializujQuill();
+
+    if (turnaj.informace && turnaj.informace.trim() !== "") {
+        
+        obsahKontejner.innerHTML = turnaj.informace;
+        if (quill) quill.root.innerHTML = turnaj.informace;
+
+        obsahKontejner.classList.remove("text-center", "text-muted", "fst-italic", "py-5");
+    } else {
+        obsahKontejner.innerHTML = "Žádné doplňující informace zatím nebyly zadány.";
+        if (quill) quill.root.innerHTML = "";
+
+        obsahKontejner.classList.add("text-center", "text-muted", "fst-italic", "py-5");
+    }
+}
+
+document.getElementById("btnUlozitInformace")?.addEventListener("click", async () => {
+    const turnajId = new URLSearchParams(window.location.search).get("id");
+    
+    const novyHtmlText = quill ? quill.root.innerHTML : "";
+    const btnUlozit = document.getElementById("btnUlozitInformace");
+
+    const puvodniText = btnUlozit.innerText;
+    btnUlozit.innerText = "Ukládám...";
+    btnUlozit.disabled = true;
+
+    try {
+        const response = await fetch(`${API_URL}/turnament/${turnajId}/info`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ informace: novyHtmlText })
+        });
+
+        if (response.ok) {
+            const modalEl = document.getElementById('upravitInformaceModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+            
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Informace byly úspěšně uloženy.", "success");
+            }
+            
+            nactiDetail();
+        } else {
+            const data = await response.json();
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || "Nepodařilo se uložit informace.", "danger");
+            }
+        }
+    } catch (error) {
+        console.error("Chyba při ukládání:", error);
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Chyba při komunikaci se serverem.", "danger");
+        }
+    } finally {
+        btnUlozit.innerText = puvodniText;
+        btnUlozit.disabled = false;
+    }
+});
+
+let seznamRozhodcich = [];
+
+async function nactiSeznamRozhodcich() {
+    try {
+        const response = await fetch(`${API_URL}/turnament/teachers`, {
+            credentials: "include"
+        });
+        const result = await response.json();
+
+        if (response.ok && result.data?.ucitele) {
+            seznamRozhodcich = result.data.ucitele.map(u => {
+                const jmenoKeZkraceni = u.jmeno || "RZD";
+                const zkratka = jmenoKeZkraceni.trim().substring(0, 3).toUpperCase();
+                
+                return {
+                    id: u.id,
+                    zkratka: zkratka,
+                    celeJmeno: `${u.jmeno || ''}`.trim()
+                };
+            });
+        }
+    } catch (error) {
+        console.error("Chyba při načítání seznamu rozhodčích:", error);
+    }
+}
+
+window.zmenitRozhodcihoJS = async function(zapasId, novaZkratka) {
+    try {
+        const response = await fetch(`${API_URL}/match/update-referee/${zapasId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ rozhodci: novaZkratka })
+        });
+
+        if (response.ok) {
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Rozhodčí byl nastaven.", "success");
+            }
+        } else {
+            const data = await response.json();
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || "Nepodařilo se uložit rozhodčího.", "danger");
+            }
+        }
+    } catch (error) {
+        console.error("Chyba při změně rozhodčího:", error);
+    }
+};

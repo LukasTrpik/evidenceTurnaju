@@ -200,3 +200,44 @@ document.addEventListener("submit", async (e) => {
         }
     }
 });
+
+document.addEventListener("click", async (e) => {
+    const btnSmazat = e.target.closest("#btnPotvrditSmazaniUctu");
+    if (!btnSmazat) return;
+
+    e.preventDefault();
+    const puvodniText = btnSmazat.innerText;
+    btnSmazat.innerText = "Mazání...";
+    btnSmazat.disabled = true;
+
+    try {
+        const response = await fetch(`${API_URL}/auth/delete-account`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            const modalEl = document.getElementById('smazatUcetModal');
+            if (modalEl) {
+                const modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                modalInstance.hide();
+            }
+
+            window.location.href = "../html/login.html";
+        } else {
+            alert(data.error || data.message || "Nepodařilo se smazat účet.");
+            btnSmazat.innerText = puvodniText;
+            btnSmazat.disabled = false;
+        }
+    } catch (error) {
+        console.error("Chyba při mazání účtu:", error);
+        alert("Nepodařilo se připojit k serveru.");
+        btnSmazat.innerText = puvodniText;
+        btnSmazat.disabled = false;
+    }
+});

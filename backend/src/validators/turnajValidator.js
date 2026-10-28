@@ -62,3 +62,8 @@ export const turnajSchema = z.object({
     message: "Neplatné nastavení skupin nebo počtu postupujících pro playoff.",
     path: ["pocetSkupin"],
 });
+
+
+export const upravInformaceSchema = z.object({
+    informace: z.string().optional().nullable(),
+});

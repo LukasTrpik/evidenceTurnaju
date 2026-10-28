@@ -20,3 +20,12 @@ export const loginSchema = z.object({
 export const checkEmailSchema = z.object({
     email: z.string().email("Neplatný formát e-mailu."),
 });
+
+export const forgotPasswordSchema = z.object({
+    email: z.string().email("Neplatný formát e-mailu."),
+});
+
+export const resetPasswordSchema = z.object({
+    token: z.string().min(1, "Chybí token pro obnovu hesla."),
+    heslo: z.string().min(6, "Heslo musí mít alespoň 6 znaků."),
+});
