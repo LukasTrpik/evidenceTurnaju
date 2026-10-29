@@ -24,7 +24,10 @@ async function isSigned() {
         odhlaseniBtn.classList.remove("d-none");
         uzivatel.classList.remove("d-none");
 
-        jmeno.textContent = user.jmeno;
+      
+        const celeJmeno = user.prijmeni ? `${user.jmeno} ${user.prijmeni}` : user.jmeno;
+        
+        jmeno.textContent = celeJmeno;
         jmeno.classList.remove("d-none");
 
         pozadatUcitel.classList.add("d-none");
@@ -37,13 +40,13 @@ async function isSigned() {
 
         if (user.role === "UCITEL") {
             vytvoritTurnaj.classList.remove("d-none");
-            jmeno.textContent = user.jmeno + " (Učitel)";
+            jmeno.textContent = celeJmeno + " (Učitel)";
         }
 
         if (user.role === "ADMIN") {
             vytvoritTurnaj.classList.remove("d-none");
             zadosti.classList.remove("d-none");
-            jmeno.textContent = user.jmeno + " (Admin)";
+            jmeno.textContent = celeJmeno + " (Admin)";
         }
 
         notifikace.classList.remove("d-none");
@@ -241,3 +244,123 @@ document.addEventListener("click", async (e) => {
         btnSmazat.disabled = false;
     }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const modalEl = document.getElementById("universalDeleteModal");
+    if (!modalEl) return;
+
+    const deleteModalInstance = new bootstrap.Modal(modalEl);
+    const confirmBtn = document.getElementById("confirmDeleteBtn");
+    const modalBody = document.getElementById("universalDeleteModalBody");
+
+    let currentDeleteUrl = null;
+    let currentCallback = null;
+
+
+    modalEl.addEventListener("show.bs.modal", (event) => {
+        const button = event.relatedTarget;
+        currentDeleteUrl = button.getAttribute("data-delete-url");
+        const customMessage = button.getAttribute("data-delete-message");
+        
+       
+        const actionType = button.getAttribute("data-action-type");
+        if (actionType === "bug") currentCallback = nactiBugy;
+        else if (actionType === "kod") currentCallback = nactiKody;
+        else if (actionType === "zadost") currentCallback = nactiZadosti;
+        else if (actionType === "notifikace") currentCallback = getNotifikace;
+
+        if (customMessage) {
+            modalBody.textContent = customMessage;
+        }
+    });
+
+
+    confirmBtn.addEventListener("click", async () => {
+        if (!currentDeleteUrl) return;
+
+        const originalText = confirmBtn.innerText;
+        confirmBtn.innerText = "Mažu...";
+        confirmBtn.disabled = true;
+
+        try {
+            const response = await fetch(currentDeleteUrl, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Nepodařilo se položku smazat.");
+            }
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Položka byla úspěšně smazána.", "success");
+            }
+
+            deleteModalInstance.hide();
+
+          
+            if (typeof currentCallback === "function") {
+                await currentCallback();
+            }
+
+        } catch (error) {
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(error.message, "danger");
+            }
+        } finally {
+            confirmBtn.innerText = originalText;
+            confirmBtn.disabled = false;
+        }
+    });
+});
+
+
+function inicializujPrepinacMotivu() {
+    const pokusSeInicializovat = () => {
+        const btn = document.getElementById('themeToggleBtn');
+        const iconLight = document.getElementById('themeIconLight');
+        const iconDark = document.getElementById('themeIconDark');
+        
+       
+        if (!btn || !iconLight || !iconDark) {
+            setTimeout(pokusSeInicializovat, 50);
+            return;
+        }
+
+        
+        if (btn.dataset.initialized) return;
+        btn.dataset.initialized = "true";
+
+        const aktualniMotiv = document.documentElement.getAttribute('data-theme') || 'light';
+        
+      
+        if (aktualniMotiv === 'dark') {
+            iconLight.classList.add('d-none');
+            iconDark.classList.remove('d-none');
+        }
+
+       
+        btn.addEventListener('click', () => {
+            const jeDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const novyMotiv = jeDark ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', novyMotiv);
+            localStorage.setItem('themePreference', novyMotiv);
+            
+            if (novyMotiv === 'dark') {
+                iconLight.classList.add('d-none');
+                iconDark.classList.remove('d-none');
+            } else {
+                iconDark.classList.add('d-none');
+                iconLight.classList.remove('d-none');
+            }
+        });
+    };
+
+   
+    pokusSeInicializovat();
+}
+
+inicializujPrepinacMotivu();

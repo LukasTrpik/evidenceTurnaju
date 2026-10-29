@@ -5,3 +5,7 @@ export const nahlasitChybuSchema = z.object({
     popis: z.string().min(5, "Popis je příliš krátký, zadejte alespoň 5 znaků."),
     strankaUrl: z.string().url("Neplatná URL adresa.").optional().or(z.literal("")),
 });
+
+export const smazatBugSchema = z.object({
+    id: z.string().uuid("Neplatný formát ID.")
+});

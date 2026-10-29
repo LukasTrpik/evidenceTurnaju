@@ -4,49 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
-    <title>Detail turnaje - OAVM Turnaje</title>
+    <title>Detail turnaje | EvidenceTurnajů.eu</title>
 
-    <!-- Bootstrap -->
+ 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+        <script>
+            const savedTheme = localStorage.getItem('themePreference') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        </script>
     <link rel="stylesheet" href="../css/style.css">
-    
-  
 </head>
 
-<body>
-<div id="navPlaceholder"></div>
+<body class="d-flex flex-column min-vh-100">
 
+   
+    <div id="navPlaceholder"></div>
 
-<div class="d-none d-xl-block" style="position: fixed; top: 50px; left: 0; bottom: 0; width: calc(50vw - 480px); background: url('../css/img/pronajmy_52.jpg') no-repeat center center; background-size: cover; z-index: -1;"></div>
+  
+    <div class="side-banner side-banner-left banner-turnaje-left d-none d-xl-block" aria-hidden="true"></div>
+    <div class="side-banner side-banner-right banner-turnaje-right d-none d-xl-block" aria-hidden="true"></div>
 
-
-<div class="d-none d-xl-block" style="position: fixed; top: 0; right: 0; bottom: 0; width: calc(50vw - 480px); background: url('../css/img/pronajmy_50.jpg') no-repeat center center; background-size: cover; z-index: -1;"></div>
-
-<div class="container-fluid px-0" style="min-height: 100vh;">
-    <div class="row g-0 justify-content-center">
-        
-    
-        <div class="col-12 p-3 p-md-4 p-xl-5" style="max-width: 960px; background-color: #f4f5f7; min-height: 100vh; box-shadow: 0 0 35px rgba(0,0,0,0.3);">
+    <main class="flex-grow-1 py-4 py-md-5">
+        <div class="container tournaments-container">
             
-            <div id="errorMessage" class="alert alert-danger d-none"></div>
+            <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
 
-           
-            <div class="d-flex align-items-center mb-4 pb-3 border-bottom border-secondary-subtle">
-                <img src="../css/img/logo-bez.png" alt="Logo školy" class="mx-2" style="max-width: 80px; max-height: 80px; object-fit: contain;">
-                <div>
-                    <h2 class="mb-0 fw-bold text-dark" id="dNazev" style="letter-spacing: -0.5px;">Načítání turnaje...</h2>
-                    <div class="d-flex align-items-center mt-2 flex-wrap gap-2">
-                        <span id="dStav" class="badge bg-secondary">Načítání...</span>
-                        <span class="text-muted small fw-semibold" style="letter-spacing: 0.5px;" id="dSport">-</span>
-                        <span class="text-muted small fw-semibold" style="letter-spacing: 0.5px;">|</span>
-                        <span class="text-muted small fw-semibold" style="letter-spacing: 0.5px;" id="dDatum">-</span>
+        
+            <div class="stats-header p-4 p-md-5 mb-4">
+                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-4">
+                    <div class="d-flex flex-column flex-md-row align-items-center gap-3 gap-md-4 text-center text-md-start">
+                       
+                        <div>
+                            <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2 flex-wrap">
+                                <span id="dStav" class="badge bg-secondary">Načítání...</span>
+                                <span class="badge hero-badge" id="dSport">-</span>
+                            </div>
+                            <h1 class="h2 fw-bold text-main mb-1" id="dNazev">Načítání turnaje...</h1>
+                            <div class="text-muted small d-flex align-items-center justify-content-center justify-content-md-start gap-3 flex-wrap">
+                                <span><strong class="text-main">Datum:</strong> <span id="dDatum">-</span></span>
+                                <span><strong class="text-main">Místo:</strong> <span id="dLokace">Nespecifikováno</span></span>
+                            </div>
+                        </div>
+                    </div>
+                  
+                    <div class="text-center text-md-end w-100 w-md-auto">
+                        <a href="../html/turnaje.html" class="btn login-btn px-4 py-2 text-nowrap fw-semibold">
+                            Zpět na seznam
+                        </a>
                     </div>
                 </div>
             </div>
 
-          
-            <ul class="nav nav-pills mb-4 gap-2 border-bottom pb-3" id="turnajTabs" role="tablist">
+         
+            <ul class="nav nav-pills detail-tabs mb-4 gap-2 border-bottom pb-3" id="turnajTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active fw-bold px-4 rounded-pill" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Přehled</button>
                 </li>
@@ -61,219 +72,205 @@
                 </li>
             </ul>
 
+          
             <div class="tab-content" id="turnajTabsContent">
                 
              
                 <div class="tab-pane fade show active" id="overview" role="tabpanel">
-                 
-                    <div class="mb-4">
-                        <h5 class="fw-bold mb-3 text-dark border-bottom pb-2">Playoffs</h5>
-                        <div id="playoffContainer" class="p-3 rounded" style="color: white;">
-                             <em class="text-muted small">Play-off zatím nebylo vygenerováno.</em>
+                    <div class="mb-5">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                            <h2 class="h5 fw-bold text-main mb-0">Vyřazovací pavouk (Playoff)</h2>
+                            <small class="text-muted d-md-none">&larr; Posouvejte do stran &rarr;</small>
+                        </div>
+                        <div id="playoffContainer" class="p-3 rounded-3 card border-0 shadow-sm overflow-hidden">
+                            <em class="text-muted small text-center py-4">Play-off zatím nebylo vygenerováno.</em>
                         </div>
                     </div>
                     
-                    
-                    <div class="mb-4" id="thirdPlaceContainerWrapper" style="display: none;">
-                        <h5 class="fw-bold mb-3 text-dark border-bottom pb-2">Zápas o 3 místo</h5>
-                        <div id="thirdPlaceContainer" class="p-3 rounded" style="color: white;">
-                        
-                        </div>
+                    <div class="mb-5" id="thirdPlaceContainerWrapper" style="display: none;">
+                        <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Zápas o 3. místo</h2>
+                        <div id="thirdPlaceContainer" class="p-3 rounded-3 card border-0 shadow-sm"></div>
                     </div>
 
-                    
-                   <div id="groupsWrapper" style="display: none;">
-                        <h5 class="fw-bold mb-3 text-dark border-bottom pb-2">Skupiny</h5>
-                        <div id="groupsContainer" class="row row-cols-1 g-3"></div>
-                    </div>
-                    </div>
-
-              
-                <div class="tab-pane fade" id="matches" role="tabpanel">
-                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2">Všechny zápasy</h5>
-                    <div id="matchesListContainer" class="d-flex flex-column gap-2">
-                        <div class="text-muted text-center py-4">Načítám zápasy...</div>
+                    <div id="groupsWrapper" style="display: none;">
+                        <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Tabulky skupin</h2>
+                        <div id="groupsContainer" class="d-flex flex-column gap-4"></div>
                     </div>
                 </div>
 
-                
+             
+                <div class="tab-pane fade" id="matches" role="tabpanel">
+                    <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Rozpis a stav zápasů</h2>
+                    <div id="matchesListContainer" class="d-flex flex-column gap-3">
+                        <div class="text-muted text-center py-5 card border-0 shadow-sm">Načítám zápasy...</div>
+                    </div>
+                </div>
+
+               
                 <div class="tab-pane fade" id="teams" role="tabpanel">
-                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2">Zúčastněné týmy (<span id="dPocetTymu">0</span>)</h5>
-                    <div id="teamsGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3 mb-5">
+                    <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Zúčastněné týmy (<span id="dPocetTymu">0</span>)</h2>
+                    <div id="teamsGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 mb-5">
                         <div class="col-12 text-muted text-center py-4">Načítám týmy...</div>
                     </div>
 
-                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2 mt-5">Konečné umístění</h5>
-                    <div id="standingsGrid" class="row row-cols-2 row-cols-md-4 g-3">
-                         <div class="col-12 text-muted small">Umístění se zobrazí po odehrání turnaje.</div>
+                 
+                    <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3 mt-5">Konečné umístění turnaje</h2>
+                    <div id="standingsGrid" class="row g-3">
+                        <div class="col-12 text-muted small">Umístění se zobrazí po odehrání turnaje.</div>
                     </div>
                 </div>
 
-                <div class="tab-pane fade" id="info" role="tabpanel">
-                 <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                 <h5 class="fw-bold mb-0 text-dark">Propozice a pravidla turnaje</h5>
         
-                  
-                    <button id="btnUpravitInformace" class="btn btn-outline-primary btn-sm rounded-pill fw-bold d-none" data-bs-toggle="modal" data-bs-target="#upravitInformaceModal">
-                        Upravit
-                         </button>
-    </div>
-    
-    <div id="informaceObsah" class="p-4 bg-white border rounded-3 shadow-sm" style="min-height: 200px; white-space: pre-line;">
-        <div class="text-muted text-center py-5 fst-italic">Žádné doplňující informace zatím nebyly zadány.</div>
-    </div>
-</div>
+                <div class="tab-pane fade" id="info" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h2 class="h5 fw-bold text-main mb-0">Propozice a pravidla turnaje</h2>
+                        <button id="btnUpravitInformace" class="btn btn-outline-primary btn-sm rounded-pill fw-bold d-none" data-bs-toggle="modal" data-bs-target="#upravitInformaceModal">
+                            Upravit propozice
+                        </button>
+                    </div>
+                    
+                    <div id="informaceObsah" class="p-4 card border-0 shadow-sm rounded-3">
+                        <div class="text-muted text-center py-5 fst-italic">Žádné doplňující informace zatím nebyly zadány.</div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
-    </div>
-</div>
+    </main>
 
 
-<div class="modal fade" id="zahajitZapasModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0 pb-0">
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body text-center pt-0 pb-4 px-4">
-                <div class="text-success mb-3">
-                       <img src="../css/img/play.svg" alt="playButton" style="width: 80px; height: 80px;">
+    <div class="modal fade" id="zahajitZapasModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                <h4 class="fw-bold mb-2">Zahájit zápas?</h4>
-                <p class="text-muted">Začne se počítat časomíra a otevře se panel pro skóre.</p>
-                <div class="d-flex gap-2 justify-content-center mt-4">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn px-4 rounded-pill fw-bold" id="btnPotvrditZahajeniZapasu" style="background-color: #28a745; color: #f4f5f7;"
-                                onmouseover="this.style.backgroundColor='#218838';"
-                                onmouseout="this.style.backgroundColor='#28a745';">Zahájit</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<div class="modal fade" id="ukoncitZapasModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0 pb-0">
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body text-center pt-0 pb-4 px-4">
-                <div class="text-danger mb-3">
-                     <img src="../css/img/stop.svg" alt="stopButton" style="width: 80px; height: 80px;">
-                </div>
-                <h4 class="fw-bold mb-2">Ukončit zápas?</h4>
-                <p class="text-muted">Výsledek se definitivně zapíše do tabulky či pavouka.</p>
-                <div class="d-flex gap-2 justify-content-center mt-4">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn px-4 rounded-pill fw-bold" id="btnPotvrditUkonceniZapasu" style="background-color: #DA1B21; color: #f4f5f7;" 
-                            onmouseover="this.style.backgroundColor='#bd2130';"
-                            onmouseout="this.style.backgroundColor='#DA1B21';">Ukončit zápas</button>
+                <div class="modal-body text-center pt-0 pb-4 px-4">
+                    <div class="modal-icon-badge modal-icon-badge-success mb-3 mx-auto">
+                        <img src="../css/img/play.svg" alt="Start" class="modal-svg-icon">
+                    </div>
+                    <h4 class="fw-bold mb-2 text-main">Zahájit zápas?</h4>
+                    <p class="text-muted small">Začne se počítat časomíra a otevře se panel pro zápis skóre.</p>
+                    <div class="d-flex gap-2 justify-content-center mt-4">
+                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-success-custom px-4 flex-fill fw-bold" id="btnPotvrditZahajeniZapasu">Zahájit</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-
-<div class="modal fade" id="zadatSetModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0 pb-0">
-                <h5 class="modal-title fw-bold" id="zadatSetTitle">Zapsat skóre</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body text-center pt-2 pb-4 px-4">
-                <p class="text-muted mb-3">Zadejte přesný výsledek právě ukončené sady (např. 25:20).</p>
-                <input type="text" id="inputSkoreSetu" class="form-control form-control-lg text-center fw-bold mb-4" placeholder="0:0" style="font-size: 1.5rem; letter-spacing: 2px;">
-                <div class="d-flex gap-2 justify-content-center">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn px-4 rounded-pill fw-bold" id="btnPotvrditSet" style="background-color: #ffc107; color: #1a1a1a;"
-                            onmouseover="this.style.backgroundColor='#e0a800';"
-                            onmouseout="this.style.backgroundColor='#ffc107';">Zapsat výsledek</button>
+    <div class="modal fade" id="ukoncitZapasModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                </div>
+                <div class="modal-body text-center pt-0 pb-4 px-4">
+                    <div class="modal-icon-badge modal-icon-badge-danger mb-3 mx-auto">
+                        <img src="../css/img/stop.svg" alt="Stop" class="modal-svg-icon">
+                    </div>
+                    <h4 class="fw-bold mb-2 text-main">Ukončit zápas?</h4>
+                    <p class="text-muted small">Výsledek se definitivně zapíše do tabulky či pavouka.</p>
+                    <div class="d-flex gap-2 justify-content-center mt-4">
+                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-danger px-4 flex-fill fw-bold" id="btnPotvrditUkonceniZapasu">Ukončit zápas</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-
-<div class="modal fade" id="ukoncitSetModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0 pb-0">
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body text-center pt-0 pb-4 px-4">
-                <div class="text-warning mb-3">
-                  
-                     <img src="../css/img/play.svg" alt="ikona" style="width: 80px; height: 80px; filter: grayscale(100%) brightness(1.5) sepia(1) hue-rotate(5deg) saturate(5);">
+    <div class="modal fade" id="zadatSetModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-main" id="zadatSetTitle">Zapsat skóre</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                <h4 class="fw-bold mb-2">Ukončit aktuální set?</h4>
-                <p class="text-muted">Dosavadní body se zapíšou, set se ukončí a skóre se vynuluje pro další set.</p>
-                <div class="d-flex gap-2 justify-content-center mt-4">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn px-4 rounded-pill fw-bold" id="btnPotvrditUkonceniSetu" style="background-color: #ffc107; color: #1a1a1a;"
-                            onmouseover="this.style.backgroundColor='#e0a800';"
-                            onmouseout="this.style.backgroundColor='#ffc107';">Ukončit set</button>
+                <div class="modal-body text-center pt-2 pb-4 px-4">
+                    <p class="text-muted small mb-3">Zadejte přesný výsledek právě ukončené sady (např. 25:20).</p>
+                    <input type="text" id="inputSkoreSetu" class="form-control form-control-lg text-center fw-bold mb-4 set-score-input" placeholder="0:0">
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-warning px-4 flex-fill fw-bold" id="btnPotvrditSet">Zapsat výsledek</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="upravitInformaceModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom pb-3">
-                <h5 class="modal-title fw-bold">Upravit informace o turnaji</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body pt-3 pb-4 px-4">
-                <p class="text-muted small mb-3">Zde můžete vložit informace o turnaji, pravidla, systém hry, vzkazy pro kapitány týmů...</p>
-                
-                <div id="editorKontejner" class="bg-white rounded-3">
-                    <div id="editor" style="min-height: 200px;"></div>
+    <div class="modal fade" id="ukoncitSetModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                
-                <div class="d-flex gap-2 justify-content-end mt-4">
-                    <button type="button" class="btn btn-light px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn btn-primary px-4 rounded-pill fw-bold" id="btnUlozitInformace">Uložit změny</button>
+                <div class="modal-body text-center pt-0 pb-4 px-4">
+                    <div class="modal-icon-badge modal-icon-badge-warning mb-3 mx-auto">
+                        <img src="../css/img/play.svg" alt="Set" class="modal-svg-icon icon-warning-tint">
+                    </div>
+                    <h4 class="fw-bold mb-2 text-main">Ukončit aktuální set?</h4>
+                    <p class="text-muted small">Dosavadní body se zapíšou, set se ukončí a skóre se vynuluje pro další set.</p>
+                    <div class="d-flex gap-2 justify-content-center mt-4">
+                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-warning px-4 flex-fill fw-bold" id="btnPotvrditUkonceniSetu">Ukončit set</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="nastavitCasZapasuModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-bottom-0 pb-0">
-                <h5 class="modal-title fw-bold">Plánovaný čas zápasu</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-            </div>
-            <div class="modal-body text-center pt-3 pb-4 px-4">
-                <p class="text-muted small mb-3">Zadejte čas, kdy má zápas začít.</p>
-                <input type="time" id="inputCasZapasu" class="form-control form-control-lg text-center fw-bold mb-4">
-                <div class="d-flex gap-2 justify-content-center">
-                    <button type="button" class="btn btn-light px-3 rounded-pill fw-bold" data-bs-dismiss="modal">Zrušit</button>
-                    <button type="button" class="btn btn-primary px-4 rounded-pill fw-bold" id="btnUlozitCasZapasu">Uložit</button>
+    <div class="modal fade" id="upravitInformaceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-bottom pb-3">
+                    <h5 class="modal-title fw-bold text-main">Upravit propozice turnaje</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                </div>
+                <div class="modal-body pt-3 pb-4 px-4">
+                    <p class="text-muted small mb-3">Zde můžete vložit informace o turnaji, pravidla, systém hry, vzkazy pro kapitány týmů...</p>
+                    <div id="editorKontejner" class="rounded-3 overflow-hidden border">
+                        <div id="editor" class="quill-editor-box"></div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-primary px-4 fw-bold" id="btnUlozitInformace">Uložit změny</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<script src="../js/config.js"></script>
-<script src="../js/auth-guard.js"></script>
-<script src="../js/navbar.js"></script>
-<script src="../js/notifications.js"></script>
-<script src="../js/loadNav.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/quill-image-resize-module@3.0.0/image-resize.min.js"></script>
-<script type="module" src="../js/turnaj-detail.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="modal fade" id="nastavitCasZapasuModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-main">Plánovaný čas zápasu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                </div>
+                <div class="modal-body text-center pt-3 pb-4 px-4">
+                    <p class="text-muted small mb-3">Zadejte čas, kdy má zápas začít.</p>
+                    <input type="time" id="inputCasZapasu" class="form-control form-control-lg text-center fw-bold mb-4">
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-secondary px-3 flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                        <button type="button" class="btn btn-primary px-4 flex-fill fw-bold" id="btnUlozitCasZapasu">Uložit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="../js/config.js"></script>
+    <script src="../js/auth-guard.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="../js/loadNav.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill-image-resize-module@3.0.0/image-resize.min.js"></script>
+    <script type="module" src="../js/turnaj-detail.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

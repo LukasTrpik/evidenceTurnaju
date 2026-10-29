@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const registerSchema = z.object({
     jmeno: z.string().min(2, "Jméno musí mít alespoň 2 znaky."),
+    prijmeni: z.string().min(2, "Příjmení musí mít alespoň 2 znaky."),
     email: z.string().email("Neplatný formát e-mailu."),
     heslo: z.string().min(6, "Heslo musí mít alespoň 6 znaků."),
     hesloZnovu: z.string(),

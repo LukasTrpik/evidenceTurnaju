@@ -1,6 +1,5 @@
 vyzadujRoli("UCITEL", "ADMIN");
 
-
 const dnes = new Date().toISOString().split("T")[0];
 const datumInput = document.getElementById("tDatum");
 if (datumInput) {
@@ -8,47 +7,39 @@ if (datumInput) {
 }
 
 async function getSporty() {
-    try{
-    const response = await fetch(`${API_URL}/turnament/sports`,{
-        credentials: "include",
-    });
+    try {
+        const response = await fetch(`${API_URL}/turnament/sports`, {
+            credentials: "include",
+        });
 
-if (!response.ok) {
+        if (!response.ok) {
             console.error("Nepodařilo se načíst sporty:", response.status);
             return;
         }
 
         const data = await response.json();
         zobrazSporty(data.data.sporty);
-
-    
-    }
-    catch (error) {
+    } catch (error) {
         console.error("Nepodařilo se načíst sporty:", error);
     }
-};
+}
 
 function zobrazSporty(sporty) {
     const tSport = document.getElementById("tSport");
+    if (!tSport) return;
 
-    tSport.innerHTML = `
-        <option value="" disabled selected>Vyber sport</option>
-    `;
+    tSport.innerHTML = `<option value="" disabled selected>Vyberte sport</option>`;
 
     if (sporty.length === 0) {
-        tSport.innerHTML += `
-            <option value="" disabled>V seznamu není sport</option>
-        `;
+        tSport.innerHTML += `<option value="" disabled>Žádné dostupné sporty</option>`;
         return;
     }
 
     sporty.forEach(sport => {
         const option = document.createElement("option");
-
         option.value = sport;
         const sFormatovanyText = sport.replaceAll("_", " ").toLowerCase();
         option.textContent = sFormatovanyText.charAt(0).toUpperCase() + sFormatovanyText.slice(1);
-
         tSport.appendChild(option);
     });
 }
@@ -58,20 +49,22 @@ getSporty();
 const typ = document.getElementById("tTyp");
 const skupinyFields = document.getElementById("skupinyFields");
 
-typ.addEventListener("change", () => {
-    if (typ.value === "SKUPINY_PLAYOFF") {
-        skupinyFields.classList.remove("d-none");
-        aktualizujSkupinyOptions();
-      
-    } else {
-        skupinyFields.classList.add("d-none");
-    }
-});
+if (typ && skupinyFields) {
+    typ.addEventListener("change", () => {
+        if (typ.value === "SKUPINY_PLAYOFF") {
+            skupinyFields.classList.remove("d-none");
+            aktualizujSkupinyOptions();
+        } else {
+            skupinyFields.classList.add("d-none");
+        }
+    });
+}
 
 function precislujTymy() {
     const tymy = document.querySelectorAll(".tym-block");
     tymy.forEach((tymDiv, index) => {
-        tymDiv.querySelector(".tym-heading").textContent = `Tým ${index + 1}`;
+        const heading = tymDiv.querySelector(".tym-heading");
+        if (heading) heading.textContent = `Tým #${index + 1}`;
     });
 }
 
@@ -86,28 +79,33 @@ function aktualizujMazaniTymu() {
 
 function pridatTym() {
     const div = document.createElement("div");
-    div.className = "tym-block";
+    div.className = "tym-block mb-3";
     div.innerHTML = `
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="tym-heading">Tým</span>
-            <button type="button" class="btn btn-remove small-btn" data-remove-tym>Smazat tým</button>
+        <div class="tym-header">
+            <span class="tym-heading fw-bold text-main">Tým</span>
+            <button type="button" class="btn btn-remove-team" data-remove-tym>Smazat tým</button>
         </div>
-        <div class="row g-2 mb-2">
-            <div class="col-sm-7">
-                <input type="text" class="form-control form-control-sm tym-nazev" placeholder="Název týmu">
-                <div class="invalid-feedback">Toto pole je povinné.</div>
+        <div class="tym-body">
+            <div class="row g-2 mb-3">
+                <div class="col-sm-7">
+                    <input type="text" class="form-control form-control-sm tym-nazev" placeholder="Název týmu *">
+                    <div class="invalid-feedback">Název týmu je povinný.</div>
+                </div>
+                <div class="col-sm-5">
+                    <input type="text" class="form-control form-control-sm tym-trida" placeholder="Třída (např. 3.A)">
+                </div>
             </div>
-            <div class="col-sm-5">
-                <input type="text" class="form-control form-control-sm tym-trida" placeholder="Třída (nepovinné)">
+            <div class="mb-2">
+                <span class="text-muted small fw-semibold d-block mb-2">Soupiska hráčů (nepovinné)</span>
+                <div class="hraci-list d-flex flex-column gap-2 mb-2"></div>
             </div>
+            <button type="button" class="btn btn-add-player" data-add-hrac>+ Přidat hráče</button>
         </div>
-        <div class="hraci-list"></div>
-        <button type="button" class="btn btn-add small-btn" data-add-hrac>+ Přidat hráče</button>
     `;
 
     document.getElementById("tymyList").appendChild(div);
     pridatHrace(div);
-      aktualizujMazaniTymu();
+    aktualizujMazaniTymu();
 }
 
 function pridatHrace(tymDiv) {
@@ -116,36 +114,43 @@ function pridatHrace(tymDiv) {
     row.innerHTML = `
         <input type="text" class="form-control form-control-sm hrac-jmeno" placeholder="Jméno">
         <input type="text" class="form-control form-control-sm hrac-prijmeni" placeholder="Příjmení">
-        <input type="number" min=1 class="form-control form-control-sm hrac-cislo" placeholder="Č." style="max-width: 70px;">
-        <button type="button" class="btn btn-remove small-btn" data-remove-hrac>×</button>
+        <input type="number" min="1" class="form-control form-control-sm hrac-cislo" placeholder="Číslo">
+        <button type="button" class="btn btn-remove-player" data-remove-hrac aria-label="Smazat hráče">&times;</button>
     `;
     tymDiv.querySelector(".hraci-list").appendChild(row);
 }
 
-document.getElementById("btnAddTym").addEventListener("click", () => {
-    pridatTym();
-    precislujTymy();
-     if (typ.value === "SKUPINY_PLAYOFF") {
-        aktualizujSkupinyOptions();
-    }
-});
-
-document.getElementById("tymyList").addEventListener("click", (e) => {
-    if (e.target.matches("[data-add-hrac]")) {
-        pridatHrace(e.target.closest(".tym-block"));
-    }
-    if (e.target.matches("[data-remove-hrac]")) {
-        e.target.closest(".hrac-row").remove();
-    }
-    if (e.target.matches("[data-remove-tym]")) {
-        e.target.closest(".tym-block").remove();
+const btnAddTym = document.getElementById("btnAddTym");
+if (btnAddTym) {
+    btnAddTym.addEventListener("click", () => {
+        pridatTym();
         precislujTymy();
-        if (typ.value === "SKUPINY_PLAYOFF") {
-              aktualizujMazaniTymu();
+        if (typ && typ.value === "SKUPINY_PLAYOFF") {
             aktualizujSkupinyOptions();
         }
-    }
-});
+    });
+}
+
+const tymyListEl = document.getElementById("tymyList");
+if (tymyListEl) {
+    tymyListEl.addEventListener("click", (e) => {
+        if (e.target.matches("[data-add-hrac]")) {
+            pridatHrace(e.target.closest(".tym-block"));
+        }
+        if (e.target.matches("[data-remove-hrac]")) {
+            e.target.closest(".hrac-row").remove();
+        }
+        if (e.target.matches("[data-remove-tym]")) {
+            e.target.closest(".tym-block").remove();
+            precislujTymy();
+            if (typ && typ.value === "SKUPINY_PLAYOFF") {
+                aktualizujMazaniTymu();
+                aktualizujSkupinyOptions();
+            }
+        }
+    });
+}
+
 
 pridatTym();
 pridatTym();
@@ -159,6 +164,8 @@ function aktualizujSkupinyOptions() {
     const teamCount = document.querySelectorAll(".tym-block").length;
     const selectSkupin = document.getElementById("tPocetSkupin");
 
+    if (!selectSkupin) return;
+
     let platneDelitele = [];
 
     for (let index = 1; index <= teamCount; index++) {
@@ -169,7 +176,6 @@ function aktualizujSkupinyOptions() {
         ) {
             platneDelitele.push(index);
         }
-       
     }
 
     selectSkupin.innerHTML = platneDelitele
@@ -181,13 +187,12 @@ function aktualizujSkupinyOptions() {
 
 function aktualizujPostupujiciOptions() {
     const teamCount = document.querySelectorAll(".tym-block").length;
-    const pocetSkupin = Number(
-        document.getElementById("tPocetSkupin").value
-    );
+    const selectSkupin = document.getElementById("tPocetSkupin");
+    const selectPostupujicich = document.getElementById("tPocetPostupujicich");
 
-    const selectPostupujicich = document.getElementById(
-        "tPocetPostupujicich"
-    );
+    if (!selectSkupin || !selectPostupujicich) return;
+
+    const pocetSkupin = Number(selectSkupin.value);
 
     if (!pocetSkupin) {
         selectPostupujicich.innerHTML = "";
@@ -195,7 +200,6 @@ function aktualizujPostupujiciOptions() {
     }
 
     const tymyNaSkupinu = teamCount / pocetSkupin;
-
     let platnePocty = [];
 
     for (let index = 1; index <= tymyNaSkupinu; index++) {
@@ -214,12 +218,10 @@ function aktualizujPostupujiciOptions() {
         .join("");
 }
 
-document
-    .getElementById("tPocetSkupin")
-    .addEventListener("change", aktualizujPostupujiciOptions);
-
-
-
+const selectSkupinEl = document.getElementById("tPocetSkupin");
+if (selectSkupinEl) {
+    selectSkupinEl.addEventListener("change", aktualizujPostupujiciOptions);
+}
 
 const formular = document.getElementById("formular");
 const formMsg = document.getElementById("formMsg");
@@ -230,179 +232,166 @@ function getRequiredInputs() {
         document.getElementById("tSport"),
         document.getElementById("tDatum"),
         ...document.querySelectorAll(".tym-nazev"),
-        ...document.querySelectorAll(".hrac-jmeno"),
-        ...document.querySelectorAll(".hrac-prijmeni")
     ].filter(Boolean);
 }
 
-
-formular.addEventListener("input", (e) => {
-    if (e.target.classList.contains("is-invalid")) {
-        e.target.classList.remove("is-invalid");
-    }
-});
-
-
-formular.addEventListener("blur", (e) => {
-    const target = e.target;
-    const isRequired = getRequiredInputs().includes(target);
-    if (isRequired) {
-        if (target.value.trim() === "") {
-            target.classList.add("is-invalid");
-        } else {
-            target.classList.remove("is-invalid");
-        }
-    }
-}, true);
-
-
-formular.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    
-    const submitBtn = formular.querySelector("button[type='submit']");
-    const puvodniText = submitBtn.innerText;
-    submitBtn.innerText = "Ukládám...";
-    submitBtn.disabled = true;
-
-    let isValid = true;
-    formMsg.innerHTML = ""; 
-    formMsg.className = "small mb-3 text-danger fw-bold";
-
-    const requiredInputs = getRequiredInputs();
-
-    requiredInputs.forEach(input => {
-        if (input.value.trim() === "") {
-            input.classList.add("is-invalid");
-            isValid = false;
-        } else {
-            input.classList.remove("is-invalid");
+if (formular) {
+    formular.addEventListener("input", (e) => {
+        if (e.target.classList.contains("is-invalid")) {
+            e.target.classList.remove("is-invalid");
         }
     });
 
-    const tymyBlocks = document.querySelectorAll(".tym-block");
-    if (tymyBlocks.length < 2) {
-        formMsg.innerHTML += "Turnaj musí obsahovat alespoň 2 týmy.<br>";
-        isValid = false;
-    }
-    
-    if (typ.value === "SKUPINY_PLAYOFF") {
-        if (tymyBlocks.length < 3) {
-            formMsg.innerHTML += "Turnaj musí obsahovat alespoň 3 týmy.<br>";
-            isValid = false;
+    formular.addEventListener("blur", (e) => {
+        const target = e.target;
+        const isRequired = getRequiredInputs().includes(target);
+        if (isRequired) {
+            if (target.value.trim() === "") {
+                target.classList.add("is-invalid");
+            } else {
+                target.classList.remove("is-invalid");
+            }
         }
-    }
+    }, true);
 
-    if (!isValid) {
-        formMsg.innerHTML += "Prosím, opravte chyby ve formuláři.";
-        submitBtn.innerText = puvodniText;
-        submitBtn.disabled = false;
-        return;
-    }
-
-    const turnajData = {
-        nazev: document.getElementById("tNazev").value.trim(),
-        sport: document.getElementById("tSport").value,
-        lokace: document.getElementById("tLokace").value.trim(),
-        datum: new Date(document.getElementById("tDatum").value).toISOString(),
-        typ: document.getElementById("tTyp").value,
-        pocetSkupin: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetSkupin").value) : null,
-        pocetPostupujicich: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetPostupujicich").value) : null,
-        hratOTretiMisto: document.getElementById("tOTretiMisto").checked, 
-        rucniRozlosovani: document.getElementById("tRucniRozlosovani")?.checked || false, 
-        tymy: []
-    };
-
-    tymyBlocks.forEach(tymDiv => {
-        const tymNazev = tymDiv.querySelector(".tym-nazev").value.trim();
-        const tymTrida = tymDiv.querySelector(".tym-trida").value.trim();
+    formular.addEventListener("submit", async (e) => {
+        e.preventDefault();
         
-        const soupiska = [];
-        tymDiv.querySelectorAll(".hrac-row").forEach(hracRow => {
-            soupiska.push({
-                jmeno: hracRow.querySelector(".hrac-jmeno").value.trim(),
-                prijmeni: hracRow.querySelector(".hrac-prijmeni").value.trim(),
-                cislo: hracRow.querySelector(".hrac-cislo").value ? Number(hracRow.querySelector(".hrac-cislo").value) : null
-            });
-        });
+        const submitBtn = formular.querySelector("button[type='submit']");
+        const puvodniText = submitBtn.innerText;
+        submitBtn.innerText = "Ukládám...";
+        submitBtn.disabled = true;
 
-        turnajData.tymy.push({
-            nazev: tymNazev,
-            trida: tymTrida,
-            soupiska: soupiska
-        });
-    });
+        let isValid = true;
+        formMsg.innerHTML = ""; 
+        formMsg.className = "small mb-3 text-danger fw-bold";
 
-   
-    try {
-        const response = await fetch(`${API_URL}/turnament/create-turnament`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            credentials: "include",
-            body: JSON.stringify(turnajData)
-        });
+        const requiredInputs = getRequiredInputs();
 
-        const result = await response.json();
-
-     if (!response.ok) {
-            console.log("Struktura chyby z backendu:", result);
-
-            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-            document.querySelectorAll('.tym-block').forEach(b => b.classList.remove('border-danger', 'border'));
-            
-            let chybovaZprava = "";
-
-           
-            if (result.errors && typeof result.errors === "object") {
-                const errorValues = Object.values(result.errors).filter(val => typeof val === "string" && val.trim() !== "");
-                if (errorValues.length > 0) {
-                    chybovaZprava = errorValues[0];
-                }
+        requiredInputs.forEach(input => {
+            if (input.value.trim() === "") {
+                input.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                input.classList.remove("is-invalid");
             }
+        });
 
-            
-            if (!chybovaZprava || chybovaZprava === "Zkontrolujte prosím zadaná data.") {
-                if (result.message && result.message !== "Zkontrolujte prosím zadaná data.") {
-                    chybovaZprava = result.message;
-                } else if (result.error) {
-                    chybovaZprava = result.error;
-                } else {
-                    
-                    chybovaZprava = "Zkontrolujte data ve formuláři. Pro typ Play-off musí být počet týmů mocninou dvou (např. 2, 4, 8, 16).";
-                }
+        const tymyBlocks = document.querySelectorAll(".tym-block");
+        if (tymyBlocks.length < 2) {
+            formMsg.innerHTML += "Turnaj musí obsahovat alespoň 2 týmy.<br>";
+            isValid = false;
+        }
+        
+        if (typ && typ.value === "SKUPINY_PLAYOFF") {
+            if (tymyBlocks.length < 3) {
+                formMsg.innerHTML += "Turnaj musí obsahovat alespoň 3 týmy.<br>";
+                isValid = false;
             }
+        }
 
-         
-            formMsg.textContent = chybovaZprava;
-            formMsg.className = "small mb-3 text-danger fw-bold";
-
+        if (!isValid) {
+            formMsg.innerHTML += "Prosím, opravte chyby ve formuláři.";
             submitBtn.innerText = puvodniText;
             submitBtn.disabled = false;
             return;
         }
 
-        formMsg.className = "small mb-3 text-success fw-bold";
-        formMsg.textContent = "Turnaj byl úspěšně vytvořen! Přesměrovávám...";
+        const turnajData = {
+            nazev: document.getElementById("tNazev").value.trim(),
+            sport: document.getElementById("tSport").value,
+            lokace: document.getElementById("tLokace").value.trim(),
+            datum: new Date(document.getElementById("tDatum").value).toISOString(),
+            typ: document.getElementById("tTyp").value,
+            pocetSkupin: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetSkupin").value) : null,
+            pocetPostupujicich: document.getElementById("tTyp").value === "SKUPINY_PLAYOFF" ? Number(document.getElementById("tPocetPostupujicich").value) : null,
+            hratOTretiMisto: document.getElementById("tOTretiMisto").checked, 
+            tymy: []
+        };
 
-        if (typeof ukazGlobalniToast === "function") {
-            ukazGlobalniToast("Turnaj byl úspěšně vytvořen!", "success");
+        tymyBlocks.forEach(tymDiv => {
+            const tymNazev = tymDiv.querySelector(".tym-nazev").value.trim();
+            const tymTrida = tymDiv.querySelector(".tym-trida").value.trim();
+            
+            const soupiska = [];
+            tymDiv.querySelectorAll(".hrac-row").forEach(hracRow => {
+                const jmeno = hracRow.querySelector(".hrac-jmeno").value.trim();
+                const prijmeni = hracRow.querySelector(".hrac-prijmeni").value.trim();
+                const cislo = hracRow.querySelector(".hrac-cislo").value ? Number(hracRow.querySelector(".hrac-cislo").value) : null;
+                
+                if (jmeno || prijmeni) {
+                    soupiska.push({ jmeno, prijmeni, cislo });
+                }
+            });
+
+            turnajData.tymy.push({
+                nazev: tymNazev,
+                trida: tymTrida,
+                soupiska: soupiska
+            });
+        });
+
+        try {
+            const response = await fetch(`${API_URL}/turnament/create-turnament`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify(turnajData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+                
+                let chybovaZprava = "";
+
+                if (result.errors && typeof result.errors === "object") {
+                    const errorValues = Object.values(result.errors).filter(val => typeof val === "string" && val.trim() !== "");
+                    if (errorValues.length > 0) {
+                        chybovaZprava = errorValues[0];
+                    }
+                }
+
+                if (!chybovaZprava || chybovaZprava === "Zkontrolujte prosím zadaná data.") {
+                    if (result.message && result.message !== "Zkontrolujte prosím zadaná data.") {
+                        chybovaZprava = result.message;
+                    } else if (result.error) {
+                        chybovaZprava = result.error;
+                    } else {
+                        chybovaZprava = "Zkontrolujte data ve formuláři. Pro typ Play-off musí být počet týmů mocninou dvou (např. 2, 4, 8, 16).";
+                    }
+                }
+
+                formMsg.textContent = chybovaZprava;
+                formMsg.className = "small mb-3 text-danger fw-bold";
+
+                submitBtn.innerText = puvodniText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            formMsg.className = "small mb-3 text-success fw-bold";
+            formMsg.textContent = "Turnaj byl úspěšně vytvořen! Přesměrovávám...";
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Turnaj byl úspěšně vytvořen!", "success");
+            }
+
+            setTimeout(() => {
+                window.location.href = "../html/turnaje.html"; 
+            }, 1500);
+
+        } catch (error) {
+            formMsg.className = "small mb-3 text-danger fw-bold";
+            formMsg.textContent = "Nepodařilo se připojit k serveru.";
+            submitBtn.innerText = puvodniText;
+            submitBtn.disabled = false;
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
+            }
         }
-
-        setTimeout(() => {
-            window.location.href = "../html/index.html"; 
-        }, 1500);
-
-    } catch (error) {
-        formMsg.className = "small mb-3 text-danger fw-bold";
-        formMsg.textContent = "Nepodařilo se připojit k serveru.";
-        submitBtn.innerText = puvodniText;
-        submitBtn.disabled = false;
-
-        if (typeof ukazGlobalniToast === "function") {
-            ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
-        }
-    }
-});
-
+    });
+}
 

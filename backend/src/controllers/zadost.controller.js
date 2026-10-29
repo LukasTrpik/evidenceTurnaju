@@ -4,7 +4,9 @@ import crypto from 'crypto';
 const vytvoritZadost = async (req, res) => {
     const { zprava } = req.body;
     const uzivatelId = req.uzivatel.id;
-
+    const celeJmenoUzivatele = req.uzivatel.prijmeni 
+        ? `${req.uzivatel.jmeno} ${req.uzivatel.prijmeni}` 
+        : req.uzivatel.jmeno;
 
     const existujiciZadost = await prisma.zadostUcitel.findFirst({
         where: {
@@ -44,7 +46,7 @@ const vytvoritZadost = async (req, res) => {
         data: admini.map(admin => ({
             uzivatelId: admin.id,
             typ: "UCITEL_ZADOST",
-            zprava: `Uživatel ${req.uzivatel.jmeno} vytvořil novou žádost o roli učitele.`,
+            zprava: `Uživatel ${celeJmenoUzivatele} vytvořil novou žádost o roli učitele.`,
             prectena: false,
         })),
     });
@@ -59,7 +61,6 @@ const vytvoritZadost = async (req, res) => {
 };
 
 const getZadosti = async (req, res) => {
-    
     const zadosti = await prisma.zadostUcitel.findMany({
         orderBy: {
             createdAt: "desc"
@@ -73,6 +74,7 @@ const getZadosti = async (req, res) => {
             uzivatel: {
                 select: {
                     jmeno: true,
+                    prijmeni: true, 
                     email: true,
                 },
             },
@@ -170,6 +172,20 @@ const zamitnoutZadost = async (req, res) => {
     });
 };
 
+const smazatZadost = async (req, res) => {
+    const { id } = req.params;
+
+    await prisma.zadostUcitel.delete({
+        where: { id }
+    });
+
+    res.status(200).json({ 
+        status: "success", 
+        message: "Žádost byla úspěšně smazána." 
+    });
+};
+
+
 const getNotifikace = async (req, res) => {
     const notifikace = await prisma.notifikace.findMany({
         where: { uzivatelId: req.uzivatel.id },
@@ -187,6 +203,19 @@ const getNotifikace = async (req, res) => {
     res.status(200).json({
         status: "success",
         data: { notifikace }
+    });
+};
+
+const smazatNotifikaci = async (req, res) => {
+    const { id } = req.params;
+
+    await prisma.notifikace.delete({
+        where: { id }
+    });
+
+    res.status(200).json({ 
+        status: "success", 
+        message: "Notifikace byla úspěšně smazána." 
     });
 };
 
@@ -248,4 +277,18 @@ const getKody = async (req, res) => {
     });
 };
 
-export {vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody};
+const smazatKod = async (req, res) => {
+    const { id } = req.params;
+
+    await prisma.registracniKod.delete({
+        where: { id }
+    });
+
+    res.status(200).json({ 
+        status: "success", 
+        message: "Kód byl úspěšně smazán" 
+    });
+};
+
+
+export {vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody, smazatZadost, smazatKod, smazatNotifikaci};

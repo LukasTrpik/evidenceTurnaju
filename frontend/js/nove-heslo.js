@@ -6,7 +6,6 @@ const hesloZnovuError = document.getElementById("hesloZnovuError");
 const formMsg = document.getElementById("formMsg");
 const btnSubmit = document.getElementById("btnSubmit");
 
-
 const urlParams = new URLSearchParams(window.location.search);
 const token = urlParams.get("token");
 
@@ -26,27 +25,24 @@ function odstranChybu(input, errorElement) {
     if (errorElement) errorElement.textContent = "";
 }
 
-
 const pole = [
     { input: hesloInput, error: hesloError },
     { input: hesloZnovuInput, error: hesloZnovuError }
 ];
 
 pole.forEach(polozka => {
-
     polozka.input.addEventListener("blur", () => {
         const hodnota = polozka.input.value.trim();
 
         if (hodnota === "") {
             zobrazChybu(polozka.input, polozka.error, "Toto pole je povinné.");
         } else if (polozka.input.id === "heslo") {
-            if (hodnota.length < 8) {
-                zobrazChybu(polozka.input, polozka.error, "Heslo musí mít alespoň 8 znaků.");
+            if (hodnota.length < 6) {
+                zobrazChybu(polozka.input, polozka.error, "Heslo musí mít alespoň 6 znaků.");
             } else {
                 odstranChybu(polozka.input, polozka.error);
             }
 
-       
             if (hesloZnovuInput.value.trim() !== "") {
                 if (hesloZnovuInput.value !== hodnota) {
                     zobrazChybu(hesloZnovuInput, hesloZnovuError, "Hesla se neshodují.");
@@ -63,13 +59,11 @@ pole.forEach(polozka => {
         }
     });
 
-
     polozka.input.addEventListener("input", () => {
         odstranChybu(polozka.input, polozka.error);
         formMsg.textContent = "";
     });
 });
-
 
 formular.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -81,7 +75,6 @@ formular.addEventListener("submit", async (e) => {
 
     let jeChyba = false;
 
-
     pole.forEach(polozka => {
         if (polozka.input.value.trim() === "") {
             zobrazChybu(polozka.input, polozka.error, "Toto pole je povinné.");
@@ -89,13 +82,11 @@ formular.addEventListener("submit", async (e) => {
         }
     });
 
-   
     if (hesloInput.value.trim() !== "" && hesloInput.value.length < 6) {
         zobrazChybu(hesloInput, hesloError, "Heslo musí mít alespoň 6 znaků.");
         jeChyba = true;
     }
 
-  
     if (hesloZnovuInput.value.trim() !== "" && hesloInput.value !== hesloZnovuInput.value) {
         zobrazChybu(hesloZnovuInput, hesloZnovuError, "Hesla se neshodují.");
         jeChyba = true;
@@ -118,7 +109,6 @@ formular.addEventListener("submit", async (e) => {
         const data = await response.json();
 
         if (!response.ok) {
-           
             if (data.errors) {
                 const mapaPoli = {
                     "heslo": { input: hesloInput, error: hesloError },

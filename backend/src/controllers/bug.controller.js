@@ -3,7 +3,9 @@ import { prisma } from "../config/db.js";
 const nahlasitChybu = async (req, res) => {
     const { nadpis, popis, strankaUrl } = req.body;
     const uzivatelId = req.uzivatel ? req.uzivatel.id : null;
-    const jmenoUzivatele = req.uzivatel ? req.uzivatel.jmeno : "Neznámý uživatel";
+    const celeJmenoUzivatele = req.uzivatel.prijmeni 
+        ? `${req.uzivatel.jmeno} ${req.uzivatel.prijmeni}` 
+        : req.uzivatel.jmeno;
 
    
     const novyBug = await prisma.bugReport.create({
@@ -25,7 +27,7 @@ const nahlasitChybu = async (req, res) => {
         data: admini.map(admin => ({
             uzivatelId: admin.id,
             typ: "BUG_REPORT", 
-            zprava: `Uživatel ${jmenoUzivatele} nahlásil chybu: ${nadpis}`,
+            zprava: `Uživatel ${celeJmenoUzivatele} nahlásil chybu: ${nadpis}`,
             prectena: false,
         })),
     });
@@ -36,8 +38,20 @@ const nahlasitChybu = async (req, res) => {
     });
 };
 
+const smazatBug = async (req, res) => {
+    const { id } = req.params;
+
+    await prisma.bugReport.delete({
+        where: { id }
+    });
+
+    res.status(200).json({ 
+        status: "success", 
+        message: "Bug byl úspěšně smazán." 
+    });
+};
+
 const getBug = async (req, res) => {
-  
     const bugy = await prisma.bugReport.findMany({
         orderBy: { createdAt: 'desc' },
         select: {
@@ -47,10 +61,17 @@ const getBug = async (req, res) => {
             strankaUrl: true,
             createdAt: true,
             uzivatelId: true,
+            uzivatel: {
+                select: {
+                    jmeno: true,
+                    prijmeni: true,
+                    email: true
+                }
+            }
         }
     });
 
     res.status(200).json({ status: "success", data: { bugy } });
 };
 
-export { nahlasitChybu, getBug };
+export { nahlasitChybu, getBug, smazatBug };

@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { posliOverovaciEmail, posliResetHeslaEmail} from "../utils/sendEmail.js";
 
 const register = async (req, res) => {
-    const { jmeno, email, heslo, kodUcitele } = req.body;
+    const { jmeno, prijmeni, email, heslo, kodUcitele } = req.body;
 
     const alreadyExists = await prisma.uzivatel.findUnique({
         where: { email: email },
@@ -56,6 +56,7 @@ const register = async (req, res) => {
     const user = await prisma.uzivatel.create({
         data: {
             jmeno,
+            prijmeni,
             email,
             heslo: hashedPassword,
             role: roleUzivatele,
@@ -64,6 +65,7 @@ const register = async (req, res) => {
         select: {
             id: true,
             jmeno: true,
+            prijmeni: true,
             email: true
         }
     });
@@ -81,7 +83,7 @@ const register = async (req, res) => {
         result: "success",
         data: {
             message: "Registrace proběhla, zkontroluj svůj email a ověř účet",
-            user: { id: user.id, jmeno: user.jmeno, email: user.email },
+            user: { id: user.id, jmeno: user.jmeno, prijmeni: user.prijmeni, email: user.email },
         },
     });
 };
@@ -121,6 +123,7 @@ const login = async (req, res) => {
         select: {
             id: true,
             jmeno: true,
+            prijmeni: true,
             email: true,
             role: true,
             heslo: true,
@@ -187,6 +190,7 @@ const getMe = async (req, res) => {
             uzivatel: {
                 id: req.uzivatel.id,
                 jmeno: req.uzivatel.jmeno,
+                prijmeni: req.uzivatel.prijmeni,
                 email: req.uzivatel.email,
                 role: req.uzivatel.role,
             },

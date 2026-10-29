@@ -1,10 +1,10 @@
 import express from 'express';
-import { vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody } from '../controllers/zadost.controller.js';
+import { vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody, smazatZadost, smazatKod, smazatNotifikaci } from '../controllers/zadost.controller.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validateRequest } from '../middleware/validateRequests.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
-import { vytvoritZadostSchema } from '../validators/zadostValidator.js';
+import { vytvoritZadostSchema, smazatZadostSchema, smazatKodSchema, smazatNotifikaciSchema } from '../validators/zadostValidator.js';
 
 const router = express.Router();
 
@@ -12,7 +12,9 @@ router.use(authMiddleware);
 
 
 router.post("/", validateRequest(vytvoritZadostSchema), asyncHandler(vytvoritZadost));
-
+router.delete("/:id", validateRequest(smazatZadostSchema, 'params'), asyncHandler(smazatZadost));
+router.delete("/codes/:id", validateRequest(smazatKodSchema, 'params'), asyncHandler(smazatKod));
+router.delete("/notifications/:id", validateRequest(smazatNotifikaciSchema, 'params'), asyncHandler(smazatNotifikaci));
 
 router.get("/", requireRole("ADMIN"), asyncHandler(getZadosti));
 router.get("/get-codes", requireRole("ADMIN"), asyncHandler(getKody));

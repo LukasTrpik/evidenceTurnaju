@@ -20,68 +20,69 @@ async function maUzivatelOpraneni(...povoleneRole) {
     }
 }
 
-
 function getSportDesign(sportNazev) {
-    const sport = sportNazev.toLowerCase();
-    
-    const iconStyle = `style="width: 90px; height: 90px; object-fit: contain; opacity: 0.35;"`;
+    const sport = (sportNazev || "").toLowerCase();
     
     let design = {
-        bg: "linear-gradient(135deg, #6c757d, #343a40)",
+        bgClass: "sport-bg-default",
         silueta: "../css/img/silueta-ostatni.png",
-        icon: `<img src="../css/img/ostatni.svg" alt="otherSports" ${iconStyle}>`,
-        lokace: `<img src="../css/img/lokace.svg" alt="location" style="width: 20px; height: 20px;">`,
+        icon: `<img src="../css/img/ostatni.svg" alt="Ostatní" class="sport-card-icon">`,
+        lokaceIcon: `<img src="../css/img/lokace.svg" alt="Lokace" class="lokace-icon">`,
     };
 
     if (sport.includes("fotbal")) {
-        design.bg = "linear-gradient(135deg, #28a745, #155d27)"; 
+        design.bgClass = "sport-bg-fotbal";
         design.silueta = "../css/img/silueta-fotbal.png";
-        design.icon = `<img src="../css/img/fotbal.svg" alt="football" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/fotbal.svg" alt="Fotbal" class="sport-card-icon">`;
     } else if (sport.includes("futsal")) {
-        design.bg = "linear-gradient(135deg, #17a2b8, #0b5e6b)"; 
+        design.bgClass = "sport-bg-futsal";
         design.silueta = "../css/img/silueta-futsal.png";
-        design.icon = `<img src="../css/img/fotbal.svg" alt="football" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/fotbal.svg" alt="Futsal" class="sport-card-icon">`;
     } else if (sport.includes("basketbal")) {
-        design.bg = "linear-gradient(135deg, #fd7e14, #9a4c0b)"; 
+        design.bgClass = "sport-bg-basketbal";
         design.silueta = "../css/img/silueta-basketbal.png";
-        design.icon = `<img src="../css/img/basketbal.svg" alt="basketball" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/basketbal.svg" alt="Basketbal" class="sport-card-icon">`;
     } else if (sport.includes("volejbal")) {
-        design.bg = "linear-gradient(135deg, #ffc107, #997404)"; 
+        design.bgClass = "sport-bg-volejbal";
         design.silueta = "../css/img/silueta-volejbal.png";
-        design.icon = `<img src="../css/img/volejbal.svg" alt="voleyball" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/volejbal.svg" alt="Volejbal" class="sport-card-icon">`;
     } else if (sport.includes("nohejbal")) {
-        design.bg = "linear-gradient(135deg, #6f42c1, #432775)"; 
+        design.bgClass = "sport-bg-nohejbal";
         design.silueta = "../css/img/silueta-nohejbal.png";
-        design.icon = `<img src="../css/img/volejbal.svg" alt="futnet" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/volejbal.svg" alt="Nohejbal" class="sport-card-icon">`;
     } else if (sport.includes("florbal")) {
-        design.bg = "linear-gradient(135deg, #dc3545, #7a1d26)"; 
+        design.bgClass = "sport-bg-florbal";
         design.silueta = "../css/img/silueta-florbal.png";
-        design.icon = `<img src="../css/img/florbal.svg" alt="floorball" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/florbal.svg" alt="Florbal" class="sport-card-icon">`;
     } else if (sport.includes("házená") || sport.includes("hazena")) {
-        design.bg = "linear-gradient(135deg, #d63384, #851f52)"; 
+        design.bgClass = "sport-bg-hazena";
         design.silueta = "../css/img/silueta-hazena.png";
-        design.icon = `<img src="../css/img/hazena.svg" alt="handball" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/hazena.svg" alt="Házená" class="sport-card-icon">`;
     } else if (sport.includes("ringo")) {
-        design.bg = "linear-gradient(135deg, #795548, #3e2723)"; 
+        design.bgClass = "sport-bg-ringo";
         design.silueta = "../css/img/silueta-ringo.png";
-        design.icon = `<img src="../css/img/ringo.svg" alt="ringo" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/ringo.svg" alt="Ringo" class="sport-card-icon">`;
     } else if (sport.includes("tenis")) {
-        design.bg = "linear-gradient(135deg, #ff9800, #e65100)"; 
+        design.bgClass = "sport-bg-tenis";
         design.silueta = "../css/img/silueta-tenis.png";
-        design.icon = `<img src="../css/img/tenis.svg" alt="tenis" ${iconStyle}>`;
+        design.icon = `<img src="../css/img/tenis.svg" alt="Tenis" class="sport-card-icon">`;
     }
 
     return design;
 }
-
 
 async function getVsechnyTurnaje() {
     const container = document.getElementById("turnajeList"); 
     const globalMsg = document.getElementById("globalMsg");
     
     try {
-      
         uzivatelMaOpraneni = await maUzivatelOpraneni("UCITEL", "ADMIN");
+
+   
+        const headerBtn = document.getElementById("btnVytvoritTurnajHeader");
+        if (headerBtn && uzivatelMaOpraneni) {
+            headerBtn.classList.remove("d-none");
+        }
 
         const response = await fetch(`${API_URL}/turnament`, {
             credentials: "include",
@@ -98,25 +99,24 @@ async function getVsechnyTurnaje() {
             return;
         }
 
-        vsechnyTurnajeData = data.data.turnaje;
+        vsechnyTurnajeData = data.data.turnaje || [];
 
         if (vsechnyTurnajeData.length === 0) {
-            container.innerHTML = `<div class="text-center text-muted py-5">Zatím nebyly vytvořeny žádné turnaje.</div>`;
+            container.innerHTML = `<div class="card border-0 shadow-sm p-5 text-center text-muted">Zatím nebyly vytvořeny žádné turnaje.</div>`;
             return; 
         }
 
-        vykresliTurnaje(uzivatelMaOpraneni);
+        vykresliTurnaje();
 
     } catch (error) {
         console.error("Chyba při načítání turnajů:", error);
-        container.innerHTML = "";
+        if (container) container.innerHTML = "";
         if (globalMsg) {
             globalMsg.textContent = "Nastala chyba při komunikaci se serverem.";
             globalMsg.className = "text-danger fw-bold text-center mt-3";
         }
     }
 }
-
 
 window.zmenFiltr = function(sport) {
     if (sport === "VSECHNY") {
@@ -129,42 +129,38 @@ window.zmenFiltr = function(sport) {
         }
     }
     vykresliTurnaje();
-}
-
+};
 
 function vykresliTurnaje() {
     const container = document.getElementById("turnajeList");
     if (!container) return;
     
-  
     const unikatniSporty = [...new Set(vsechnyTurnajeData.map(t => t.sport))];
     
     let html = `<div class="d-flex flex-wrap gap-2 mb-4">`;
     
     const btnVsechnyClass = aktivniFiltry.length === 0 ? "active" : "";
-    html += `<button class="btn btn-sm btn-filter ${btnVsechnyClass} fw-bold rounded-pill px-3 py-1" onclick="zmenFiltr('VSECHNY')">Všechny sporty</button>`;
+    html += `<button class="btn btn-filter-pill ${btnVsechnyClass}" onclick="zmenFiltr('VSECHNY')">Všechny sporty</button>`;
     
     unikatniSporty.forEach(sport => {
         const sportFormat = sport.replaceAll("_", " ").toLowerCase();
         const nazev = sportFormat.charAt(0).toUpperCase() + sportFormat.slice(1);
         const jeAktivni = aktivniFiltry.includes(sport) ? "active" : "";
         
-        html += `<button class="btn btn-sm btn-filter ${jeAktivni} fw-bold rounded-pill px-3 py-1" onclick="zmenFiltr('${sport}')">${nazev}</button>`;
+        html += `<button class="btn btn-filter-pill ${jeAktivni}" onclick="zmenFiltr('${sport}')">${nazev}</button>`;
     });
     
     html += `</div>`;
 
-  
     const filtrovaneTurnaje = aktivniFiltry.length === 0 
         ? vsechnyTurnajeData 
         : vsechnyTurnajeData.filter(t => aktivniFiltry.includes(t.sport));
 
-  
     const probihajici = [];
     const nadchazejici = [];
     const ukoncene = [];
 
-   filtrovaneTurnaje.forEach(turnaj => {
+    filtrovaneTurnaje.forEach(turnaj => {
         if (turnaj.stav === "DOKONCENO" || turnaj.isFinished === true) {
             ukoncene.push(turnaj);
         } else if (turnaj.stav === "PROBIHA" || turnaj.isOngoing === true) {
@@ -191,20 +187,20 @@ function vykresliTurnaje() {
             turnajDatum.setHours(0, 0, 0, 0);
 
             let zobrazenyTextData = turnajDatum.toLocaleDateString("cs-CZ");
-            let barvaData = "text-dark";
+            let barvaDataClass = "text-main";
 
             const jeDnes = turnajDatum.getTime() === dnes.getTime();
             const jeUkonceny = turnaj.stav === "DOKONCENO" || turnaj.isFinished === true;
 
-          if (jeUkonceny) {
+            if (jeUkonceny) {
                 zobrazenyTextData = "Ukončeno";
-                barvaData = "text-muted";
+                barvaDataClass = "text-muted";
             } else if (jeDnes) {
                 zobrazenyTextData = "Dnes";
-                barvaData = "text-danger";
+                barvaDataClass = "text-danger fw-bold";
             } else if (turnajDatum.getTime() === zitra.getTime()) {
                 zobrazenyTextData = "Zítra";
-                barvaData = "text-warning";
+                barvaDataClass = "text-warning fw-bold";
             }
             
             const sportFormat = turnaj.sport.replaceAll("_", " ").toLowerCase();
@@ -215,60 +211,51 @@ function vykresliTurnaje() {
             
             const style = getSportDesign(turnaj.sport);
 
-          
-         let tlacitkaHtml = "";
+            let tlacitkaHtml = "";
             if (uzivatelMaOpraneni) {
                 let hlavniTlacitko = "";
                 
-               if (jeUkonceny) {
-                    hlavniTlacitko = `<span class="text-muted small flex-grow-1  fst-italic py-1">Turnaj je uzavřen</span>`;
+                if (jeUkonceny) {
+                    hlavniTlacitko = `<span class="text-muted small flex-grow-1 fst-italic py-1 text-center">Turnaj je uzavřen</span>`;
                 } else if (turnaj.stav === "PROBIHA" || turnaj.isOngoing === true) {
                     hlavniTlacitko = `
-                        <button class="btn btn-sm flex-grow-1 fw-bold shadow-sm" 
-                                style="background-color: #DA1B21; color: #f4f5f7; border: none; border-radius: 8px; padding: 8px;" 
-                                onclick="event.stopPropagation(); otevritModalUkoncit('${turnaj.id}')" onmouseover="this.style.backgroundColor='#bd2130'; this.style.boxShadow='0 4px 12px rgba(40,167,69,0.3)'"
-                                onmouseout="this.style.backgroundColor='#DA1B21'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                        <button class="btn btn-danger btn-sm flex-grow-1 py-2 fw-bold" 
+                                onclick="event.stopPropagation(); otevritModalUkoncit('${turnaj.id}')">
                             Ukončit turnaj
                         </button>`;
                 } else {
                     if (jeDnes) {
                         hlavniTlacitko = `
-                            <button class="btn btn-sm flex-grow-1 fw-bold shadow-sm" 
-                                    style="background-color: #28a745; color: #f4f5f7; border: none; border-radius: 8px; padding: 8px;" 
-                                    onclick="event.stopPropagation(); otevritModalZahajit('${turnaj.id}')"  onmouseover="this.style.backgroundColor='#218838'; this.style.boxShadow='0 4px 12px rgba(40,167,69,0.3)'"
-                                    onmouseout="this.style.backgroundColor='#28a745'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                            <button class="btn btn-success-custom btn-sm flex-grow-1 py-2 fw-bold" 
+                                    onclick="event.stopPropagation(); otevritModalZahajit('${turnaj.id}')">
                                 Zahájit turnaj
                             </button>`;
                     } else {
                         hlavniTlacitko = `
                             <div class="flex-grow-1 d-flex" onclick="event.stopPropagation();" title="Turnaj lze zahájit pouze v den jeho konání">
-                                <button class="btn btn-secondary btn-sm w-100 fw-bold opacity-50 shadow-sm" 
-                                        style="border-radius: 8px; padding: 8px; cursor: not-allowed;" 
-                                        disabled>
+                                <button class="btn btn-secondary btn-sm w-100 fw-bold opacity-50" disabled>
                                     Zahájit turnaj
                                 </button>
                             </div>`;
                     }
                 }
 
-              const jeProbiehajici = turnaj.stav === "PROBIHA"
+                const jeProbiehajici = turnaj.stav === "PROBIHA";
                 let upravitTlacitko = (jeUkonceny || jeProbiehajici) ? "" : `
-                    <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
-                            style="border-radius: 8px; height: 38px;" 
-                            onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit">
-                        <img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;">
+                    <button class="btn btn-action-edit" 
+                            onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit turnaj">
+                        <img src="../css/img/pen.svg" alt="Upravit" class="action-svg-icon">
                     </button>
                 `;
 
                 tlacitkaHtml = `
-                    <div class="card-footer border-top-0 pt-3 pb-3 px-3 bg-transparent">
+                    <div class="card-footer border-top-0 pt-0 pb-3 px-3 bg-transparent">
                         <div class="d-flex gap-2 align-items-center">
                             ${hlavniTlacitko}
                             ${upravitTlacitko}
-                            <button class="btn btn-light border btn-sm px-3 shadow-sm d-flex align-items-center justify-content-center" 
-                                    style="border-radius: 8px; height: 38px;" 
-                                    onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat">
-                                <img src="../css/img/bin.svg" alt="bin" style="width: 16px; height: 16px;">
+                            <button class="btn btn-action-delete" 
+                                    onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat turnaj">
+                                <img src="../css/img/bin.svg" alt="Smazat" class="action-svg-icon">
                             </button>
                         </div>
                     </div>
@@ -277,40 +264,41 @@ function vykresliTurnaje() {
 
             return `
                 <div class="col">
-                    <div class="card h-100 turnaj-card kontejnerekKarty border-0 shadow-sm" style="overflow: hidden; cursor: pointer; border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s;" onclick="window.location.href='../html/turnaj-detail.html?id=${turnaj.id}'">
+                    <div class="card h-100 turnaj-card border-0 shadow-sm" onclick="window.location.href='../html/turnaj-detail.html?id=${turnaj.id}'">
                         
-                        <div style="height: 150px; background: ${style.bg}; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                            <img src="${style.silueta}" alt="" style="position: absolute; right: 15%; top: 55%; transform: translateY(-50%); height: 110%; opacity: 0.35; mix-blend-mode: overlay; pointer-events: none;">
-                            <div style="position: absolute; left: 1px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none;">
+                        <div class="sport-header-banner ${style.bgClass}">
+                            <img src="${style.silueta}" alt="" class="sport-silueta-img">
+                            <div class="sport-icon-box">
                                 ${style.icon}
                             </div>
-                            <span class="badge bg-dark bg-opacity-75 position-absolute" style="bottom: 10px; right: 10px; border: 1px solid rgba(255,255,255,0.1); z-index: 2;">
+                            <span class="badge sport-badge-tag">
                                 ${sportNazev}
                             </span>
                         </div>
                         
                         <div class="card-body p-3 pb-2">
-                            <h5 class="card-title fw-bold mb-1 text-truncate text-dark">
+                            <h3 class="h5 card-title fw-bold mb-1 text-truncate text-main">
                                 ${turnaj.nazev}
-                            </h5>
-                            <div class="text-muted small d-flex align-items-center">
-                                ${style.lokace} <span class="ms-1">${lokace}</span>
+                            </h3>
+                            <div class="text-muted small d-flex align-items-center gap-1">
+                                ${style.lokaceIcon}
+                                <span class="text-truncate">${lokace}</span>
                             </div>
                         </div>
                         
-                        <div class="card-footer border-top border-bottom p-0 bg-transparent">
-                            <div class="row text-center m-0 align-items-center" style="min-height: 55px;">
-                                <div class="col-5 border-end py-2">
-                                    <div class="fw-bold ${barvaData}" style="font-size: 0.85rem;">${zobrazenyTextData}</div>
-                                    <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Datum</div>
+                        <div class="card-footer border-top border-bottom p-0 bg-transparent mb-2">
+                            <div class="row text-center m-0 align-items-center py-2">
+                                <div class="col-5 border-end">
+                                    <div class="fw-bold ${barvaDataClass} small">${zobrazenyTextData}</div>
+                                    <div class="text-muted text-uppercase card-meta-label">Datum</div>
                                 </div>
-                                <div class="col-4 border-end py-2">
-                                    <div class="fw-bold text-dark" style="font-size: 0.85rem;">${typ}</div>
-                                    <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Typ</div>
+                                <div class="col-4 border-end">
+                                    <div class="fw-bold text-main small">${typ}</div>
+                                    <div class="text-muted text-uppercase card-meta-label">Typ</div>
                                 </div>
-                                <div class="col-3 py-2">
-                                    <div class="fw-bold text-dark" style="font-size: 0.85rem;">${pocetTymu}</div>
-                                    <div class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Týmů</div>
+                                <div class="col-3">
+                                    <div class="fw-bold text-main small">${pocetTymu}</div>
+                                    <div class="text-muted text-uppercase card-meta-label">Týmů</div>
                                 </div>
                             </div>
                         </div>
@@ -325,56 +313,67 @@ function vykresliTurnaje() {
         return kartyHtml;
     };
 
-
     html += `
-        <h3 class="fw-bold text-dark mb-4 mt-2 d-flex align-items-center" style="letter-spacing: -0.5px;">
-            <span style="width: 10px; height: 10px; background-color: #dc3545; border-radius: 50%; display: inline-block; margin-right: 12px; box-shadow: 0 0 10px #dc3545;"></span>
-            Právě probíhající
-        </h3>
+        <div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+            <h2 class="h4 fw-bold text-main mb-0 d-flex align-items-center gap-2">
+                <span class="live-dot"></span>
+                Právě probíhající
+            </h2>
+            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold">${probihajici.length}</span>
+        </div>
     `;
     
     if (probihajici.length > 0) {
         html += generovatKarty(probihajici);
     } else {
         html += `
-            <div class="p-5 mb-5 text-center rounded-4" style="background-color: #f8f9fa; border: 2px dashed #dee2e6;">
-                <div class="text-secondary mb-3 opacity-50">
-                   <img src="../css/img/trofej.svg" alt="trophy" style="width: 70px; height: 70px;">
+            <div class="p-4 p-md-5 mb-5 text-center empty-state-box">
+                <div class="text-muted mb-3 opacity-50">
+                   <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
                 </div>
-                <h5 class="fw-bold text-secondary mb-1">Zatím se nic nehraje</h5>
+                <h3 class="h6 fw-bold text-main mb-1">Zatím se nic nehraje</h3>
                 <p class="text-muted small mb-0">Momentálně neprobíhají žádné turnaje s tímto filtrem.</p>
             </div>
         `;
     }
 
-    html += `<h3 class="fw-bold text-dark mb-4" style="letter-spacing: -0.5px;">Nadcházející turnaje</h3>`;
+    html += `
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="h4 fw-bold text-main mb-0">Nadcházející turnaje</h2>
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold">${nadchazejici.length}</span>
+        </div>
+    `;
     
     if (nadchazejici.length > 0) {
         html += generovatKarty(nadchazejici);
     } else {
         html += `
-            <div class="p-5 mb-5 text-center rounded-4" style="background-color: #f8f9fa; border: 2px dashed #dee2e6;">
-                <div class="text-secondary mb-3 opacity-50">
-                   <img src="../css/img/trofej.svg" alt="trophy" style="width: 70px; height: 70px;">
+            <div class="p-4 p-md-5 mb-5 text-center empty-state-box">
+                <div class="text-muted mb-3 opacity-50">
+                   <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
                 </div>
-                <h5 class="fw-bold text-secondary mb-1">Prázdný kalendář</h5>
+                <h3 class="h6 fw-bold text-main mb-1">Prázdný kalendář</h3>
                 <p class="text-muted small mb-0">V tuto chvíli neplánujeme žádné nadcházející turnaje.</p>
             </div>
         `;
     }
 
-   
-    html += `<h3 class="fw-bold text-dark mb-4 pt-3 border-top border-secondary-subtle" style="letter-spacing: -0.5px;">Ukončené turnaje</h3>`;
+    html += `
+        <div class="d-flex align-items-center justify-content-between mb-4 pt-3 border-top border-subtle">
+            <h2 class="h4 fw-bold text-main mb-0">Ukončené turnaje</h2>
+            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-2 fw-bold">${ukoncene.length}</span>
+        </div>
+    `;
     
     if (ukoncene.length > 0) {
         html += generovatKarty(ukoncene);
     } else {
         html += `
-            <div class="p-4 mb-5 text-center rounded-4" style="background-color: #f8f9fa; border: 2px dashed #dee2e6;">
-                <div class="text-secondary mb-2 opacity-50">
-                   <img src="../css/img/trofej.svg" alt="trophy" style="width: 60px; height: 60px;">
+            <div class="p-4 mb-5 text-center empty-state-box">
+                <div class="text-muted mb-2 opacity-50">
+                   <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
                 </div>
-                <h5 class="fw-bold text-secondary mb-1">Žádná historie</h5>
+                <h3 class="h6 fw-bold text-main mb-1">Žádná historie</h3>
                 <p class="text-muted small mb-0">Zatím nebyly ukončeny žádné turnaje.</p>
             </div>
         `;
@@ -383,9 +382,7 @@ function vykresliTurnaje() {
     container.innerHTML = html;
 }
 
-
 getVsechnyTurnaje();
-
 
 let vybranyTurnajId = null;
 let aktivniModal = null;

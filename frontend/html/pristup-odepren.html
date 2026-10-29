@@ -3,46 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pristup Odepren - OAVM Turnaje</title>
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-        crossorigin="anonymous"
-    />
+    <title>Přístup odepřen | EvidenceTurnajů.eu</title>
     <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+     <script>
+            const savedTheme = localStorage.getItem('themePreference') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        </script>
     <link rel="stylesheet" href="../css/style.css">
-   
 </head>
-<body>
+<body class="d-flex align-items-center justify-content-center min-vh-100 py-4">
+    <main class="w-100 auth-container px-3">
+        <div class="auth-card mx-auto p-4 p-sm-5 d-flex flex-column align-items-center text-center gap-3">
+            <img src="../css/img/logo-text.png" alt="Logo OAVM" class="auth-logo img-fluid mb-2">
 
-<main>
-    <div class="container d-flex flex-column align-items-center justify-content-center min-vh-100 px-3">
+            <div class="status-icon-box my-1">
+                 <span class="modal-icon-badge modal-icon-badge-danger">
+                <img src="../css/img/exclamination.svg" alt="Upozornění" class="status-icon-img">
+                </span>
+            </div>
 
-        <div class="w-100 login-form d-flex flex-column align-items-center text-center gap-3 p-5 border">
-
-            <img src="../css/img/logo-text.png" alt="Logo OAVM" class="img-fluid w-50 mb-2">
-
-            <img src="../css/img/exclamination.svg"alt="exclamination" class="img-fluid odepren-ikona">
-
-            <h2 class="mt-2">Přístup odepřen</h2>
-            <p class="text-muted mb-0">
+            <h1 class="h3 fw-bold mt-2 mb-0 nadpis">Přístup odepřen</h1>
+            <p class="text-muted small mb-0">
                 Na tuto stránku nemáš dostatečná oprávnění, nebo nejsi přihlášený/á.
             </p>
 
             <div class="d-flex flex-column flex-sm-row gap-2 mt-3 w-100">
-                <a href="../html/index.html" class="btn prihlasit flex-fill py-2">Zpět na hlavní stránku</a>
-                <a href="../html/login.html" class="btn flex-fill registrovat py-2">Přihlásit se pod jiným účtem</a>
+                <a href="../html/index.html" class="btn login-btn flex-fill py-2 fw-semibold">Hlavní stránka</a>
+                <a href="../html/login.html" class="btn btn-outline-custom flex-fill py-2 fw-semibold">Přihlásit se</a>
             </div>
-
         </div>
+    </main>
 
-    </div>
-</main>
-
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

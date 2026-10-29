@@ -10,6 +10,7 @@ datasource db {
 model Uzivatel {
   id             String   @id @default(uuid())
   jmeno          String
+  prijmeni       String
   email          String   @unique
   heslo          String
   role           Role     @default(UZIVATEL)

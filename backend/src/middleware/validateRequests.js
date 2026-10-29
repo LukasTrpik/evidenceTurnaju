@@ -1,9 +1,13 @@
 import { ZodError } from 'zod';
 
-export const validateRequest = (schema) => {
+export const validateRequest = (schema, target = 'body') => {
     return async (req, res, next) => {
         try {
-            req.body = await schema.parseAsync(req.body);
+            if (target === 'params') {
+                req.params = await schema.parseAsync(req.params);
+            } else {
+                req.body = await schema.parseAsync(req.body);
+            }
             next();
         } catch (error) {
            

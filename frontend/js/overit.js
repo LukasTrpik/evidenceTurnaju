@@ -8,9 +8,9 @@ async function overitEmail() {
     const token = urlParametry.get("token");
 
     if (!token) {
-        stavIkona.innerHTML = `<img src="../css/img/warning.svg" alt="Chyba" style="width: 60px;">`;
+        stavIkona.innerHTML = `<img src="../css/img/warning.svg" alt="Chyba" class="status-icon-img">`;
         stavZpravy.textContent = "Chybí ověřovací token v odkazu.";
-        registerOdkaz.classList.remove("d-none");
+        if (registerOdkaz) registerOdkaz.classList.remove("d-none");
         return;
     }
 
@@ -19,23 +19,24 @@ async function overitEmail() {
         const data = await response.json();
 
         if (!response.ok) {
-            stavIkona.innerHTML = `<img src="../css/img/cross.svg" alt="Chyba" style="width: 60px;">`;
+            stavIkona.innerHTML = `<img src="../css/img/cross.svg" alt="Chyba" class="status-icon-img">`;
             stavZpravy.textContent = data.error || "Ověření se nezdařilo.";
-            registerOdkaz.classList.remove("d-none");
+            if (registerOdkaz) registerOdkaz.classList.remove("d-none");
             return;
         }
 
-        stavIkona.innerHTML = `<img src="../css/img/check.svg" alt="Úspěch" style="width: 60px;">`;
-        stavZpravy.textContent = "Email byl úspěšně ověřen! Za chvíli budeš přesměrován na přihlášení.";
+        stavIkona.innerHTML = `<img src="../css/img/check.svg" alt="Úspěch" class="status-icon-img">`;
+        stavZpravy.textContent = "E-mail byl úspěšně ověřen! Za chvíli budeš přesměrován na přihlášení.";
+        if (loginOdkaz) loginOdkaz.classList.remove("d-none");
 
         setTimeout(() => {
             window.location.href = "../html/login.html";
         }, 3000);
 
     } catch (error) {
-        stavIkona.innerHTML = `<img src="../css/img/cross.svg" alt="Chyba" style="width: 60px;">`;
+        stavIkona.innerHTML = `<img src="../css/img/cross.svg" alt="Chyba" class="status-icon-img">`;
         stavZpravy.textContent = "Nepodařilo se připojit k serveru.";
-        registerOdkaz.classList.remove("d-none");
+        if (registerOdkaz) registerOdkaz.classList.remove("d-none");
     }
 }
 

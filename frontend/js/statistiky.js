@@ -24,7 +24,7 @@ async function nactiStatistikyVitezu() {
             ukazGlobalniToast("Nastala chyba při komunikaci se serverem.", "danger");
         }
     }
-};
+}
 
 function formatSport(sport) {
     if (!sport) return "";
@@ -49,9 +49,9 @@ function zobrazPosledniViteze(turnaje) {
 
         tabulka1.innerHTML += `
             <tr class="align-middle">
-                <td class="fw-semibold text-dark py-3">${t.nazev}</td>
-                <td><span>${formatSport(t.sport)}</span></td>
-                <td class="py-3"><strong>${vitezNazev}</strong> ${vitezTrida}</td>
+                <td class="fw-semibold text-main py-3">${t.nazev}</td>
+                <td><span class="badge bg-light text-dark border">${formatSport(t.sport)}</span></td>
+                <td class="text-end py-3"><strong>${vitezNazev}</strong> <span class="text-muted small">${vitezTrida}</span></td>
             </tr>
         `;
     });
@@ -83,11 +83,6 @@ function zobrazZebricekTrid(turnaje) {
 
     nejlepsiTridy.sort((a, b) => b.vyhry - a.vyhry); 
 
-    if (nejlepsiTridy.length === 100 && nejlepsiTridy.length === 0) { 
-        tabulka2.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">Zatím žádná data pro žebříček tříd.</td></tr>`;
-        return;
-    }
-
     if (nejlepsiTridy.length === 0) {
         tabulka2.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">Zatím žádná data pro žebříček tříd.</td></tr>`;
         return;
@@ -102,24 +97,21 @@ function zobrazZebricekTrid(turnaje) {
             predchoziVyhry = item.vyhry;
         }
 
-        let zobrazeniPozice = `<span class="text-secondary fw-bold">${aktualniPozice}.</span>`;
-        
+        let medalBadge = `<span class="rank-badge rank-default">${aktualniPozice}.</span>`;
         
         if (aktualniPozice === 1) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/gold-medal.png" alt="Gold" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
+            medalBadge = `<span class="rank-badge rank-1"><img src="../css/img/gold-medal.png" alt="Zlatá medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 1.</span>`
         } else if (aktualniPozice === 2) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/silver-medal.png" alt="Silver" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
+            medalBadge = `<span class="rank-badge rank-2"><img src="../css/img/silver-medal.png" alt="Stříbrná medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 2.</span>`;
         } else if (aktualniPozice === 3) {
-            zobrazeniPozice = `<div class="d-flex align-items-center gap-1"><img src="../css/img/bronze-medal.png" alt="Bronze" style="width: 24px;"><span class="fw-bold text-dark">${aktualniPozice}.</span></div>`;
+            medalBadge = `<span class="rank-badge rank-3"><img src="../css/img/bronz-medal.png" alt="Bronzová medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 3.</span>`;
         }
 
-        const rowClass = aktualniPozice === 1 ? "table-warning bg-opacity-10 align-middle" : "align-middle";
-
         tabulka2.innerHTML += `
-            <tr class="${rowClass}">
-                <td class="py-3">${zobrazeniPozice}</td>
-                <td class="py-3"><strong class="fs-6 text-dark">${item.trida}</strong></td>
-                <td class="text-end py-3 px-4"><span class="badge bg-primary rounded-pill px-2 py-1 fs-6">${item.vyhry}</span></td>
+            <tr class="align-middle">
+                <td class="py-3">${medalBadge}</td>
+                <td class="py-3"><strong class="fs-6 text-main">${item.trida}</strong></td>
+                <td class="text-end py-3"><span class="badge login-btn px-3 py-1 fs-6">${item.vyhry}</span></td>
             </tr>
         `;
     });

@@ -7,12 +7,10 @@ window.vybranySetCislo = null;
 window.vybranyZapasIdProCas = null;
 window.aktualniDatumTurnaje = null;
 
-
 window.otvoritZmenuCasuJS = function(zapasId, stavajiciCasFormatovany) {
     window.vybranyZapasIdProCas = zapasId;
     const inputCas = document.getElementById("inputCasZapasu");
     
- 
     if (stavajiciCasFormatovany && stavajiciCasFormatovany !== "Plánováno") {
         inputCas.value = stavajiciCasFormatovany;
     } else {
@@ -23,7 +21,6 @@ window.otvoritZmenuCasuJS = function(zapasId, stavajiciCasFormatovany) {
     modal.show();
 };
 
-
 document.getElementById("btnUlozitCasZapasu")?.addEventListener("click", async () => {
     if (!window.vybranyZapasIdProCas) return;
 
@@ -31,7 +28,6 @@ document.getElementById("btnUlozitCasZapasu")?.addEventListener("click", async (
     let isoDatumCas = null;
 
     if (casHodnota && window.aktualniDatumTurnaje) {
-      
         const [hodiny, minuty] = casHodnota.split(":");
         const d = new Date(window.aktualniDatumTurnaje);
         d.setHours(parseInt(hodiny, 10), parseInt(minuty, 10), 0, 0);
@@ -63,12 +59,11 @@ document.getElementById("btnUlozitCasZapasu")?.addEventListener("click", async (
     }
 });
 
-
 window.zahajitZapasJS = function(zapasId) {
     window.vybranyZapasId = zapasId;
     const modal = new bootstrap.Modal(document.getElementById('zahajitZapasModal'));
     modal.show();
-}
+};
 
 document.getElementById('btnPotvrditZahajeniZapasu')?.addEventListener('click', async function() {
     if (!window.vybranyZapasId) return;
@@ -87,7 +82,6 @@ document.getElementById('btnPotvrditZahajeniZapasu')?.addEventListener('click', 
     } catch (error) { console.error("Chyba:", error); }
 });
 
-
 window.ukoncitZapasJS = function(zapasId, jePlayoff, skore1, skore2) {
     if (jePlayoff && (skore1 === skore2)) {
         if (typeof ukazGlobalniToast === "function") {
@@ -98,7 +92,7 @@ window.ukoncitZapasJS = function(zapasId, jePlayoff, skore1, skore2) {
     window.vybranyZapasId = zapasId;
     const modal = new bootstrap.Modal(document.getElementById('ukoncitZapasModal'));
     modal.show();
-}
+};
 
 document.getElementById('btnPotvrditUkonceniZapasu')?.addEventListener('click', async function() {
     if (!window.vybranyZapasId) return;
@@ -117,7 +111,6 @@ document.getElementById('btnPotvrditUkonceniZapasu')?.addEventListener('click', 
     } catch (error) { console.error("Chyba:", error); }
 });
 
-
 window.zadatSetJS = function(zapasId, cisloSetu) {
     window.vybranyZapasId = zapasId;
     window.vybranySetCislo = cisloSetu;
@@ -127,7 +120,7 @@ window.zadatSetJS = function(zapasId, cisloSetu) {
     
     const modal = new bootstrap.Modal(document.getElementById('zadatSetModal'));
     modal.show();
-}
+};
 
 document.getElementById('btnPotvrditSet')?.addEventListener('click', async function() {
     if (!window.vybranyZapasId || !window.vybranySetCislo) return;
@@ -171,12 +164,11 @@ document.getElementById('btnPotvrditSet')?.addEventListener('click', async funct
     } catch (error) { console.error("Chyba:", error); }
 });
 
-
 window.ukoncitSetJS = function(zapasId) {
     window.vybranyZapasId = zapasId;
     const modal = new bootstrap.Modal(document.getElementById('ukoncitSetModal'));
     modal.show();
-}
+};
 
 document.getElementById('btnPotvrditUkonceniSetu')?.addEventListener('click', async function() {
     if (!window.vybranyZapasId) return;
@@ -210,17 +202,15 @@ window.upravitSkoreJS = async function(zapasId, tymCislo, akce, hodnota = 1) {
         
         if (response.ok) {
             const result = await response.json();
-           
             if (result.data && result.data.zapas) {
                 aktualizujSkoreVDomu(result.data.zapas);
-                 nactiDetail();
+                nactiDetail();
             } else {
-              
                 nactiDetail();
             }
         }
     } catch (error) { console.error("Chyba:", error); }
-}
+};
 
 window.upravitBodSetyJS = async function(zapasId, tymCislo, akce) {
     try {
@@ -240,20 +230,20 @@ window.upravitBodSetyJS = async function(zapasId, tymCislo, akce) {
             }
         }
     } catch (error) { console.error("Chyba:", error); }
-}
+};
 
 function aktualizujSkoreVDomu(zapas) {
-  
     const zapasElement = document.getElementById(`zapas-${zapas.id}`);
     if (!zapasElement) {
-     
         nactiDetail();
         return;
     }
 
-    const skoreElement = zapasElement.querySelector('.zapas-skore');
-    if (skoreElement) {
-        skoreElement.textContent = `${zapas.skore1 ?? 0} : ${zapas.skore2 ?? 0}`;
+    const skore1El = zapasElement.querySelector('.skore-val-1');
+    const skore2El = zapasElement.querySelector('.skore-val-2');
+    if (skore1El && skore2El) {
+        skore1El.textContent = zapas.skore1 ?? 0;
+        skore2El.textContent = zapas.skore2 ?? 0;
     }
 }
 
@@ -318,6 +308,7 @@ async function nactiDetail() {
         const turnaj = result.data.turnaj;
         const mapaTymu = new Map(turnaj.tymy.map((t) => [t.id, t]));
         window.aktualniDatumTurnaje = turnaj.datum;
+        
         vykresliHlavicku(turnaj);
         vykresliTymy(turnaj.tymy);
         vykresliZapasy(turnaj.faze, mapaTymu, turnaj);
@@ -332,18 +323,17 @@ async function nactiDetail() {
         console.error("Chyba při načítání detailu:", error);
         zobrazChybu("Nastala chyba při komunikaci se serverem.");
     }
-};
+}
 
 document.addEventListener("DOMContentLoaded", nactiDetail);
 
-
 function formatSport(sport) {
-    const text = sport.toLowerCase();
+    const text = (sport || "").toLowerCase();
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function nazevTymu(tymObj, tymId, mapaTymu){
-    if (tymObj && tymObj.nazev){
+function nazevTymu(tymObj, tymId, mapaTymu) {
+    if (tymObj && tymObj.nazev) {
         return tymObj.nazev;
     }
 
@@ -352,7 +342,7 @@ function nazevTymu(tymObj, tymId, mapaTymu){
     }
     
     return "TBD";
-};
+}
 
 function skoreText(hodnota, zapas) {
     if (hodnota !== null && hodnota !== undefined) {
@@ -394,7 +384,7 @@ function vykresliHlavicku(turnaj) {
  
     const lokace = document.getElementById("dLokace");
     if (lokace) {
-        lokace.textContent = turnaj.lokace || "";
+        lokace.textContent = turnaj.lokace || "Nespecifikováno";
     }
  
     const stavOdznak = document.getElementById("dStav");
@@ -426,37 +416,57 @@ function vykresliTymy(tymy) {
     teamsGrid.innerHTML = tymy.map((tym, i) => {
         const soupiska = tym.soupiska && tym.soupiska.length
             ? tym.soupiska.map((hrac) => `
-                <div class="text-truncate">
-                    ${hrac.cislo ? `<span class="hrac-cislo">#${hrac.cislo}</span> ` : ""}${hrac.jmeno} ${hrac.prijmeni}
+                <div class="text-truncate small py-1 border-bottom border-subtle">
+                    ${hrac.cislo ? `<span class="badge bg-secondary me-1">#${hrac.cislo}</span>` : ""}${hrac.jmeno} ${hrac.prijmeni}
                 </div>`).join("")
-            : `<div class="text-white-50">Bez zadané soupisky</div>`;
+            : `<div class="text-muted small fst-italic">Bez zadané soupisky</div>`;
  
         return `
             <div class="col">
-                <details class="tym-karta">
-                    <summary>
-                        <span class="tym-cislo">#${i + 1}</span>
-                        <span class="tym-nazev text-truncate">${tym.nazev}</span>
-                        <small class="tym-trida">${tym.trida || ""}</small>
+                <details class="tym-karta card border-0 shadow-sm p-3">
+                    <summary class="d-flex align-items-center justify-content-between cursor-pointer">
+                        <div class="d-flex align-items-center gap-2 text-truncate">
+                            <span class="badge bg-primary rounded-pill">#${i + 1}</span>
+                            <span class="fw-bold text-main text-truncate">${tym.nazev}</span>
+                        </div>
+                        <small class="text-muted text-nowrap">${tym.trida || ""}</small>
                     </summary>
-                    <div class="tym-soupiska">${soupiska}</div>
+                    <div class="tym-soupiska mt-3 pt-2 border-top">${soupiska}</div>
                 </details>
             </div>`;
     }).join("");
 }
 
 function radZapasy(zapasy) {
+    const stavPriorita = {
+        LIVE: 1,
+        PRIPRAVENO: 2,
+        DOKONCENO: 3
+    };
+
     return [...zapasy].sort((a, b) => {
+      
+        const pA = stavPriorita[a.stav] || 2;
+        const pB = stavPriorita[b.stav] || 2;
+
+        if (pA !== pB) {
+            return pA - pB;
+        }
+
         if (a.kolo !== undefined && b.kolo !== undefined && a.kolo !== b.kolo) {
             return a.kolo - b.kolo;
         }
+
+       
         if (a.casZapasu && b.casZapasu) {
-            const casRozdíl = new Date(a.casZapasu) - new Date(b.casZapasu);
-            if (casRozdíl !== 0) return casRozdíl;
+            const casRozdil = new Date(a.casZapasu) - new Date(b.casZapasu);
+            if (casRozdil !== 0) return casRozdil;
         }
+
         return a.id.localeCompare(b.id);
     });
 }
+
 
 function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     const n1 = nazevTymu(zapas.tym1, zapas.tym1Id, mapaTymu);
@@ -469,6 +479,25 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     let body2 = skoreText(zapas.skore2, zapas);
     let infoSetyTop = "";
 
+
+    let skore1StyleClass = "score-val-neutral";
+    let skore2StyleClass = "score-val-neutral";
+
+    if (zapas.stav === "DOKONCENO") {
+        const s1 = zapas.skore1 ?? 0;
+        const s2 = zapas.skore2 ?? 0;
+
+        if (s1 > s2) {
+            skore1StyleClass = "score-val-winner";
+            skore2StyleClass = "score-val-loser";
+        } else if (s2 > s1) {
+            skore2StyleClass = "score-val-winner";
+            skore1StyleClass = "score-val-loser";
+        } else {
+            skore1StyleClass = "score-val-draw";
+            skore2StyleClass = "score-val-draw";
+        }
+    }
 
     if (jeSetovy && zapas.stav === "LIVE") {
         let liveSetBody1 = 0; 
@@ -494,8 +523,7 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     }
 
 
-   let selectRozhodciHtml = "";
-    
+    let selectRozhodciHtml = "";
     if (uzivatelMaOpraneniAdmin) {
         const options = (typeof seznamRozhodcich !== "undefined" ? seznamRozhodcich : []).map(r => {
             const selected = (zapas.rozhodci && zapas.rozhodci.trim() === r.zkratka) ? "selected" : "";
@@ -503,32 +531,31 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
         }).join("");
 
         selectRozhodciHtml = `
-            <select class="border rounded text-secondary bg-white px-1 ms-1" 
-                    style="font-size: 0.7rem; height: 22px; line-height: 1; cursor: pointer; background-image: none !important; appearance: auto;" 
-                    onchange="zmenitRozhodcihoJS('${zapas.id}', this.value)"
-                    title="Vybrat rozhodčího">
-                <option value="" ${!zapas.rozhodci ? "selected" : ""}>RZD</option>
-                ${options}
-            </select>`;
+            <div class="referee-pill-wrapper">
+                <select class="clean-referee-select" 
+                        onchange="zmenitRozhodcihoJS('${zapas.id}', this.value)"
+                        title="Vybrat rozhodčího">
+                    <option value="" ${!zapas.rozhodci ? "selected" : ""}>RZD</option>
+                    ${options}
+                </select>
+            </div>`;
     } else if (zapas.rozhodci && zapas.rozhodci.trim() !== "") {
-      
-        selectRozhodciHtml = `<span class="badge border border-secondary text-secondary ms-1" style="font-size: 0.75rem; font-weight: normal;">R: ${zapas.rozhodci}</span>`;
+        selectRozhodciHtml = `<span class="badge bg-secondary bg-opacity-10 text-secondary">R: ${zapas.rozhodci}</span>`;
     }
 
- 
     if (zapas.stav === "LIVE") {
         const startTime = zapas.zahajenoV || new Date().toISOString(); 
         statusTop = `
             ${infoSetyTop}
-            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
-                <span class="badge bg-danger pulse">LIVE</span>
-                <span class="match-timer text-danger small fw-bold ms-1" data-start="${startTime}">00:00</span>
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <span class="badge bg-danger live-pulse-badge">LIVE</span>
+                <span class="match-timer text-danger small fw-bold" data-start="${startTime}">00:00</span>
                 ${selectRozhodciHtml}
             </div>`;
     } else if (zapas.stav === "DOKONCENO") {
         statusTop = `
-            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
-                <span class="badge" style="background: #3a424c;">Konec</span>
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <span class="badge bg-secondary">Konec</span>
                 ${selectRozhodciHtml}
             </div>`;
     } else {
@@ -537,18 +564,17 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
             : "Plánováno";
             
         const btnUpravitCas = uzivatelMaOpraneniAdmin && zapas.stav === "PRIPRAVENO" 
-            ? `<button class="btn btn-link btn-sm p-0 ms-1 text-secondary" style="text-decoration: none;" onclick="otvoritZmenuCasuJS('${zapas.id}', '${info}')" title="Upravit čas zápasu"><img src="../css/img/pen.svg" alt="pen" style="width: 16px; height: 16px;"></button>`
+            ? `<button class="btn btn-link btn-sm p-0 ms-1 text-muted border-0 align-middle" onclick="otvoritZmenuCasuJS('${zapas.id}', '${info}')" title="Upravit čas zápasu"><img src="../css/img/pen.svg" alt="Upravit" class="action-svg-icon-sm"></button>`
             : "";
 
         statusTop = `
-            <div class="text-center w-100 mb-2 d-flex align-items-center justify-content-center gap-1">
-                <span class="badge border border-secondary text-secondary" style="font-size: 0.75rem; font-weight: normal;">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <span class="badge bg-light text-muted border">
                     ${info}${btnUpravitCas}
                 </span>
                 ${selectRozhodciHtml}
             </div>`;
     }
-
 
     let adminPanel = "";
     if (uzivatelMaOpraneniAdmin && zapas.tym1Id && zapas.tym2Id && turnaj.stav === "PROBIHA") {
@@ -559,61 +585,61 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
         if (zapas.stav === "PRIPRAVENO" || !zapas.stav) {
             const tymUzHraje = hrajiciTymy.has(zapas.tym1Id) || hrajiciTymy.has(zapas.tym2Id);
             if (tymUzHraje) {
-                adminPanel = `<div class="mt-3 pt-3 w-100 text-center text-muted small" style="border-top: 1px solid #363d45;"><em>Tým právě hraje jiný zápas.</em></div>`;
+                adminPanel = `<div class="mt-2 pt-2 w-100 text-center text-muted small border-top"><em>Tým právě hraje jiný zápas.</em></div>`;
             } else {
                 adminPanel = `
-                    <div class="mt-3 pt-3 w-100 text-center" style="border-top: 1px solid #363d45;">
-                        <button class="btn btn-sm btn-success fw-bold rounded-pill px-4" onclick="zahajitZapasJS('${zapas.id}')">Zahájit zápas</button>
+                    <div class="mt-2 pt-2 w-100 text-center border-top">
+                        <button class="btn btn-sm btn-success-custom fw-bold px-4 py-1" onclick="zahajitZapasJS('${zapas.id}')">Zahájit zápas</button>
                     </div>`;
             }
         } else if (zapas.stav === "LIVE") {
             if (sport === "BASKETBAL") {
                 adminPanel = `
-                <div class="mt-3 pt-3 w-100 d-flex justify-content-between align-items-center" style="border-top: 1px solid #363d45;">
+                <div class="mt-2 pt-2 w-100 d-flex justify-content-between align-items-center border-top gap-1 flex-wrap">
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-outline-light rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 1, 'minus', 1)">-</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 1)">+1</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 2)">+2</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 3)">+3</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitSkoreJS('${zapas.id}', 1, 'minus', 1)">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 1)">+1</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 2)">+2</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 3)">+3</button>
                     </div>
-                    <button class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm mx-2" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit</button>
+                    <button class="btn btn-sm btn-danger fw-bold px-3 py-1" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit</button>
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 3)">+3</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 2)">+2</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 1)">+1</button>
-                        <button class="btn btn-sm btn-outline-light rounded-circle px-2 py-0" onclick="upravitSkoreJS('${zapas.id}', 2, 'minus', 1)">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 3)">+3</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 2)">+2</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 1)">+1</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitSkoreJS('${zapas.id}', 2, 'minus', 1)">-</button>
                     </div>
                 </div>`;
             } 
             else if (jeSetovy) {
                 const labelSetu = sport === "TENIS" ? "Ukončit gem" : "Ukončit set";
                 adminPanel = `
-                <div class="mt-3 pt-3 w-100 d-flex justify-content-between align-items-center" style="border-top: 1px solid #363d45;">
+                <div class="mt-2 pt-2 w-100 d-flex justify-content-between align-items-center border-top gap-1 flex-wrap">
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-outline-light rounded-circle px-2 py-0" onclick="upravitBodSetyJS('${zapas.id}', 1, 'minus')">-</button>
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitBodSetyJS('${zapas.id}', 1, 'plus')">+</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitBodSetyJS('${zapas.id}', 1, 'minus')">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitBodSetyJS('${zapas.id}', 1, 'plus')">+</button>
                     </div>
                     <div class="d-flex gap-1 align-items-center">
-                        <button class="btn btn-sm btn-warning fw-bold rounded-pill px-2 shadow-sm text-dark" onclick="ukoncitSetJS('${zapas.id}')">${labelSetu}</button>
-                        <button class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm mx-1" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit zápas</button>
+                        <button class="btn btn-sm btn-warning fw-bold px-2 py-1 text-dark" onclick="ukoncitSetJS('${zapas.id}')">${labelSetu}</button>
+                        <button class="btn btn-sm btn-danger fw-bold px-3 py-1" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit zápas</button>
                     </div>
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-success rounded-circle px-2 py-0" onclick="upravitBodSetyJS('${zapas.id}', 2, 'plus')">+</button>
-                        <button class="btn btn-sm btn-outline-light rounded-circle px-2 py-0" onclick="upravitBodSetyJS('${zapas.id}', 2, 'minus')">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitBodSetyJS('${zapas.id}', 2, 'plus')">+</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitBodSetyJS('${zapas.id}', 2, 'minus')">-</button>
                     </div>
                 </div>`;
             } 
             else {
                 adminPanel = `
-                <div class="mt-3 pt-3 w-100 d-flex justify-content-between align-items-center" style="border-top: 1px solid #363d45;">
+                <div class="mt-2 pt-2 w-100 d-flex justify-content-between align-items-center border-top gap-1">
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-outline-light rounded-circle" style="width: 32px; height: 32px; padding: 0;" onclick="upravitSkoreJS('${zapas.id}', 1, 'minus', 1)">-</button>
-                        <button class="btn btn-sm btn-success rounded-circle" style="width: 32px; height: 32px; padding: 0;" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 1)">+</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitSkoreJS('${zapas.id}', 1, 'minus', 1)">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 1, 'plus', 1)">+</button>
                     </div>
-                    <button class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm mx-2" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit</button>
+                    <button class="btn btn-sm btn-danger fw-bold px-3 py-1" onclick="ukoncitZapasJS('${zapas.id}', ${jePlayoff}, ${sk1}, ${sk2})">Ukončit</button>
                     <div class="d-flex gap-1">
-                        <button class="btn btn-sm btn-success rounded-circle" style="width: 32px; height: 32px; padding: 0;" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 1)">+</button>
-                        <button class="btn btn-sm btn-outline-light rounded-circle" style="width: 32px; height: 32px; padding: 0;" onclick="upravitSkoreJS('${zapas.id}', 2, 'minus', 1)">-</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-add" onclick="upravitSkoreJS('${zapas.id}', 2, 'plus', 1)">+</button>
+                        <button class="btn btn-ctrl-btn btn-ctrl-sub" onclick="upravitSkoreJS('${zapas.id}', 2, 'minus', 1)">-</button>
                     </div>
                 </div>`;
             }
@@ -621,14 +647,27 @@ function zapasRadek(zapas, mapaTymu, turnaj, hrajiciTymy, fazeTyp) {
     }
 
     return `
-        <div class="zapas-radek" id="zapas-${zapas.id}" style="flex-direction: column; align-items: stretch;">
-            ${statusTop}
-            <div class="d-flex w-100 align-items-center" style="gap: 10px;">
-                <span class="zapas-tym text-truncate" title="${n1}">${n1}</span>
-                <span class="zapas-stred">
-                    <span class="zapas-skore ${zapas.stav === 'LIVE' ? 'text-danger' : ''}">${body1} : ${body2}</span>
-                </span>
-                <span class="zapas-tym text-truncate" title="${n2}">${n2}</span>
+        <div class="zapas-radek card border-0 shadow-sm p-3 mb-3" id="zapas-${zapas.id}">
+            <div class="match-grid-container">
+                <!-- Tým 1 (vlevo, text zarovnaný doprava směrem ke skóre) -->
+                <div class="match-team match-team-left text-truncate text-main fw-bold" title="${n1}">
+                    ${n1}
+                </div>
+
+                <!-- Středový blok (čas + skóre) zcela vycentrovaný -->
+                <div class="match-center-block">
+                    ${statusTop}
+                    <div class="zapas-skore-box px-3 py-1 rounded-3 bg-surface-subtle border text-center">
+                        <span class="skore-val-1 ${skore1StyleClass}">${body1}</span> 
+                        <span class="text-muted mx-1">:</span> 
+                        <span class="skore-val-2 ${skore2StyleClass}">${body2}</span>
+                    </div>
+                </div>
+
+                <!-- Tým 2 (vpravo, text zarovnaný doleva směrem ke skóre) -->
+                <div class="match-team match-team-right text-truncate text-main fw-bold" title="${n2}">
+                    ${n2}
+                </div>
             </div>
             ${adminPanel}
         </div>`;
@@ -651,14 +690,14 @@ function vykresliZapasy(faze, mapaTymu, turnaj) {
     (faze || []).forEach((f) => {
         if (!f.zapasy || f.zapasy.length === 0) return;
         const nazevFaze = NAZVY_FAZI[f.typ] || f.typ;
-        html += `<h6 class="mt-4 mb-3 text-muted text-uppercase small fw-bold">${nazevFaze}</h6>`;
+        html += `<h3 class="h6 mt-4 mb-3 text-muted text-uppercase fw-bold">${nazevFaze}</h3>`;
  
         if (f.typ === "SKUPINOVA" && f.skupiny && f.skupiny.length) {
             [...f.skupiny]
                 .sort((a, b) => a.nazev.localeCompare(b.nazev))
                 .forEach((skupina) => {
                     const zapasy = radZapasy(f.zapasy.filter((z) => z.skupinyId === skupina.id));
-                    html += `<div class="small fw-bold mt-3 mb-2">${skupina.nazev}</div>`;
+                    html += `<div class="small fw-bold text-main mt-3 mb-2">${skupina.nazev}</div>`;
                     html += zapasy.map((z) => zapasRadek(z, mapaTymu, turnaj, hrajiciTymy, f.typ)).join("");
                 });
         } else {
@@ -666,7 +705,7 @@ function vykresliZapasy(faze, mapaTymu, turnaj) {
         }
     });
  
-    container.innerHTML = html || `<div class="text-muted p-3">Zápasy zatím nebyly vygenerovány.</div>`;
+    container.innerHTML = html || `<div class="text-muted p-4 text-center card border-0 shadow-sm">Zápasy zatím nebyly vygenerovány.</div>`;
 }
 
 function spocitejTabulku(zapasy, tymIds, mapaTymu) {
@@ -692,7 +731,7 @@ function spocitejTabulku(zapasy, tymIds, mapaTymu) {
         if (z.stav === "LIVE") {
             const ziskejBadge = (skoreNase, skoreSouper) => {
                 const barva = skoreNase > skoreSouper ? 'bg-success' : (skoreNase < skoreSouper ? 'bg-danger' : 'bg-warning text-dark');
-                return `<span class="badge ${barva} ms-2 px-1 py-1" style="font-size: 0.75rem; border-radius: 4px;">${skoreNase}-${skoreSouper}</span>`;
+                return `<span class="badge ${barva} ms-2 px-1 py-1" style="font-size: 0.75rem;">${skoreNase}-${skoreSouper}</span>`;
             };
             a.liveBadgeHtml = ziskejBadge(s1, s2);
             b.liveBadgeHtml = ziskejBadge(s2, s1);
@@ -732,10 +771,9 @@ function tabulkySkupin(turnaj, mapaTymu) {
         });
 }
 
-
 function formatRS(rs) {
-    if (rs > 0) return `<span class="rs-plus">+${rs}</span>`;
-    if (rs < 0) return `<span class="rs-minus">${rs}</span>`;
+    if (rs > 0) return `<span class="text-success fw-bold">+${rs}</span>`;
+    if (rs < 0) return `<span class="text-danger fw-bold">${rs}</span>`;
     return "0";
 }
  
@@ -752,66 +790,78 @@ function vykresliSkupiny(turnaj, mapaTymu) {
     obal.style.display = "block";
  
     container.innerHTML = skupiny.map(({ skupina, tabulka }) => `
-        <div class="row row-cols-1 g-3">
-            <div class="skupina-karta h-100">
-                <div class="skupina-nazev">${skupina.nazev}</div>
-                <table class="skupina-tabulka">
+        <div class="card border-0 shadow-sm p-3 overflow-hidden group-table-card">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h3 class="h6 fw-bold text-main mb-0">${skupina.nazev}</h3>
+                <span class="badge hero-badge">Postupují top ${turnaj.pocetPostupujicich ?? 2}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 skupina-tabulka">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th class="tym">Tým</th>
-                            <th>Z</th>
-                            <th class="d-none d-sm-table-cell">V</th>
-                            <th class="d-none d-sm-table-cell">R</th>
-                            <th class="d-none d-sm-table-cell">P</th>
-                            <th>G</th>
-                            <th>RS</th>
-                            <th>B</th>
+                            <th style="width: 45px;">#</th>
+                            <th>Tým</th>
+                            <th class="text-center">Z</th>
+                            <th class="text-center d-none d-sm-table-cell">V</th>
+                            <th class="text-center d-none d-sm-table-cell">R</th>
+                            <th class="text-center d-none d-sm-table-cell">P</th>
+                            <th class="text-center">G</th>
+                            <th class="text-center">RS</th>
+                            <th class="text-center fw-bold">B</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${tabulka.map((t, i) => `
-                            <tr>
-                                <td><span class="poradi-badge ${i < (turnaj.pocetPostupujicich ?? 0) ? "postupuje" : ""}">${i + 1}</span></td>
-                                <td class="tym">
-                                    ${t.nazev}${t.trida ? `<span class="tym-trida">${t.trida}</span>` : ""}
+                        ${tabulka.map((t, i) => {
+                            const jePostupujici = i < (turnaj.pocetPostupujicich ?? 0);
+                            return `
+                            <tr class="${jePostupujici ? "row-qualifier" : ""}">
+                                <td>
+                                    <span class="badge ${jePostupujici ? "bg-success text-white" : "bg-secondary bg-opacity-25 text-main"}">
+                                        ${i + 1}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-main">${t.nazev}</span>
+                                    ${t.trida ? `<small class="text-muted ms-1">(${t.trida})</small>` : ""}
                                     ${t.liveBadgeHtml}
                                 </td>
-                                <td>${t.zapasy}</td>
-                                <td class="d-none d-sm-table-cell">${t.vyhry}</td>
-                                <td class="d-none d-sm-table-cell">${t.remizy}</td>
-                                <td class="d-none d-sm-table-cell">${t.prohry}</td>
-                                <td>${t.dano}:${t.obdrzeno}</td>
-                                <td>${formatRS(t.dano - t.obdrzeno)}</td>
-                                <td class="body">${t.body}</td>
-                            </tr>`).join("")}
+                                <td class="text-center">${t.zapasy}</td>
+                                <td class="text-center d-none d-sm-table-cell">${t.vyhry}</td>
+                                <td class="text-center d-none d-sm-table-cell">${t.remizy}</td>
+                                <td class="text-center d-none d-sm-table-cell">${t.prohry}</td>
+                                <td class="text-center">${t.dano}:${t.obdrzeno}</td>
+                                <td class="text-center">${formatRS(t.dano - t.obdrzeno)}</td>
+                                <td class="text-center fw-bold text-primary group-pts-cell">${t.body}</td>
+                            </tr>`;
+                        }).join("")}
                     </tbody>
                 </table>
             </div>
         </div>`).join("");
 }
 
+
 function bracketZapas(z, mapaTymu) {
     const n1 = nazevTymu(z.tym1, z.tym1Id, mapaTymu);
     const n2 = nazevTymu(z.tym2, z.tym2Id, mapaTymu);
  
     const isLive = z.stav === "LIVE";
-    const liveBadge = isLive ? `<span class="badge bg-danger pulse position-absolute" style="top: -10px; right: 5px; font-size: 0.55rem; z-index: 10;">LIVE</span>` : "";
+    const liveBadge = isLive ? `<span class="badge bg-danger pulse position-absolute" style="top: -8px; right: 8px; font-size: 0.55rem; z-index: 10;">LIVE</span>` : "";
 
     const vp = vitezPorazeny(z);
-    const trida1 = vp && vp.vitez === z.tym1Id ? "bracket-vitez" : "";
-    const trida2 = vp && vp.vitez === z.tym2Id ? "bracket-vitez" : "";
- 
+    const isT1Winner = vp && vp.vitez === z.tym1Id;
+    const isT2Winner = vp && vp.vitez === z.tym2Id;
+
     return `
-        <div class="bracket-match position-relative">
+        <div class="livesport-match-card position-relative card border shadow-sm">
             ${liveBadge}
-            <div class="bracket-team ${trida1}">
-                <span class="text-truncate" title="${n1}">${n1}</span>
-                <span class="bracket-score ${isLive ? 'text-danger fw-bold' : ''}">${skoreText(z.skore1, z)}</span>
+            <div class="livesport-team-row p-2 d-flex justify-content-between align-items-center border-bottom ${isT1Winner ? 'livesport-winner' : ''}">
+                <span class="text-truncate small ${isT1Winner ? 'fw-bold text-main' : 'text-main'}" title="${n1}">${n1}</span>
+                <span class="livesport-score-pill ${isT1Winner ? 'fw-bold text-success' : 'text-muted'}">${skoreText(z.skore1, z)}</span>
             </div>
-            <div class="bracket-team border-0 ${trida2}">
-                <span class="text-truncate" title="${n2}">${n2}</span>
-                <span class="bracket-score ${isLive ? 'text-danger fw-bold' : ''}">${skoreText(z.skore2, z)}</span>
+            <div class="livesport-team-row p-2 d-flex justify-content-between align-items-center ${isT2Winner ? 'livesport-winner' : ''}">
+                <span class="text-truncate small ${isT2Winner ? 'fw-bold text-main' : 'text-main'}" title="${n2}">${n2}</span>
+                <span class="livesport-score-pill ${isT2Winner ? 'fw-bold text-success' : 'text-muted'}">${skoreText(z.skore2, z)}</span>
             </div>
         </div>`;
 }
@@ -833,6 +883,7 @@ function velikostPavouka(turnaj) {
  
     return (turnaj.tymy || []).length;
 }
+
 
 function vykresliPlayoff(turnaj, mapaTymu) {
     const container = document.getElementById("playoffContainer");
@@ -856,7 +907,7 @@ function vykresliPlayoff(turnaj, mapaTymu) {
         const velikost = velikostPavouka(turnaj);
  
         if (velikost < 2) {
-            container.innerHTML = `<div class="text-muted p-3">Playoff zatím není k dispozici.</div>`;
+            container.innerHTML = `<div class="text-muted p-4 text-center">Playoff zatím není k dispozici.</div>`;
             obalTreti.style.display = "none";
             return;
         }
@@ -875,11 +926,17 @@ function vykresliPlayoff(turnaj, mapaTymu) {
     }
  
     container.innerHTML = `
-        <div class="bracket-container p-3">
+        <div class="livesport-bracket-tree p-2">
             ${kola.map((kolo, i) => `
-                <div class="bracket-round ${i === kola.length - 1 ? "justify-content-center" : ""}">
-                    <div class="text-muted small fw-bold mb-3 text-center text-uppercase">${kolo.nazev}</div>
-                    ${kolo.zapasy.map((z) => bracketZapas(z, mapaTymu)).join("")}
+                <div class="bracket-round-column">
+                    <div class="text-muted small fw-bold mb-3 text-center text-uppercase card-meta-label">${kolo.nazev}</div>
+                    <div class="bracket-matches-list">
+                        ${kolo.zapasy.map((z) => `
+                            <div class="bracket-match-wrapper">
+                                ${bracketZapas(z, mapaTymu)}
+                            </div>
+                        `).join("")}
+                    </div>
                 </div>`).join("")}
         </div>`;
  
@@ -917,13 +974,9 @@ function spocitejUmisteni(turnaj, mapaTymu) {
 
     ["OSMIFINALE", "CTVRTFINALE", "SEMIFINALE"].forEach((typ) => {
         const f = faze.find((x) => x.typ === typ);
-        if (!f || !f.zapasy) {
-            return;
-        }
+        if (!f || !f.zapasy) return;
 
-        if (typ === "SEMIFINALE" && turnaj.hratOTretiMisto && fazeTreti) {
-            return;
-        }
+        if (typ === "SEMIFINALE" && turnaj.hratOTretiMisto && fazeTreti) return;
 
         const m = f.zapasy.length;
         f.zapasy.forEach((z) => {
@@ -955,17 +1008,11 @@ function spocitejUmisteni(turnaj, mapaTymu) {
     }
 
     return radky.sort((a, b) => {
-        if (a.od !== b.od) {
-            return a.od - b.od;
-        }
- 
+        if (a.od !== b.od) return a.od - b.od;
         for (let i = 0; i < Math.max(a.razeni.length, b.razeni.length); i++) {
             const rozdil = (a.razeni[i] ?? 0) - (b.razeni[i] ?? 0);
-            if (rozdil !== 0) {
-                return rozdil;
-            }
+            if (rozdil !== 0) return rozdil;
         }
- 
         return nazevTymu(null, a.tymId, mapaTymu).localeCompare(nazevTymu(null, b.tymId, mapaTymu));
     });
 }
@@ -979,27 +1026,37 @@ function vykresliUmisteni(turnaj, mapaTymu) {
         return;
     }
  
-    container.innerHTML = `
-        <div class="skupina-karta w-100">
-            <table class="skupina-tabulka w-100">
-                <thead>
-                    <tr><th>#</th><th class="tym">Tým</th></tr>
-                </thead>
-                <tbody>
-                    ${radky.map((r) => {
-                        const tym = mapaTymu.get(r.tymId);
-                        const popisek = r.od === r.do ? `${r.od}.` : `${r.od}.–${r.do}.`;
-                        const medaile = r.od === r.do && r.od <= 3 ? `medaile-${r.od}` : "";
- 
-                        return `
-                            <tr>
-                                <td><span class="poradi-badge ${medaile}">${popisek}</span></td>
-                                <td class="tym">${tym ? tym.nazev : "TBD"}${tym && tym.trida ? `<span class="tym-trida">${tym.trida}</span>` : ""}</td>
-                            </tr>`;
-                    }).join("")}
-                </tbody>
-            </table>
-        </div>`;
+    container.innerHTML = radky.map((r) => {
+        const tym = mapaTymu.get(r.tymId);
+        const popisek = r.od === r.do ? `${r.od}. místo` : `${r.od}.–${r.do}. místo`;
+        
+        let cardClass = "hltv-rank-other";
+        let colClass = "col-6 col-sm-4 col-md-3";
+        let badgeHtml = `<span class="badge bg-secondary bg-opacity-10 text-secondary mb-2">${popisek}</span>`;
+
+        if (r.od === 1) {
+            cardClass = "hltv-rank-1";
+            colClass = "col-12 col-md-6";
+            badgeHtml = `<span class="badge bg-warning text-dark mb-2 px-3 py-1">1. Místo</span>`;
+        } else if (r.od === 2) {
+            cardClass = "hltv-rank-2";
+            colClass = "col-12 col-md-6";
+            badgeHtml = `<span class="badge bg-light text-dark border mb-2 px-3 py-1">2. Místo</span>`;
+        } else if (r.od === 3 || (r.od === 3 && r.do === 4)) {
+            cardClass = "hltv-rank-3";
+            colClass = "col-6 col-md-3";
+            badgeHtml = `<span class="badge hltv-bronz bg-opacity-10 text-dark mb-2">${popisek}</span>`;
+        }
+
+        return `
+            <div class="${colClass}">
+                <div class="hltv-standing-card ${cardClass} p-3 text-center h-100">
+                    <div>${badgeHtml}</div>
+                    <div class="fw-bold text-main h6 mb-0 text-truncate">${tym ? tym.nazev : "TBD"}</div>
+                    ${tym && tym.trida ? `<small class="text-muted d-block mt-1">${tym.trida}</small>` : ""}
+                </div>
+            </div>`;
+    }).join("");
 }
 
 function spustitCasomiry() {
@@ -1023,12 +1080,10 @@ function spustitCasomiry() {
     }, 1000);
 }
 
-
 let quill = null;
 
 function inicializujQuill() {
     if (!quill && document.getElementById("editor")) {
-     
         if (window.ImageResize) {
             Quill.register('modules/imageResize', window.ImageResize.default || window.ImageResize);
         }
@@ -1053,6 +1108,7 @@ function inicializujQuill() {
         });
     }
 }
+
 function vykreslitInformace(turnaj, jeAdmin) {
     const btnUpravit = document.getElementById("btnUpravitInformace");
     const obsahKontejner = document.getElementById("informaceObsah");
@@ -1061,26 +1117,20 @@ function vykreslitInformace(turnaj, jeAdmin) {
         btnUpravit.classList.remove("d-none");
     }
 
-   
     inicializujQuill();
 
     if (turnaj.informace && turnaj.informace.trim() !== "") {
-        
         obsahKontejner.innerHTML = turnaj.informace;
         if (quill) quill.root.innerHTML = turnaj.informace;
-
         obsahKontejner.classList.remove("text-center", "text-muted", "fst-italic", "py-5");
     } else {
-        obsahKontejner.innerHTML = "Žádné doplňující informace zatím nebyly zadány.";
+        obsahKontejner.innerHTML = `<div class="text-muted text-center py-5 fst-italic">Žádné doplňující informace zatím nebyly zadány.</div>`;
         if (quill) quill.root.innerHTML = "";
-
-        obsahKontejner.classList.add("text-center", "text-muted", "fst-italic", "py-5");
     }
 }
 
 document.getElementById("btnUlozitInformace")?.addEventListener("click", async () => {
     const turnajId = new URLSearchParams(window.location.search).get("id");
-    
     const novyHtmlText = quill ? quill.root.innerHTML : "";
     const btnUlozit = document.getElementById("btnUlozitInformace");
 
@@ -1134,13 +1184,13 @@ async function nactiSeznamRozhodcich() {
 
         if (response.ok && result.data?.ucitele) {
             seznamRozhodcich = result.data.ucitele.map(u => {
-                const jmenoKeZkraceni = u.jmeno || "RZD";
-                const zkratka = jmenoKeZkraceni.trim().substring(0, 3).toUpperCase();
+                const prijmeniKeZkraceni = u.prijmeni || "RZD";
+                const zkratka = prijmeniKeZkraceni.trim().substring(0, 3).toUpperCase();
                 
                 return {
                     id: u.id,
                     zkratka: zkratka,
-                    celeJmeno: `${u.jmeno || ''}`.trim()
+                    celePrijmeni: `${u.prijmeni || ''}`.trim()
                 };
             });
         }
