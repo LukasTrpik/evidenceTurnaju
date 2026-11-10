@@ -1817,6 +1817,15 @@ input:-webkit-autofill:active {
     background-color: #E1306C;
     transform: scale(1.1);
 }
+
+.top-bar {
+      border-bottom: 1px solid #e5e5e5;
+      padding: 12px 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
 @media (max-width: 991px) {
     #uzivatel {
         width: 100%;
