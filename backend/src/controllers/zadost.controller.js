@@ -175,7 +175,7 @@ const zamitnoutZadost = async (req, res) => {
 const smazatZadost = async (req, res) => {
     const { id } = req.params;
 
-    await prisma.zadostUcitel.delete({
+    await prisma.zadostUcitel.deleteMany({
         where: { id }
     });
 
@@ -184,6 +184,7 @@ const smazatZadost = async (req, res) => {
         message: "Žádost byla úspěšně smazána." 
     });
 };
+
 
 
 const getNotifikace = async (req, res) => {
@@ -277,10 +278,11 @@ const getKody = async (req, res) => {
     });
 };
 
+
 const smazatKod = async (req, res) => {
     const { id } = req.params;
 
-    await prisma.registracniKod.delete({
+    await prisma.registracniKod.deleteMany({
         where: { id }
     });
 

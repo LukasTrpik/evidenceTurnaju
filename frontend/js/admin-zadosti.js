@@ -1,6 +1,5 @@
 vyzadujRoli("ADMIN");
 
-
 window.nactiKody = nactiKody;
 window.nactiZadosti = nactiZadosti;
 
@@ -161,8 +160,9 @@ async function nactiZadosti() {
         container.innerHTML = "";
 
         zadosti.forEach((zadost) => {
-            const card = document.createElement("div");
+           const card = document.createElement("div");
             card.className = "zadost-card";
+            card.setAttribute("data-stav", zadost.stav);
             const celeJmenoZadatele = zadost.uzivatel.prijmeni ? `${zadost.uzivatel.jmeno} ${zadost.uzivatel.prijmeni}` : zadost.uzivatel.jmeno;
             
             const akceHtml = zadost.stav === "PROBIHA"
@@ -284,4 +284,161 @@ if (zadostiListEl) {
 document.addEventListener("DOMContentLoaded", () => {
     nactiKody();
     nactiZadosti();
+
+    const deleteModal = document.getElementById("universalDeleteModal");
+    if (!deleteModal) return;
+
+    let targetDeleteUrl = "";
+    let actionType = "";
+
+    deleteModal.addEventListener("show.bs.modal", (event) => {
+        const button = event.relatedTarget;
+        if (!button) return;
+
+        targetDeleteUrl = button.getAttribute("data-delete-url");
+        actionType = button.getAttribute("data-action-type");
+        const message = button.getAttribute("data-delete-message");
+
+        const modalBodyText = deleteModal.querySelector(".modal-body-text");
+        if (modalBodyText && message) {
+            modalBodyText.textContent = message;
+        }
+    });
+
+    const confirmBtn = document.getElementById("confirmDeleteBtn");
+    if (confirmBtn) {
+        confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+        const freshConfirmBtn = document.getElementById("confirmDeleteBtn");
+
+        freshConfirmBtn.addEventListener("click", async () => {
+            if (!targetDeleteUrl) return;
+
+            try {
+                freshConfirmBtn.innerText = "Mažu...";
+                freshConfirmBtn.disabled = true;
+
+                const response = await fetch(targetDeleteUrl, {
+                    method: "DELETE",
+                    credentials: "include"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || result.message || "Při mazání došlo k chybě.");
+                }
+
+                const bootstrapModal = bootstrap.Modal.getInstance(deleteModal);
+                if (bootstrapModal) {
+                    bootstrapModal.hide();
+                }
+
+                if (typeof ukazGlobalniToast === "function") {
+                    ukazGlobalniToast("Položka byla úspěšně smazána.", "success");
+                }
+
+                if (actionType === "bug" && typeof nactiBugy === "function") {
+                    nactiBugy();
+                } else if (actionType === "kod" && typeof nactiKody === "function") {
+                    nactiKody();
+                } else if (actionType === "zadost" && typeof nactiZadosti === "function") {
+                    nactiZadosti();
+                } else {
+                    window.location.reload();
+                }
+
+            } catch (error) {
+                console.error("Chyba při mazání:", error);
+                if (typeof ukazGlobalniToast === "function") {
+                    ukazGlobalniToast(error.message, "danger");
+                }
+            } finally {
+                freshConfirmBtn.innerText = "Smazat";
+                freshConfirmBtn.disabled = false;
+            }
+        });
+    }
+});
+
+
+let targetDeleteUrl = "";
+let actionType = "";
+
+
+document.addEventListener("show.bs.modal", (event) => {
+    const button = event.relatedTarget;
+    if (!button) return;
+
+  
+    const modal = event.target;
+    if (modal.id !== "universalDeleteModal") return;
+
+    targetDeleteUrl = button.getAttribute("data-delete-url");
+    actionType = button.getAttribute("data-action-type");
+    const message = button.getAttribute("data-delete-message");
+
+    const modalBodyText = modal.querySelector(".modal-body-text") || modal.querySelector("#universalDeleteModalBody");
+    if (modalBodyText && message) {
+        modalBodyText.textContent = message;
+    }
+});
+
+
+document.addEventListener("click", async (e) => {
+    if (e.target && e.target.id === "confirmDeleteBtn") {
+        if (!targetDeleteUrl) return;
+
+        const confirmBtn = e.target;
+
+        try {
+            confirmBtn.innerText = "Mažu...";
+            confirmBtn.disabled = true;
+
+            const response = await fetch(targetDeleteUrl, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            let result = {};
+            try {
+                result = await response.json();
+            } catch (err) {}
+
+            if (!response.ok) {
+                throw new Error(result.error || result.message || `Chyba serveru: ${response.status}`);
+            }
+
+            
+            const modalElement = document.getElementById("universalDeleteModal");
+            const bootstrapModal = bootstrap.Modal.getInstance(modalElement);
+            if (bootstrapModal) {
+                bootstrapModal.hide();
+            }
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Položka byla úspěšně smazána.", "success");
+            }
+
+            if (actionType === "bug" && typeof nactiBugy === "function") {
+                nactiBugy();
+            } else if (actionType === "kod" && typeof nactiKody === "function") {
+                nactiKody();
+            } else if (actionType === "zadost" && typeof nactiZadosti === "function") {
+                nactiZadosti();
+            } else {
+                setTimeout(() => window.location.reload(), 500);
+            }
+
+        } catch (error) {
+            console.error("Chyba při mazání:", error);
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(error.message, "danger");
+            } else {
+                alert("Chyba při mazání: " + error.message);
+            }
+        } finally {
+            confirmBtn.innerText = "Smazat";
+            confirmBtn.disabled = false;
+        }
+    }
 });

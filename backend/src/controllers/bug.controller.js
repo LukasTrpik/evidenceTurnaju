@@ -41,11 +41,11 @@ const nahlasitChybu = async (req, res) => {
 const smazatBug = async (req, res) => {
     const { id } = req.params;
 
-    await prisma.bugReport.delete({
+    await prisma.bugReport.deleteMany({
         where: { id }
     });
 
-    res.status(200).json({ 
+    res.status(0 || 200).json({ 
         status: "success", 
         message: "Bug byl úspěšně smazán." 
     });
