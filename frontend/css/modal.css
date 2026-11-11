@@ -1,0 +1,506 @@
+/* ==========================================================================
+   MODALS – EvidenceTurnajů.eu
+   Načítat PO components.css (např. @import url("modals.css"); na konci style.css)
+
+   Typy modalů:
+   .modal-confirm      potvrzovací dialog (ikona, nadpis, text, tlačítka)
+   .modal-form         dialog s hlavičkou a formulářem
+   .modal-tone-*       barva akce: success | danger | warning | primary
+   ========================================================================== */
+
+
+/* ---------- Tokeny ------------------------------------------------------- */
+
+.modal {
+    --modal-radius: 22px;
+    --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --modal-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --tone: var(--color-primary);
+    --tone-ink: var(--text-inverse);
+    --tone-soft: color-mix(in srgb, var(--tone) 13%, transparent);
+    --tone-halo: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.modal-tone-primary { --tone: var(--color-primary); }
+.modal-tone-danger  { --tone: var(--color-danger); }
+.modal-tone-success { --tone: var(--color-success, #198754); }
+.modal-tone-warning { --tone: #E0A100; --tone-ink: #1F1700; }
+
+
+/* ---------- Pozadí (backdrop) ------------------------------------------- */
+
+.modal-backdrop {
+    --bs-backdrop-bg: #0B1220;
+    --bs-backdrop-opacity: 0.62;
+}
+
+
+/* ---------- Vstupní animace --------------------------------------------- */
+
+.modal.fade .modal-dialog {
+    transform: translate3d(0, 14px, 0) scale(0.97);
+    transition: transform 0.25s var(--modal-ease);
+    will-change: transform;
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+.modal-backdrop.fade { transition: opacity 0.2s linear; }
+
+.modal.modal-static .modal-dialog {
+    transform: scale(1.02);
+}
+
+
+/* ---------- Karta modalu ------------------------------------------------- */
+
+.modal-content {
+    position: relative;
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle, var(--border-color));
+    border-radius: var(--modal-radius);
+    box-shadow: 0 16px 40px -8px rgba(11, 18, 32, 0.35);
+    overflow: hidden;
+}
+
+[data-theme="dark"] .modal-content {
+    border-color: var(--border-color);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+}
+
+
+/* ---------- Zavírací tlačítko ------------------------------------------- */
+
+.modal .btn-close {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    background-size: 0.7rem;
+    opacity: 0.6;
+    transition: opacity var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.modal .btn-close:hover {
+    opacity: 1;
+    background-color: var(--bg-hover);
+}
+
+.modal .btn-close:active { transform: scale(0.92); }
+
+.modal .btn-close:focus-visible {
+    opacity: 1;
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+}
+
+[data-theme="dark"] .modal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+
+/* ---------- Hlavička, tělo, patička ------------------------------------- */
+
+.modal-header {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header .btn-close {
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+}
+
+.modal-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.modal-header-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background-color: var(--tone-soft);
+}
+
+.modal-header-icon img { width: 22px; height: 22px; }
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    gap: 10px;
+    padding: 16px 24px;
+    background-color: var(--bg-surface-subtle);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.modal-footer > * { margin: 0; }
+
+.modal-footer .btn {
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 13px;
+    font-weight: 600;
+}
+
+.modal-footer .btn-secondary {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.modal-footer .btn-secondary:hover {
+    background-color: var(--bg-hover) !important;
+}
+
+.modal-footer .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 30%, transparent);
+}
+
+
+/* ---------- Potvrzovací modal ------------------------------------------- */
+
+.modal-confirm .modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 44px 32px 28px;
+    text-align: center;
+}
+
+.modal-confirm .modal-footer .btn { flex: 1 1 0; }
+
+/* Ikona s halo kroužkem */
+.modal-icon-badge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    margin: 0 0 22px;
+    border-radius: 50%;
+    background-color: var(--tone-soft);
+    box-shadow: 0 0 0 9px var(--tone-halo);
+}
+
+.modal-svg-icon {
+    width: 30px;
+    height: 30px;
+}
+
+/* zpětná kompatibilita se starými třídami */
+.modal-icon-badge-danger  { --tone: var(--color-danger); }
+.modal-icon-badge-success { --tone: var(--color-success, #198754); }
+.modal-icon-badge-warning { --tone: #E0A100; }
+
+.modal.show .modal-icon-badge {
+    animation: modal-badge-pop 0.4s var(--modal-spring) 0.05s both;
+}
+
+@keyframes modal-badge-pop {
+    from { transform: scale(0.6); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.modal-heading {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.modal-text {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+/* Upozornění na nevratnost */
+.modal-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 9px 14px;
+    border-radius: 11px;
+    background-color: var(--tone-soft);
+    color: var(--tone);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.modal-note::before {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v7h-2V7Zm1 11.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v7h-2V7Zm1 11.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.modal-note strong { font-weight: 700; color: inherit !important; }
+
+
+/* ---------- Tlačítka v tónech ------------------------------------------- */
+
+.modal .btn-warning {
+    background-color: #E0A100 !important;
+    border-color: #E0A100 !important;
+    color: #1F1700 !important;
+    font-weight: 600;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.modal .btn-warning:hover,
+.modal .btn-warning:focus {
+    background-color: #C98F00 !important;
+    border-color: #C98F00 !important;
+    color: #1F1700 !important;
+    transform: translateY(-1px);
+}
+
+.btn-success-custom { font-weight: 600; }
+.btn-success-custom:hover { transform: translateY(-1px); }
+
+.icon-warning-tint {
+    filter: brightness(0) saturate(100%) invert(58%) sepia(94%) saturate(1500%) hue-rotate(7deg) brightness(96%);
+}
+
+
+/* ---------- Formulářové prvky v modalech -------------------------------- */
+
+.modal-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.modal .form-control {
+    border-radius: 12px;
+    border-color: var(--border-color);
+}
+
+.modal .form-control:focus {
+    border-color: var(--tone);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+/* Velký číselný vstup (skóre, čas) */
+.modal .modal-input-lg,
+.modal .set-score-input {
+    height: 76px;
+    padding: 0 16px;
+    border-width: 2px;
+    border-radius: 16px;
+    background-color: var(--bg-surface-subtle);
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.modal .set-score-input { font-size: 2.75rem; }
+
+.modal .modal-input-lg:focus,
+.modal .set-score-input:focus {
+    background-color: var(--bg-surface);
+}
+
+.modal .set-score-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.35;
+}
+
+.modal .bug-textarea,
+.bug-textarea { height: 130px !important; resize: vertical; }
+
+.modal-form .modal-body { padding: 24px; }
+.modal-compact .modal-body { padding: 22px 24px 24px; }
+
+
+/* ---------- Editor propozic (Quill) ------------------------------------- */
+
+.modal #editorKontejner {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 14px !important;
+    background-color: var(--bg-surface);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.modal #editorKontejner:focus-within {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.modal .ql-toolbar.ql-snow {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-subtle);
+}
+
+.modal .ql-container.ql-snow {
+    border: 0;
+    font-family: inherit;
+    font-size: 0.9375rem;
+}
+
+.modal .ql-editor {
+    min-height: 260px;
+    padding: 16px 18px;
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+.modal .ql-editor.ql-blank::before {
+    color: var(--text-muted);
+    font-style: normal;
+    opacity: 0.7;
+}
+
+.modal .ql-snow .ql-stroke { stroke: var(--text-muted); }
+.modal .ql-snow .ql-fill   { fill: var(--text-muted); }
+.modal .ql-snow .ql-picker { color: var(--text-muted); }
+
+.modal .ql-snow.ql-toolbar button:hover .ql-stroke,
+.modal .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.modal .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke { stroke: var(--color-primary); }
+
+.modal .ql-snow.ql-toolbar button:hover .ql-fill,
+.modal .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--color-primary); }
+
+.modal .ql-snow.ql-toolbar button:hover,
+.modal .ql-snow.ql-toolbar .ql-picker-label:hover { color: var(--color-primary); }
+
+.modal .ql-snow .ql-picker-options {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+}
+
+
+/* ---------- Toast -------------------------------------------------------- */
+
+.toast {
+    border-radius: 14px;
+    box-shadow: 0 12px 32px -8px rgba(11, 18, 32, 0.35);
+}
+
+
+/* ---------- Mobil: modal jako spodní panel (bottom sheet) --------------- */
+
+@media (max-width: 575.98px) {
+    .modal .modal-dialog,
+    .modal .modal-dialog.modal-sm {
+        max-width: none;
+        min-height: 100%;
+        margin: 0;
+        align-items: flex-end;
+    }
+
+    .modal.fade .modal-dialog { transform: translate3d(0, 100%, 0); }
+    .modal.show .modal-dialog { transform: none; }
+
+    .modal-content {
+        width: 100%;
+        border-radius: 26px 26px 0 0;
+        border-bottom: 0;
+    }
+
+    .modal-content::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        z-index: 2;
+        width: 38px;
+        height: 4px;
+        border-radius: 4px;
+        background-color: var(--border-color);
+        transform: translateX(-50%);
+    }
+
+    .modal-confirm .modal-body { padding: 48px 24px 24px; }
+    .modal-header { padding-top: 28px; }
+
+    .modal-footer {
+        padding: 16px 20px max(16px, env(safe-area-inset-bottom));
+    }
+
+    .modal-confirm .modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .modal-confirm .modal-footer .btn { flex: none; width: 100%; }
+}
+
+
+/* ---------- Přístupnost: omezený pohyb ---------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .modal.fade .modal-dialog,
+    .modal.show .modal-dialog { transition: none; transform: none; }
+
+    .modal.show .modal-icon-badge { animation: none; }
+
+    .modal .btn-close,
+    .modal-footer .btn { transition: none; }
+}
+
+
+/* ---------- Žádost o roli učitele --------------------------------------- */
+
+.modal .request-textarea {
+    height: 140px;
+    resize: vertical;
+}
+
+/* informační štítek uvnitř formuláře (bez horního odsazení) */
+.modal-note-flush {
+    margin-top: 0;
+    align-items: flex-start;
+    line-height: 1.45;
+}
+
+.modal-note-flush::before { margin-top: 1px; }

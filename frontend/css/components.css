@@ -1,0 +1,341 @@
+.btn-danger,
+.registrovat {
+    background-color: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+    color: var(--text-inverse) !important;
+    font-weight: 600;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    border-radius: var(--radius-sm);
+}
+
+.btn-danger:hover,
+.btn-danger:focus,
+.registrovat:hover {
+    background-color: var(--color-danger-hover) !important;
+    border-color: var(--color-danger-hover) !important;
+    color: var(--text-inverse) !important;
+    transform: translateY(-1px);
+}
+
+.btn-primary,
+.prihlasit,
+.login-btn,
+.kod-btn,
+.btn-schvalit,
+.btn-primary-custom {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: var(--text-inverse) !important;
+    font-weight: 600;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    border-radius: var(--radius-sm);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.prihlasit:hover,
+.login-btn:hover,
+.kod-btn:hover,
+.btn-schvalit:hover,
+.btn-primary-custom:hover {
+    background-color: var(--color-primary-hover) !important;
+    border-color: var(--color-primary-hover) !important;
+    color: var(--text-inverse) !important;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background-color: var(--bg-surface-subtle) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+    font-weight: 500;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus {
+    background-color: var(--bg-hover) !important;
+    color: var(--text-main) !important;
+}
+
+.btn-outline-custom {
+    background-color: transparent !important;
+    color: var(--color-primary) !important;
+    border: 2px solid var(--color-primary) !important;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.btn-outline-custom:hover {
+    background-color: var(--color-primary) !important;
+    color: var(--text-inverse) !important;
+    transform: translateY(-1px);
+}
+
+.btn-zamitnout {
+    background-color: transparent !important;
+    color: var(--color-danger) !important;
+    border: 1px solid var(--color-danger) !important;
+    border-radius: var(--radius-sm);
+    padding: 6px 16px;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.btn-zamitnout:hover {
+    background-color: var(--color-danger) !important;
+    color: var(--text-inverse) !important;
+    transform: translateY(-1px);
+}
+
+.btn-success-custom {
+    background-color: var(--color-success);
+    color: var(--text-inverse) !important;
+    border: none;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+}
+
+.btn-success-custom:hover {
+    background-color: #146c43;
+}
+
+.btn-card-action {
+    background-color: var(--bg-surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    height: 36px;
+    width: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color var(--transition-fast);
+}
+
+.btn-card-action:hover { background-color: var(--bg-hover); }
+
+.btn-action-edit {
+    background-color: #E8F0FE;
+    border: 1px solid #C2D7FF;
+    border-radius: var(--radius-sm);
+    height: 38px; width: 38px;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    transition: all var(--transition-fast);
+}
+.btn-action-edit:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(43, 78, 157, 0.3);
+}
+.btn-action-edit:hover .action-svg-icon { filter: brightness(0) invert(1); }
+
+.btn-action-delete {
+    background-color: #FCE8E6;
+    border: 1px solid #FAD2CF;
+    border-radius: var(--radius-sm);
+    height: 38px; width: 38px;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    transition: all var(--transition-fast);
+}
+.btn-action-delete:hover {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(218, 27, 33, 0.3);
+}
+.btn-action-delete:hover .action-svg-icon { filter: brightness(0) invert(1); }
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-danger:disabled,
+.login-btn:disabled,
+.registrovat:disabled,
+.btn-schvalit:disabled,
+.btn-zamitnout:disabled {
+    opacity: 0.8 !important;
+    color: var(--text-inverse) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+
+.form-control {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+
+.form-control:focus {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.2rem rgba(43, 78, 157, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+.form-select {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+.form-select:focus {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(43, 78, 157, 0.25) !important;
+}
+
+.form-floating > .form-select ~ label::after,
+[data-theme="dark"] .form-floating > .form-select ~ label::after {
+    background-color: var(--bg-surface) !important;
+    position: absolute;
+    inset: 1rem 0.375rem;
+    z-index: -1;
+    content: "";
+}
+
+.form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.form-control:disabled, .form-control[readonly] {
+    background-color: var(--bg-surface-subtle) !important;
+    opacity: 0.7;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-control:-webkit-autofill ~ label,
+.form-floating > .form-select ~ label {
+    color: var(--text-muted) !important;
+    opacity: 1 !important; 
+    transform: scale(.85) translateY(-.5rem) translateX(.15rem);
+}
+
+.form-floating > .form-control:focus ~ label::after,
+.form-floating > .form-control:not(:placeholder-shown) ~ label::after,
+.form-floating > .form-control:-webkit-autofill ~ label::after {
+    background-color: var(--bg-surface) !important;
+}
+
+
+
+.app-toast-container { z-index: 1055; }
+
+
+.card {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+.table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: var(--text-main) !important;
+    --bs-table-hover-bg: var(--bg-hover) !important;
+    --bs-table-hover-color: var(--text-main) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+    margin-bottom: 0;
+}
+
+.table td, .table th, .table tr {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border-bottom-color: var(--border-color) !important;
+}
+
+.dropdown-menu {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-sm);
+}
+
+.dropdown-item {
+    color: var(--text-main);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-main);
+}
+
+.dropdown-item.text-danger {
+    color: var(--color-danger) !important;
+    font-weight: 500;
+}
+
+.dropdown-item.text-danger:hover, .dropdown-item.text-danger:focus {
+    background-color: var(--color-danger) !important;
+    color: var(--text-inverse) !important;
+}
+
+.code-badge {
+    font-family: monospace;
+    letter-spacing: 0.08em;
+    font-size: 1.15rem;
+    color: var(--color-primary);
+    background-color: var(--bg-surface-subtle);
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.badge-stav {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    font-weight: 700;
+    border-radius: 50px;
+    letter-spacing: 0.03em;
+}
+
+.badge-probiha {
+    background-color: rgba(255, 193, 7, 0.15);
+    color: #856404;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.badge-prijmuta {
+    background-color: rgba(25, 135, 84, 0.12);
+    color: #0F5132;
+    border: 1px solid rgba(25, 135, 84, 0.25);
+}
+
+.badge-odmitnuta {
+    background-color: var(--color-danger-subtle);
+    color: var(--color-danger);
+    border: 1px solid rgba(218, 27, 33, 0.25);
+}
+
+.kontejnerekKarty, .form-card, .zadost-card, .bug-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.kontejnerekKarty:hover {
+    background-color: var(--bg-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-svg-icon {
+    width: 16px; height: 16px;
+    transition: filter var(--transition-fast);
+}
+
+.action-svg-icon-sm { width: 14px; height: 14px; }

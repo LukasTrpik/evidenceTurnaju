@@ -67,66 +67,60 @@
     </main>
 
 
-    <div class="modal fade" id="zahajitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-success" id="zahajitModal" tabindex="-1" aria-labelledby="zahajitModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
+                        <img src="../css/img/play.svg" alt="Zahájit" class="modal-svg-icon">
+                    </div>
+                    <h2 class="modal-title modal-heading" id="zahajitModalLabel">Zahájit turnaj?</h2>
+                    <p class="modal-text">Turnaj se přesune do sekce „Právě probíhající“.</p>
                 </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-success mb-3 mx-auto">
-                        <img src="../css/img/play.svg" alt="Play" class="modal-svg-icon">
-                    </div>
-                    <h4 class="fw-bold mb-2 text-main">Opravdu chcete zahájit turnaj?</h4>
-                    <p class="text-muted small">Turnaj se přesune do sekce "Právě probíhající".</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" id="btnPotvrditZahajeni" class="btn btn-success-custom px-4 flex-fill fw-bold">Zahájit turnaj</button>
-                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" id="btnPotvrditZahajeni" class="btn btn-success-custom">Zahájit turnaj</button>
                 </div>
             </div>
         </div>
     </div>
 
-
-    <div class="modal fade" id="ukoncitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-danger" id="ukoncitModal" tabindex="-1" aria-labelledby="ukoncitModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
+                        <img src="../css/img/stop.svg" alt="Ukončit" class="modal-svg-icon">
+                    </div>
+                    <h2 class="modal-title modal-heading" id="ukoncitModalLabel">Ukončit turnaj?</h2>
+                    <p class="modal-text">Turnaj se uzavře a přesune mezi ukončené.</p>
+                    <div class="modal-note">Tuto akci nelze vrátit zpět</div>
                 </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-danger mb-3 mx-auto">
-                        <img src="../css/img/stop.svg" alt="Stop" class="modal-svg-icon">
-                    </div>
-                    <h4 class="fw-bold mb-2 text-main">Opravdu chcete ukončit turnaj?</h4>
-                    <p class="text-muted small">Tato akce turnaj uzavře a je <strong class="text-danger">nevratná</strong>!</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" id="btnPotvrditUkonceni" class="btn btn-danger px-4 flex-fill fw-bold">Ukončit turnaj</button>
-                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" id="btnPotvrditUkonceni" class="btn btn-danger">Ukončit turnaj</button>
                 </div>
             </div>
         </div>
     </div>
 
-
-    <div class="modal fade" id="smazatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-danger" id="smazatModal" tabindex="-1" aria-labelledby="smazatModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-                </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-danger mb-3 mx-auto">
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
                         <img src="../css/img/bin.svg" alt="Smazat" class="modal-svg-icon">
                     </div>
-                    <h4 class="fw-bold mb-2 text-main">Opravdu si přejete smazat tento turnaj?</h4>
-                    <p class="text-muted small">Tato akce je <strong class="text-danger">nevratná</strong> a smaže veškeré zápasy a výsledky!</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" id="btnPotvrditSmazani" class="btn btn-danger px-4 flex-fill fw-bold">Smazat turnaj</button>
-                    </div>
+                    <h2 class="modal-title modal-heading" id="smazatModalLabel">Smazat turnaj?</h2>
+                    <p class="modal-text">Spolu s turnajem se smažou všechny zápasy a výsledky.</p>
+                    <div class="modal-note">Tuto akci nelze vrátit zpět</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" id="btnPotvrditSmazani" class="btn btn-danger">Smazat turnaj</button>
                 </div>
             </div>
         </div>

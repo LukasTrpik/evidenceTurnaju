@@ -140,123 +140,125 @@
     </main>
 
 <div id="footerPlaceholder"></div>
-    <div class="modal fade" id="zahajitZapasModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-success" id="zahajitZapasModal" tabindex="-1" aria-labelledby="zahajitZapasModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-                </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-success mb-3 mx-auto">
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
                         <img src="../css/img/play.svg" alt="Start" class="modal-svg-icon">
                     </div>
-                    <h4 class="fw-bold mb-2 text-main">Zahájit zápas?</h4>
-                    <p class="text-muted small">Začne se počítat časomíra a otevře se panel pro zápis skóre.</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-success-custom px-4 flex-fill fw-bold" id="btnPotvrditZahajeniZapasu">Zahájit</button>
-                    </div>
+                    <h2 class="modal-title modal-heading" id="zahajitZapasModalLabel">Zahájit zápas?</h2>
+                    <p class="modal-text">Spustí se časomíra a otevře se panel pro zápis skóre.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-success-custom" id="btnPotvrditZahajeniZapasu">Zahájit zápas</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="ukoncitZapasModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-danger" id="ukoncitZapasModal" tabindex="-1" aria-labelledby="ukoncitZapasModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-                </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-danger mb-3 mx-auto">
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
                         <img src="../css/img/stop.svg" alt="Stop" class="modal-svg-icon">
                     </div>
-                    <h4 class="fw-bold mb-2 text-main">Ukončit zápas?</h4>
-                    <p class="text-muted small">Výsledek se definitivně zapíše do tabulky či pavouka.</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-danger px-4 flex-fill fw-bold" id="btnPotvrditUkonceniZapasu">Ukončit zápas</button>
-                    </div>
+                    <h2 class="modal-title modal-heading" id="ukoncitZapasModalLabel">Ukončit zápas?</h2>
+                    <p class="modal-text">Výsledek se definitivně zapíše do tabulky nebo pavouka.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-danger" id="btnPotvrditUkonceniZapasu">Ukončit zápas</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="zadatSetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-form modal-compact modal-tone-warning" id="zadatSetModal" tabindex="-1" aria-labelledby="zadatSetTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-main" id="zadatSetTitle">Zapsat skóre</h5>
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="zadatSetTitle">Zapsat skóre</h2>
+                        <p class="modal-subtitle">Přesný výsledek právě ukončené sady.</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                <div class="modal-body text-center pt-2 pb-4 px-4">
-                    <p class="text-muted small mb-3">Zadejte přesný výsledek právě ukončené sady (např. 25:20).</p>
-                    <input type="text" id="inputSkoreSetu" class="form-control form-control-lg text-center fw-bold mb-4 set-score-input" placeholder="0:0">
-                    <div class="d-flex gap-2 justify-content-center">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-warning px-4 flex-fill fw-bold" id="btnPotvrditSet">Zapsat výsledek</button>
-                    </div>
+                <div class="modal-body">
+                    <label class="modal-field-label" for="inputSkoreSetu">Skóre sady (např. 25:20)</label>
+                    <input type="text" id="inputSkoreSetu" class="form-control set-score-input" placeholder="0:0" autocomplete="off">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-warning flex-fill" id="btnPotvrditSet">Zapsat výsledek</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="ukoncitSetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-confirm modal-tone-warning" id="ukoncitSetModal" tabindex="-1" aria-labelledby="ukoncitSetModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
-                </div>
-                <div class="modal-body text-center pt-0 pb-4 px-4">
-                    <div class="modal-icon-badge modal-icon-badge-warning mb-3 mx-auto">
+                <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+                <div class="modal-body">
+                    <div class="modal-icon-badge">
                         <img src="../css/img/play.svg" alt="Set" class="modal-svg-icon icon-warning-tint">
                     </div>
-                    <h4 class="fw-bold mb-2 text-main">Ukončit aktuální set?</h4>
-                    <p class="text-muted small">Dosavadní body se zapíšou, set se ukončí a skóre se vynuluje pro další set.</p>
-                    <div class="d-flex gap-2 justify-content-center mt-4">
-                        <button type="button" class="btn btn-secondary px-4 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-warning px-4 flex-fill fw-bold" id="btnPotvrditUkonceniSetu">Ukončit set</button>
-                    </div>
+                    <h2 class="modal-title modal-heading" id="ukoncitSetModalLabel">Ukončit aktuální set?</h2>
+                    <p class="modal-text">Dosavadní body se zapíšou, set se ukončí a skóre se vynuluje pro další set.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-warning" id="btnPotvrditUkonceniSetu">Ukončit set</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="upravitInformaceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-form modal-tone-primary" id="upravitInformaceModal" tabindex="-1" aria-labelledby="upravitInformaceTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-header border-bottom pb-3">
-                    <h5 class="modal-title fw-bold text-main">Upravit propozice turnaje</h5>
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="upravitInformaceTitle">Upravit propozice turnaje</h2>
+                        <p class="modal-subtitle">Pravidla, systém hry a vzkazy pro kapitány týmů.</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                <div class="modal-body pt-3 pb-4 px-4">
-                    <p class="text-muted small mb-3">Zde můžete vložit informace o turnaji, pravidla, systém hry, vzkazy pro kapitány týmů...</p>
-                    <div id="editorKontejner" class="rounded-3 overflow-hidden border">
+                <div class="modal-body">
+                    <div id="editorKontejner" class="overflow-hidden">
                         <div id="editor" class="quill-editor-box"></div>
                     </div>
-                    <div class="d-flex gap-2 justify-content-end mt-4">
-                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-primary px-4 fw-bold" id="btnUlozitInformace">Uložit změny</button>
-                    </div>
+                </div>
+                <div class="modal-footer justify-content-end">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-primary" id="btnUlozitInformace">Uložit změny</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="nastavitCasZapasuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-form modal-compact modal-tone-primary" id="nastavitCasZapasuModal" tabindex="-1" aria-labelledby="nastavitCasZapasuTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title fw-bold text-main">Plánovaný čas zápasu</h5>
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="nastavitCasZapasuTitle">Plánovaný čas</h2>
+                        <p class="modal-subtitle">Kdy má zápas začít?</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 </div>
-                <div class="modal-body text-center pt-3 pb-4 px-4">
-                    <p class="text-muted small mb-3">Zadejte čas, kdy má zápas začít.</p>
-                    <input type="time" id="inputCasZapasu" class="form-control form-control-lg text-center fw-bold mb-4">
-                    <div class="d-flex gap-2 justify-content-center">
-                        <button type="button" class="btn btn-secondary px-3 flex-fill" data-bs-dismiss="modal">Zrušit</button>
-                        <button type="button" class="btn btn-primary px-4 flex-fill fw-bold" id="btnUlozitCasZapasu">Uložit</button>
-                    </div>
+                <div class="modal-body">
+                    <label class="modal-field-label" for="inputCasZapasu">Čas zahájení</label>
+                    <input type="time" id="inputCasZapasu" class="form-control modal-input-lg">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Zrušit</button>
+                    <button type="button" class="btn btn-primary flex-fill" id="btnUlozitCasZapasu">Uložit</button>
                 </div>
             </div>
         </div>

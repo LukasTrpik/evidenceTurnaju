@@ -1,0 +1,129 @@
+:root {
+    --color-primary: #2B4E9D;
+    --color-primary-hover: #203974;
+    --color-danger: #DA1B21;
+    --color-danger-hover: #AC1A1F;
+    --color-success: #198754;
+
+    --color-danger-subtle: rgba(218, 27, 33, 0.12);
+    --color-primary-subtle: rgba(43, 78, 157, 0.12);
+
+    --bg-body: #FAF8F8;
+    --bg-surface: #FFFFFF;
+    --bg-surface-subtle: #F4F4F4;
+    --bg-hover: #E9E7E7;
+
+    --text-main: #212529;
+    --text-muted: #6C757D;
+    --text-inverse: #FFFFFF;
+
+    --border-color: #DEE2E6;
+    --border-subtle: #E9ECEF;
+
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    --font-heading: "Poppins", sans-serif;
+    --font-body: "Inter", sans-serif;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --transition-fast: 0.2s ease;
+}
+
+[data-theme="dark"] {
+    --bg-body: #121212;
+    --bg-surface: #1E1E1E; 
+    --bg-surface-subtle: #2C2C2C; 
+    --bg-hover: #363636;
+
+    --text-main: #E4E6EB; 
+    --text-muted: #A0AAB2;
+
+    --border-color: #333333;
+    --border-subtle: #2A2A2A;
+
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.7);
+
+    --color-danger-subtle: rgba(218, 27, 33, 0.25);
+    --color-primary-subtle: rgba(43, 78, 157, 0.25);
+}
+
+
+@font-face {
+    font-family: "Poppins";
+    src: url("../fonts/Poppins/Poppins-Regular.ttf") format("truetype");
+    font-weight: 400;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fonts/Poppins/Poppins-Medium.ttf") format("truetype");
+    font-weight: 500;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fonts/Poppins/Poppins-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fonts/Poppins/Poppins-Bold.ttf") format("truetype");
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter/Inter_18pt-Medium.ttf") format("truetype");
+    font-weight: 500;
+}
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter/Inter_18pt-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+}
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter/Inter_18pt-Bold.ttf") format("truetype");
+    font-weight: 700;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+h1, h2, h3, h4, h5, h6, .navbar, .btn {
+    font-family: var(--font-heading) !important;
+}
+
+.nadpis, .page-heading {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.text-main { color: var(--text-main); }
+.text-muted { color: var(--text-muted) !important; }
+.text-dark, .text-black { color: var(--text-main) !important; }
+.bg-light, .bg-white { background-color: var(--bg-surface-subtle) !important; color: var(--text-main) !important; }
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--bg-surface) inset !important;
+    -webkit-text-fill-color: var(--text-main) !important;
+    color: var(--text-main) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}

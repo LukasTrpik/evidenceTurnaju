@@ -1,0 +1,87 @@
+.auth-container { max-width: 520px; }
+
+.auth-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-logo { max-width: 180px; height: auto; object-fit: contain; }
+.auth-logo-sm { max-width: 90px; height: auto; object-fit: contain; }
+
+.btn-back-img {
+    width: 42px; height: 42px;
+    background-color: var(--color-primary);
+    border-radius: 50%; padding: 8px;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-back-img:hover {
+    background-color: var(--color-danger);
+    transform: scale(1.06);
+}
+
+.form-floating .form-control.is-invalid,
+#password.is-invalid,
+#passwordAgain.is-invalid,
+#heslo.is-invalid,
+#hesloZnovu.is-invalid {
+    background-image: none !important;
+    padding-right: 3.5rem !important;
+}
+
+.password-toggle-btn {
+    position: absolute !important;
+    right: 12px !important;
+    top: 29px !important;
+    transform: translateY(-50%) !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 34px !important;
+    height: 34px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10 !important;
+}
+
+.eye-icon-img {
+    width: 22px; height: 22px; opacity: 0.75;
+    transition: opacity var(--transition-fast);
+    pointer-events: none;
+}
+
+.password-toggle-btn:hover .eye-icon-img { opacity: 1; }
+
+.forgot-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.forgot-link:hover {
+    color: var(--color-danger);
+    text-decoration: underline;
+}
+
+
+.status-code-error {
+    font-size: 4rem;
+    color: var(--color-danger);
+    line-height: 1;
+}
+
+.status-icon-img { width: 54px; height: 54px; object-fit: contain; }
+
+.odepren-ikona {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background-color: var(--bg-surface-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
