@@ -1,9 +1,41 @@
+/* =========================================================
+   Hlavička a navigace
+   Barvy a rádiusy jen z tokenů v base.css.
+   ========================================================= */
 
-.navbar {
-    padding: 0.85rem 0;
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0.75rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--text-inverse);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-120%);
+    transition: transform var(--transition-fast);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.site-header {
+    --nav-focus: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent);
+
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.site-header .navbar {
+    padding: 0.75rem 0;
+    background-color: transparent;
+    border: 0;
 }
 
 .navbar .container {
@@ -13,82 +45,683 @@
     padding-right: 2rem !important;
 }
 
+.navbar-brand { margin-right: 1.5rem; padding: 0; }
+
 .navbar-logo {
     width: 140px;
     height: auto;
     object-fit: contain;
 }
 
-.navbar-nav .nav-link:not(.prihlasit):not(.registrovat):not(.uzivatel) {
-    color: var(--color-primary);
-    position: relative; 
-    font-weight: 500;
-    transition: color var(--transition-fast); 
+.navbar-collapse { align-items: center; gap: 1rem; }
+
+
+/* ---------- Hlavní odkazy (pilulky jako v ukázce) ---------- */
+
+.site-header .navbar-nav.nav-main {
+    align-items: center;
+    gap: 0.25rem;
 }
 
-.navbar-nav .nav-link:not(.prihlasit):not(.registrovat):not(.uzivatel):not(#notifikaceDropdown)::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -2px; 
-    width: 100%;
-    height: 3px;
-    background-color: var(--color-danger); 
-    transform: scaleX(0); 
-    transform-origin: right; 
+.site-header .navbar-nav.nav-main .nav-link {
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.site-header .navbar-nav.nav-main .nav-link:hover {
+    background-color: var(--bg-surface-subtle);
+    color: var(--color-primary);
+}
+
+.site-header .navbar-nav.nav-main .nav-link[aria-current="page"] {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.site-header .navbar-nav.nav-main .nav-link:focus-visible {
+    outline: none;
+    box-shadow: var(--nav-focus);
+}
+
+/* Odkaz "Turnaje" + šipka pro rozbalení = jedna pilulka */
+.nav-split {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    transition: background-color var(--transition-fast);
+}
+
+.nav-split:hover,
+.nav-mega.is-open .nav-split { background-color: var(--bg-surface-subtle); }
+
+.nav-split:has(> .nav-link[aria-current="page"]) { background-color: var(--color-primary-subtle); }
+
+.site-header .navbar-nav.nav-main .nav-split .nav-link,
+.site-header .navbar-nav.nav-main .nav-split .nav-link:hover {
+    background-color: transparent;
+    padding-right: 0.25rem;
+}
+
+.nav-chevron {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 0.3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+}
+
+.nav-chevron:hover { color: var(--color-primary); }
+.nav-chevron:focus-visible { outline: none; box-shadow: var(--nav-focus); }
+
+.nav-chevron svg {
+    width: 16px;
+    height: 16px;
     transition: transform var(--transition-fast);
 }
 
-.navbar-nav .nav-link:not(.prihlasit):not(.registrovat):not(.uzivatel):not(#notifikaceDropdown):hover {
-    color: var(--color-danger); 
+.nav-mega.is-open .nav-chevron svg { transform: rotate(180deg); }
+
+
+/* ---------- Mega-menu ---------- */
+
+.mega-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity var(--transition-fast), transform var(--transition-fast), visibility 0s linear 0.2s;
 }
 
-.navbar-nav .nav-link:not(.prihlasit):not(.registrovat):not(.uzivatel):not(#notifikaceDropdown):hover::after {
-    transform: scaleX(1);
-    transform-origin: left; 
+.nav-mega.is-open .mega-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
 }
 
-.user-avatar {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
+.mega-inner {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.2fr) minmax(170px, 1fr) minmax(280px, 1.6fr);
+    gap: 2.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 2rem 2.25rem;
 }
 
-.uzivatel-link {
+.mega-title {
+    margin: 0 0 0.5rem;
     color: var(--text-main);
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.mega-desc {
+    max-width: 30ch;
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.mega-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     border-radius: var(--radius-sm);
-    transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
 }
 
-.uzivatel-link:hover {
-    background-color: var(--bg-surface-subtle);
-    opacity: 0.9;
+.mega-cta svg {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--transition-fast);
 }
 
-.nav-icon-link {
-    padding: 0.25rem 0.5rem;
+.mega-cta:hover { color: var(--color-primary-hover); }
+.mega-cta:hover svg { transform: translateX(4px); }
+
+.mega-heading {
+    margin: 0.35rem 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mega-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mega-list-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+}
+
+.mega-list a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 1rem;
+    text-decoration: none;
+    transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mega-list a:hover {
+    color: var(--color-primary);
+    transform: translateX(3px);
+}
+
+.mega-list a:focus-visible,
+.mega-cta:focus-visible {
+    outline: none;
+    box-shadow: var(--nav-focus);
+}
+
+
+/* ---------- Ikonová tlačítka a tlačítka přihlášení ---------- */
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-divider {
+    width: 1px;
+    height: 24px;
+    margin: 0 0.5rem;
+    background-color: var(--border-color);
+}
+
+.nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nav-icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.6rem;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-main);
     cursor: pointer;
-    transition: transform var(--transition-fast);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.nav-icon-link:hover {
-    transform: scale(1.08);
+.nav-icon-btn svg { width: 20px; height: 20px; }
+
+.nav-icon-btn:hover,
+.nav-icon-btn[aria-expanded="true"] { background-color: var(--bg-surface-subtle); }
+
+.nav-icon-btn:focus-visible { outline: none; box-shadow: var(--nav-focus); }
+
+.nav-label {
+    font-size: 0.9rem;
+    font-weight: 600;
 }
 
-.theme-toggle-btn:hover {
-    transform: scale(1.08);
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.theme-icon {
-    width: 25px;
-    height: 25px;
+.nav-btn:focus-visible { outline: none; box-shadow: var(--nav-focus); }
+
+.nav-btn-ghost {
+    background-color: transparent;
+    border-color: var(--border-color);
+    color: var(--text-main);
 }
 
-.bell-icon { width: 24px; height: auto; }
-.bug-icon { width: 28px; height: auto; }
+.nav-btn-ghost:hover { background-color: var(--bg-surface-subtle); color: var(--text-main); }
+
+.nav-btn-primary {
+    background-color: var(--color-primary);
+    color: var(--text-inverse);
+}
+
+.nav-btn-primary:hover { background-color: var(--color-primary-hover); color: var(--text-inverse); }
+
+.theme-icon { width: 24px; height: 24px; }
+.bell-icon  { width: 24px; height: auto; }
+.bug-icon   { width: 26px; height: auto; }
+
+
+/* ---------- Uživatel ---------- */
+
+.user-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0.85rem 0.3rem 0.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.user-trigger:hover,
+.user-trigger[aria-expanded="true"] { background-color: var(--bg-surface-subtle); }
+
+.user-trigger:focus-visible { outline: none; box-shadow: var(--nav-focus); }
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border-radius: 50%;
+    background-color: var(--bg-surface-subtle);
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.user-meta .uzivatel {
+    display: block;
+    max-width: clamp(80px, 10vw, 170px);
+    overflow: hidden;
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-role {
+    color: var(--color-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.user-menu {
+    min-width: 230px;
+    padding: 0.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.user-menu .dropdown-item {
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.user-menu .dropdown-item:hover,
+.user-menu .dropdown-item:focus-visible { background-color: var(--bg-surface-subtle); }
+
+.user-menu .dropdown-item.text-danger:hover { background-color: var(--color-danger-subtle); }
+
+.user-menu .dropdown-divider { margin: 0.4rem 0; border-color: var(--border-subtle); }
+
+
+/* ---------- Vyhledávání ---------- */
+
+.nav-search-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity var(--transition-fast), transform var(--transition-fast), visibility 0s linear 0.2s;
+}
+
+.nav-search-panel.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
+.nav-search-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.25rem 2rem 1.5rem;
+}
+
+.nav-search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.nav-search-ico {
+    position: absolute;
+    left: 1rem;
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.nav-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 52px;
+    padding: 0 1rem 0 2.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-main);
+    font-size: 1rem;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nav-search-input::placeholder { color: var(--text-muted); }
+
+.nav-search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background-color: var(--bg-surface);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.nav-search-status {
+    min-height: 1.25rem;
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.nav-search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-search-results a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    text-decoration: none;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-search-results a:hover {
+    background-color: var(--bg-surface-subtle);
+    border-color: var(--color-primary);
+}
+
+.nav-search-results a:focus-visible { outline: none; box-shadow: var(--nav-focus); border-color: var(--color-primary); }
+
+.nav-search-name { font-weight: 600; }
+
+.nav-search-meta {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.nav-search-more a {
+    align-items: center;
+    justify-content: center;
+    border-style: dashed;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+
+/* ---------- Pomocné ---------- */
+
+.navbar-toggler {
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.navbar-toggler:focus { box-shadow: var(--nav-focus); }
+
+/* Ikona hamburgeru přes masku: barva vždy sedí na světlý i tmavý motiv */
+.site-header .navbar-toggler-icon {
+    background-image: none;
+    background-color: var(--text-main);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") center / 100% no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") center / 100% no-repeat;
+    filter: none !important;
+}
+
+
+/* ---------- Střední displeje (lg – xl): trochu kompaktnější ---------- */
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar .container { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .site-header .navbar-nav.nav-main .nav-link { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+    .nav-btn { padding: 0 0.85rem; }
+    .navbar-brand { margin-right: 0.5rem; }
+    .navbar-collapse { gap: 0.5rem; }
+    .nav-actions { gap: 0.5rem; }
+    .nav-tools { gap: 0.25rem; }
+    .nav-auth { gap: 0.5rem; }
+    .nav-divider { margin: 0 0.15rem; }
+    .user-meta .uzivatel { max-width: 90px; }
+    .mega-inner { gap: 1.5rem; padding-left: 1rem; padding-right: 1rem; }
+    .nav-search-inner { padding-left: 1rem; padding-right: 1rem; }
+}
+
+
+/* ---------- Mobil a tablet: klasické rozbalovací menu pod lištou ---------- */
+
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        align-items: stretch;
+        gap: 0;
+        padding: 1rem 0 0.5rem;
+    }
+
+    .site-header .navbar-nav.nav-main {
+        align-items: stretch;
+        gap: 0.15rem;
+    }
+
+    .site-header .navbar-nav.nav-main .nav-link {
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+    }
+
+    .nav-split {
+        display: flex;
+        justify-content: space-between;
+        border-radius: var(--radius-md);
+    }
+
+    .nav-split .nav-link { flex: 1 1 auto; }
+    .nav-chevron { width: 40px; height: 40px; margin-right: 0.25rem; }
+
+    /* mega-menu = rozbalovací sekce přímo v menu */
+    .mega-panel {
+        position: static;
+        display: none;
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        background-color: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .nav-mega.is-open .mega-panel { display: block; }
+
+    .mega-inner {
+        display: block;
+        padding: 0.5rem 0.5rem 1rem 1rem;
+    }
+
+    .mega-intro { display: none; }
+    .mega-col + .mega-col { margin-top: 0.75rem; }
+    .mega-heading { margin: 0.5rem 0; }
+    .mega-list a { padding: 0.5rem 0; }
+
+    .nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .nav-tools { gap: 0.5rem; }
+
+    .nav-tools .nav-icon-btn,
+    .nav-notif-btn {
+        flex: 1 1 0;
+        width: auto;
+        height: 44px;
+        padding: 0 0.9rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+    }
+
+    .nav-auth {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .nav-auth .nav-btn { min-height: 44px; }
+
+    .nav-auth .dropdown { width: 100%; }
+    .nav-notif-btn { width: 100%; }
+
+    .user-trigger {
+        width: 100%;
+        min-height: 48px;
+        justify-content: flex-start;
+    }
+
+    .user-meta .uzivatel { max-width: none; }
+    .user-trigger.dropdown-toggle::after { margin-left: auto; }
+
+    .nav-auth .dropdown-menu {
+        position: static !important;
+        inset: auto !important;
+        float: none;
+        width: 100%;
+        min-width: 0;
+        margin-top: 0.5rem !important;
+        transform: none !important;
+        box-shadow: none;
+    }
+
+    .nav-search-inner { padding: 1rem 1rem 1.25rem; }
+    .nav-search-results { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 575.98px) {
+    .navbar .container { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .navbar-logo { width: 120px; }
+
+    .nav-search-form { flex-wrap: wrap; }
+    .nav-search-input { flex: 1 1 100%; }
+    .nav-search-form .nav-btn-primary { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skip-link,
+    .nav-split,
+    .nav-chevron svg,
+    .mega-panel,
+    .mega-cta svg,
+    .mega-list a,
+    .nav-search-panel,
+    .nav-icon-btn,
+    .nav-btn,
+    .user-trigger { transition: none; }
+}
+
 
 .top-bar {
     border-bottom: 1px solid #e5e5e5;
@@ -295,25 +928,11 @@
     transform: scale(1.1);
 }
 
-@media (max-width: 991px) {
-    #uzivatel { width: 100%; }
-    #uzivatel .dropdown-menu {
-        position: static !important;
-        float: none !important;
-        transform: none !important;
-        margin: 0.5rem auto 0 auto !important;
-        width: 100%;
-        max-width: 220px;
-        text-align: center;
-        border: 1px solid var(--border-color) !important;
-        border-radius: var(--radius-sm);
-        box-shadow: none !important;
-    }
-    #uzivatel .dropdown-item { justify-content: center !important; }
-}
-
 @media (max-width: 576px) {
     .site-footer { padding-top: 2.5rem; text-align: left; }
     .footer-bottom { flex-direction: column; align-items: flex-start; gap: 1rem; }
     .footer-socials { width: 100%; justify-content: flex-start; }
 }
+
+/* Sekce na stránce Turnaje: odskok pod sticky hlavičku při skoku z menu (?stav=...) */
+.turnaje-sekce { scroll-margin-top: 6rem; }

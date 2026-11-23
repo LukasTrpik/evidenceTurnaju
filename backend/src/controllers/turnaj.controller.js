@@ -542,6 +542,152 @@ const getUcitele = async (req, res) => {
     res.status(200).json({ status: "success", data: { ucitele } });
 };
 
+const getHomepageData = async (req, res) => {
+    const probihajiciTurnaje = await prisma.turnaj.findMany({
+        where: { stav: "PROBIHA" },
+        select: {
+            id: true,
+            nazev: true,
+            datum: true,
+            createdAt: true,
+            stav: true,
+            _count: { select: { tymy: true } },
+            faze: {
+                select: {
+                    typ: true,
+                    zapasy: {
+                        select: {
+                            stav: true,
+                            casZapasu: true,
+                            zahajenoV: true
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    let aktivniTurnaj = null;
+
+    if (probihajiciTurnaje.length > 0) {
+        probihajiciTurnaje.sort((a, b) => {
+            const getPrvniStart = (t) => {
+                const casyStartu = t.faze
+                    .flatMap(f => f.zapasy)
+                    .map(z => z.zahajenoV ? new Date(z.zahajenoV).getTime() : Infinity);
+                const minStart = Math.min(...casyStartu);
+                return minStart !== Infinity ? minStart : new Date(t.datum || t.createdAt).getTime();
+            };
+            return getPrvniStart(a) - getPrvniStart(b);
+        });
+        aktivniTurnaj = probihajiciTurnaje[0];
+    } else {
+        aktivniTurnaj = await prisma.turnaj.findFirst({
+            where: { stav: "PRIPRAVUJE_SE" },
+            orderBy: { datum: "asc" },
+            select: {
+                id: true,
+                nazev: true,
+                datum: true,
+                stav: true,
+                _count: { select: { tymy: true } },
+                faze: {
+                    select: {
+                        typ: true,
+                        zapasy: {
+                            select: {
+                                stav: true,
+                                casZapasu: true,
+                                zahajenoV: true
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    let aktivniTurnajStats = null;
+    if (aktivniTurnaj) {
+        const vsechnyZapasy = aktivniTurnaj.faze.flatMap(f => f.zapasy);
+        const odehrano = vsechnyZapasy.filter(z => z.stav === "DOKONCENO").length;
+        const finalovaFaze = aktivniTurnaj.faze.find(f => f.typ === "FINALE");
+        const casFinale = finalovaFaze?.zapasy?.[0]?.casZapasu || null;
+
+        aktivniTurnajStats = {
+            id: aktivniTurnaj.id,
+            nazev: aktivniTurnaj.nazev,
+            datum: aktivniTurnaj.datum,
+            casFinale,
+            stav: aktivniTurnaj.stav,
+            pocetTymu: aktivniTurnaj._count.tymy,
+            odehranoZapasu: odehrano,
+            celkemZapasu: vsechnyZapasy.length
+        };
+    }
+
+    const nadchazejiciZapasy = await prisma.zapasy.findMany({
+        where: {
+            stav: { in: ["LIVE", "PRIPRAVENO"] },
+            tym1Id: { not: null },
+            tym2Id: { not: null }
+        },
+        orderBy: [
+            { casZapasu: "asc" },
+            { faze: { turnaj: { datum: "asc" } } }
+        ],
+        take: 4,
+        select: {
+            id: true,
+            stav: true,
+            casZapasu: true,
+            tym1: { select: { nazev: true } },
+            tym2: { select: { nazev: true } },
+            faze: {
+                select: {
+                    turnaj: {
+                        select: { id: true, nazev: true, sport: true, lokace: true, datum: true }
+                    }
+                }
+            }
+        }
+    });
+
+    const posledniVysledky = await prisma.zapasy.findMany({
+        where: {
+            stav: "DOKONCENO",
+            tym1Id: { not: null },
+            tym2Id: { not: null }
+        },
+        orderBy: { dokoncenoV: "desc" },
+        take: 4,
+        select: {
+            id: true,
+            skore1: true,
+            skore2: true,
+            dokoncenoV: true,
+            tym1: { select: { nazev: true } },
+            tym2: { select: { nazev: true } },
+            faze: {
+                select: {
+                    turnaj: {
+                        select: { id: true, nazev: true, sport: true, lokace: true, datum: true }
+                    }
+                }
+            }
+        }
+    });
+
+    res.status(200).json({
+        status: "success",
+        data: {
+            aktivniTurnaj: aktivniTurnajStats,
+            nadchazejiciZapasy,
+            posledniVysledky
+        }
+    });
+};
+
 export { 
-    createTurnaj, upravitTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez, upravitInformaceTurnaje, getUcitele 
+    createTurnaj, upravitTurnaj, getVsechnyTurnaje, getTurnajDetail, getSporty, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez, upravitInformaceTurnaje, getUcitele, getHomepageData 
 };

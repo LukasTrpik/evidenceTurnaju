@@ -1,12 +1,11 @@
 async function isSigned() {
-
     const authNavbar = document.getElementById("authNavbar");
 
     const prihlasitBtn = document.getElementById("prihlaseni");
     const registrovatBtn = document.getElementById("registrace");
-    const odhlaseniBtn = document.getElementById("odhlaseni");
 
     const jmeno = document.getElementById("uzivatelJmeno");
+    const roleEl = document.getElementById("uzivatelRole");
     const uzivatel = document.getElementById("uzivatel");
 
     const pozadatUcitel = document.getElementById("zadost");
@@ -14,40 +13,27 @@ async function isSigned() {
     const vytvoritTurnaj = document.getElementById("vytvoritTurnaj");
     const notifikace = document.getElementById("notifikace");
 
-  const data = await getAktualnihoUzivatele();
+    const data = await getAktualnihoUzivatele();
 
     if (data && data.data && data.data.uzivatel) {
         const user = data.data.uzivatel;
 
         prihlasitBtn.classList.add("d-none");
         registrovatBtn.classList.add("d-none");
-        odhlaseniBtn.classList.remove("d-none");
         uzivatel.classList.remove("d-none");
 
-      
         const celeJmeno = user.prijmeni ? `${user.jmeno} ${user.prijmeni}` : user.jmeno;
-        
         jmeno.textContent = celeJmeno;
         jmeno.classList.remove("d-none");
 
-        pozadatUcitel.classList.add("d-none");
-        zadosti.classList.add("d-none");
-        vytvoritTurnaj.classList.add("d-none");
+        const popiskyRoli = { UCITEL: "Učitel", ADMIN: "Admin" };
+        const popisekRole = popiskyRoli[user.role];
+        roleEl.textContent = popisekRole || "";
+        roleEl.classList.toggle("d-none", !popisekRole);
 
-        if (user.role === "UZIVATEL") {
-            pozadatUcitel.classList.remove("d-none");
-        }
-
-        if (user.role === "UCITEL") {
-            vytvoritTurnaj.classList.remove("d-none");
-            jmeno.textContent = celeJmeno + " (Učitel)";
-        }
-
-        if (user.role === "ADMIN") {
-            vytvoritTurnaj.classList.remove("d-none");
-            zadosti.classList.remove("d-none");
-            jmeno.textContent = celeJmeno + " (Admin)";
-        }
+        pozadatUcitel.classList.toggle("d-none", user.role !== "UZIVATEL");
+        zadosti.classList.toggle("d-none", user.role !== "ADMIN");
+        vytvoritTurnaj.classList.toggle("d-none", user.role !== "UCITEL" && user.role !== "ADMIN");
 
         notifikace.classList.remove("d-none");
         getNotifikace();
@@ -55,9 +41,9 @@ async function isSigned() {
     } else {
         prihlasitBtn.classList.remove("d-none");
         registrovatBtn.classList.remove("d-none");
-        odhlaseniBtn.classList.add("d-none");
         uzivatel.classList.add("d-none");
         jmeno.classList.add("d-none");
+        roleEl.classList.add("d-none");
         pozadatUcitel.classList.add("d-none");
         zadosti.classList.add("d-none");
         vytvoritTurnaj.classList.add("d-none");
@@ -69,6 +55,7 @@ async function isSigned() {
 
 function napojLogout() {
     const logout = document.getElementById("odhlaseni");
+    if (!logout) return;
 
     logout.addEventListener("click", async (event) => {
         event.preventDefault();
@@ -88,20 +75,17 @@ function napojLogout() {
             }
         } catch (error) {
             logout.textContent = puvodniText;
-            if (typeof ukazGlobalniChybu === "function") {
-                ukazGlobalniChybu("Nepodařilo se odhlásit. Zkontrolujte připojení.");
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Nepodařilo se odhlásit. Zkontrolujte připojení.", "danger");
             }
         }
     });
 }
 
-
-
 document.addEventListener("input", (e) => {
     if (e.target.id === "bugNadpis" || e.target.id === "bugPopis") {
         const errElement = document.getElementById(e.target.id + "Error");
-        
-       
+
         if (e.target.value.trim().length > 0 && e.target.value.trim().length < 3) {
             e.target.classList.add("is-invalid");
             if (errElement) errElement.textContent = "Text musí mít alespoň 3 znaky.";
@@ -109,7 +93,7 @@ document.addEventListener("input", (e) => {
             e.target.classList.remove("is-invalid");
             if (errElement) errElement.textContent = "";
         }
-        
+
         const msgBox = document.getElementById("bugMsg");
         if (msgBox) msgBox.textContent = "";
     }
@@ -118,13 +102,12 @@ document.addEventListener("input", (e) => {
 document.addEventListener("submit", async (e) => {
     if (e.target && e.target.id === "bugForm") {
         e.preventDefault();
-        
+
         const bugForm = e.target;
         const nadpisInput = document.getElementById("bugNadpis");
         const popisInput = document.getElementById("bugPopis");
         const msgBox = document.getElementById("bugMsg");
-        
-    
+
         if (document.querySelectorAll('#bugForm .is-invalid').length > 0 || nadpisInput.value.trim() === "" || popisInput.value.trim() === "") {
             msgBox.className = "small text-center text-danger mt-2";
             msgBox.textContent = "Prosím, vyplňte správně všechna pole.";
@@ -144,14 +127,13 @@ document.addEventListener("submit", async (e) => {
                 body: JSON.stringify({
                     nadpis: nadpisInput.value,
                     popis: popisInput.value,
-                    strankaUrl: window.location.href 
+                    strankaUrl: window.location.href
                 })
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-               
                 if (data.errors) {
                     const mapaPoli = {
                         "nadpis": { input: nadpisInput, error: document.getElementById("bugNadpisError") },
@@ -173,21 +155,21 @@ document.addEventListener("submit", async (e) => {
                 return;
             }
 
-           
-            
-           msgBox.textContent = ""; 
+            msgBox.textContent = "";
             submitBtn.innerText = puvodniText;
             submitBtn.disabled = false;
-            
-         
+
             if (typeof ukazGlobalniToast === "function") {
                 ukazGlobalniToast("Hlášení bylo úspěšně odesláno.", "success");
             }
-            
+
             setTimeout(() => {
                 bugForm.reset();
-                const modal = bootstrap.Modal.getInstance(document.getElementById("bugModal"));
-                if(modal) modal.hide();
+                const modalEl = document.getElementById("bugModal");
+                if (modalEl) {
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    modal.hide();
+                }
             }, 500);
 
         } catch (error) {
@@ -195,10 +177,9 @@ document.addEventListener("submit", async (e) => {
             msgBox.textContent = "";
             submitBtn.innerText = "Odeslat hlášení";
             submitBtn.disabled = false;
-            
-           
-            if (typeof ukazGlobalniChybu === "function") {
-                ukazGlobalniChybu("Nepodařilo se připojit k serveru. Hlášení nebylo odesláno.");
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Nepodařilo se připojit k serveru. Hlášení nebylo odesláno.", "danger");
             }
         }
     }
@@ -227,42 +208,46 @@ document.addEventListener("click", async (e) => {
         if (response.ok) {
             const modalEl = document.getElementById('smazatUcetModal');
             if (modalEl) {
-                const modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
                 modalInstance.hide();
             }
 
             window.location.href = "../html/login.html";
         } else {
-            alert(data.error || data.message || "Nepodařilo se smazat účet.");
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(data.error || data.message || "Nepodařilo se smazat účet.", "danger");
+            }
             btnSmazat.innerText = puvodniText;
             btnSmazat.disabled = false;
         }
     } catch (error) {
         console.error("Chyba při mazání účtu:", error);
-        alert("Nepodařilo se připojit k serveru.");
+        if (typeof ukazGlobalniToast === "function") {
+            ukazGlobalniToast("Nepodařilo se připojit k serveru.", "danger");
+        }
         btnSmazat.innerText = puvodniText;
         btnSmazat.disabled = false;
     }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+function inicializujUniversalDeleteModal() {
     const modalEl = document.getElementById("universalDeleteModal");
-    if (!modalEl) return;
+    if (!modalEl || modalEl.dataset.initialized) return;
+    modalEl.dataset.initialized = "true";
 
-    const deleteModalInstance = new bootstrap.Modal(modalEl);
+    const deleteModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
     const confirmBtn = document.getElementById("confirmDeleteBtn");
     const modalBody = document.getElementById("universalDeleteModalBody");
 
     let currentDeleteUrl = null;
     let currentCallback = null;
 
-
     modalEl.addEventListener("show.bs.modal", (event) => {
         const button = event.relatedTarget;
+        if (!button) return;
         currentDeleteUrl = button.getAttribute("data-delete-url");
         const customMessage = button.getAttribute("data-delete-message");
-        
-       
+
         const actionType = button.getAttribute("data-action-type");
         if (actionType === "bug") currentCallback = nactiBugy;
         else if (actionType === "kod") currentCallback = nactiKody;
@@ -273,7 +258,6 @@ document.addEventListener("DOMContentLoaded", () => {
             modalBody.textContent = customMessage;
         }
     });
-
 
     confirmBtn.addEventListener("click", async () => {
         if (!currentDeleteUrl) return;
@@ -300,7 +284,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             deleteModalInstance.hide();
 
-          
             if (typeof currentCallback === "function") {
                 await currentCallback();
             }
@@ -314,41 +297,36 @@ document.addEventListener("DOMContentLoaded", () => {
             confirmBtn.disabled = false;
         }
     });
-});
-
+}
 
 function inicializujPrepinacMotivu() {
     const pokusSeInicializovat = () => {
         const btn = document.getElementById('themeToggleBtn');
         const iconLight = document.getElementById('themeIconLight');
         const iconDark = document.getElementById('themeIconDark');
-        
-       
+
         if (!btn || !iconLight || !iconDark) {
             setTimeout(pokusSeInicializovat, 50);
             return;
         }
 
-        
         if (btn.dataset.initialized) return;
         btn.dataset.initialized = "true";
 
         const aktualniMotiv = document.documentElement.getAttribute('data-theme') || 'light';
-        
-      
+
         if (aktualniMotiv === 'dark') {
             iconLight.classList.add('d-none');
             iconDark.classList.remove('d-none');
         }
 
-       
         btn.addEventListener('click', () => {
             const jeDark = document.documentElement.getAttribute('data-theme') === 'dark';
             const novyMotiv = jeDark ? 'light' : 'dark';
-            
+
             document.documentElement.setAttribute('data-theme', novyMotiv);
             localStorage.setItem('themePreference', novyMotiv);
-            
+
             if (novyMotiv === 'dark') {
                 iconLight.classList.add('d-none');
                 iconDark.classList.remove('d-none');
@@ -359,8 +337,303 @@ function inicializujPrepinacMotivu() {
         });
     };
 
-   
     pokusSeInicializovat();
 }
 
 inicializujPrepinacMotivu();
+
+const NAV_SPORTY = {
+    FOTBAL: "Fotbal", FUTSAL: "Futsal", BASKETBAL: "Basketbal", VOLEJBAL: "Volejbal",
+    NOHEJBAL: "Nohejbal", FLORBAL: "Florbal", HAZENA: "Házená", RINGO: "Ringo",
+    TENIS: "Tenis", OSTATNI: "Ostatní",
+};
+
+function navNormalizuj(text) {
+    return String(text ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
+
+function navOznamOtevreni(header, kdo) {
+    header.dispatchEvent(new CustomEvent("nav:panel-open", { detail: kdo }));
+}
+
+function navSkipLink() {
+    const skip = document.getElementById("skipLink");
+    if (!skip) return;
+
+    const main = document.querySelector("main");
+    if (!main) {
+        skip.remove();
+        return;
+    }
+    if (!main.id) main.id = "main-content";
+    skip.setAttribute("href", `#${main.id}`);
+    main.setAttribute("tabindex", "-1");
+    skip.addEventListener("click", () => main.focus());
+}
+
+function navOznacAktivniOdkaz(header) {
+    let soubor = window.location.pathname.split("/").pop();
+    if (!soubor) soubor = "index.html";
+
+    header.querySelectorAll(".nav-main a.nav-link").forEach((odkaz) => {
+        const cil = new URL(odkaz.href, window.location.href).pathname.split("/").pop();
+        const dalsi = (odkaz.dataset.match || "").split(/\s+/).filter(Boolean);
+        if (cil === soubor || dalsi.includes(soubor)) {
+            odkaz.setAttribute("aria-current", "page");
+        }
+    });
+}
+
+function navNapojMegaMenu(header) {
+    const polozka = header.querySelector(".nav-mega");
+    if (!polozka) return;
+
+    const tlacitko = polozka.querySelector(".nav-chevron");
+    const hoverDesktop = window.matchMedia("(hover: hover) and (min-width: 992px)");
+    const desktop = window.matchMedia("(min-width: 992px)");
+    let timer = null;
+
+    const jeOtevrene = () => polozka.classList.contains("is-open");
+
+    function otevri() {
+        clearTimeout(timer);
+        if (jeOtevrene()) return;
+        navOznamOtevreni(header, "mega");
+        polozka.classList.add("is-open");
+        tlacitko.setAttribute("aria-expanded", "true");
+    }
+
+    function zavri(vratitFokus = false) {
+        clearTimeout(timer);
+        if (!jeOtevrene()) return;
+        polozka.classList.remove("is-open");
+        tlacitko.setAttribute("aria-expanded", "false");
+        if (vratitFokus) tlacitko.focus();
+    }
+
+    tlacitko.addEventListener("click", (e) => {
+        if (hoverDesktop.matches && e.detail > 0 && jeOtevrene()) return;
+        if (jeOtevrene()) zavri();
+        else otevri();
+    });
+
+    polozka.addEventListener("mouseenter", () => {
+        if (!hoverDesktop.matches) return;
+        clearTimeout(timer);
+        timer = setTimeout(otevri, 80);
+    });
+
+    polozka.addEventListener("mouseleave", () => {
+        if (!hoverDesktop.matches) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => zavri(), 250);
+    });
+
+    polozka.addEventListener("focusout", (e) => {
+        if (e.relatedTarget && !polozka.contains(e.relatedTarget)) zavri();
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!polozka.contains(e.target)) zavri();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !jeOtevrene()) return;
+        zavri(polozka.contains(document.activeElement));
+    });
+
+    header.addEventListener("nav:panel-open", (e) => {
+        if (e.detail !== "mega") zavri();
+    });
+
+    desktop.addEventListener("change", () => zavri());
+}
+
+function navNapojVyhledavani(header) {
+    const panel = document.getElementById("navSearchPanel");
+    const input = document.getElementById("navSearchInput");
+    const status = document.getElementById("navSearchStatus");
+    const vysledky = document.getElementById("navSearchResults");
+    const zavritBtn = document.getElementById("navSearchClose");
+    let prepinace = Array.from(header.querySelectorAll("[data-nav-search-toggle]"));
+    if (prepinace.length === 0) {
+        prepinace = Array.from(header.querySelectorAll('button[aria-controls="navSearchPanel"]'));
+    }
+    if (!panel || !input || !status || !vysledky || prepinace.length === 0) return;
+
+    const MAX_VYSLEDKU = 6;
+    let turnaje = null;
+    let nacita = false;
+    let debounce = null;
+
+    const jeOtevrene = () => panel.classList.contains("is-open");
+
+    function otevri() {
+        navOznamOtevreni(header, "search");
+        panel.classList.add("is-open");
+        prepinace.forEach((b) => b.setAttribute("aria-expanded", "true"));
+        input.focus();
+        nactiTurnaje();
+    }
+
+    function zavri(vratitFokus = false) {
+        if (!jeOtevrene()) return;
+        panel.classList.remove("is-open");
+        prepinace.forEach((b) => b.setAttribute("aria-expanded", "false"));
+        if (vratitFokus) {
+            const viditelny = prepinace.find((b) => b.offsetParent !== null);
+            if (viditelny) viditelny.focus();
+        }
+    }
+
+    async function nactiTurnaje() {
+        if (turnaje || nacita) return;
+        nacita = true;
+        status.textContent = "Načítám turnaje…";
+        try {
+            const response = await fetch(`${API_URL}/turnament`, { credentials: "include" });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const body = await response.json();
+            turnaje = Array.isArray(body?.data?.turnaje) ? body.data.turnaje : [];
+            status.textContent = "";
+            vykresli();
+        } catch (error) {
+            console.error("Nepodařilo se načíst turnaje pro hledání:", error);
+            status.textContent = "Turnaje se nepodařilo načíst. Hledání odešle dotaz na stránku Turnaje.";
+        } finally {
+            nacita = false;
+        }
+    }
+
+    function vytvorPolozku(turnaj) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `../html/turnaj-detail.html?id=${encodeURIComponent(turnaj.id)}`;
+
+        const nazev = document.createElement("span");
+        nazev.className = "nav-search-name";
+        nazev.textContent = turnaj.nazev;
+
+        const datum = new Date(turnaj.datum);
+        const casti = [NAV_SPORTY[turnaj.sport] || turnaj.sport];
+        if (turnaj.lokace) casti.push(turnaj.lokace);
+        if (!Number.isNaN(datum.getTime())) casti.push(datum.toLocaleDateString("cs-CZ"));
+        const meta = document.createElement("span");
+        meta.className = "nav-search-meta";
+        meta.textContent = casti.join(" · ");
+
+        a.append(nazev, meta);
+        li.append(a);
+        return li;
+    }
+
+    function vykresli() {
+        const dotaz = input.value.trim();
+        vysledky.replaceChildren();
+        if (!turnaje) return;
+
+        if (dotaz.length < 2) {
+            status.textContent = "";
+            return;
+        }
+
+        const slova = navNormalizuj(dotaz).split(/\s+/).filter(Boolean);
+        const shody = turnaje.filter((t) => {
+            const seno = navNormalizuj(`${t.nazev} ${NAV_SPORTY[t.sport] || t.sport} ${t.lokace || ""}`);
+            return slova.every((slovo) => seno.includes(slovo));
+        });
+
+        if (shody.length === 0) {
+            status.textContent = "Nic nenalezeno.";
+            return;
+        }
+
+        status.textContent = `Nalezeno turnajů: ${shody.length}`;
+        shody.slice(0, MAX_VYSLEDKU).forEach((t) => vysledky.append(vytvorPolozku(t)));
+
+        if (shody.length > MAX_VYSLEDKU) {
+            const li = document.createElement("li");
+            li.className = "nav-search-more";
+            const a = document.createElement("a");
+            a.href = `../html/turnaje.html?q=${encodeURIComponent(dotaz)}`;
+            a.textContent = `Zobrazit všech ${shody.length} výsledků`;
+            li.append(a);
+            vysledky.append(li);
+        }
+    }
+
+    prepinace.forEach((b) => b.addEventListener("click", () => (jeOtevrene() ? zavri() : otevri())));
+    if (zavritBtn) zavritBtn.addEventListener("click", () => zavri(true));
+
+    input.addEventListener("input", () => {
+        clearTimeout(debounce);
+        debounce = setTimeout(vykresli, 150);
+    });
+
+    input.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown") return;
+        const prvni = vysledky.querySelector("a");
+        if (prvni) {
+            e.preventDefault();
+            prvni.focus();
+        }
+    });
+
+    vysledky.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        const odkazy = Array.from(vysledky.querySelectorAll("a"));
+        const index = odkazy.indexOf(document.activeElement);
+        if (index === -1) return;
+        e.preventDefault();
+        if (e.key === "ArrowDown") odkazy[Math.min(index + 1, odkazy.length - 1)].focus();
+        else if (index === 0) input.focus();
+        else odkazy[index - 1].focus();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && jeOtevrene()) zavri(panel.contains(document.activeElement));
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!jeOtevrene()) return;
+        if (panel.contains(e.target) || prepinace.some((b) => b.contains(e.target))) return;
+        zavri();
+    });
+
+    header.addEventListener("nav:panel-open", (e) => {
+        if (e.detail !== "search") zavri();
+    });
+}
+
+function navKrok(nazev, fn) {
+    try {
+        fn();
+    } catch (error) {
+        console.error(`Navigace: krok "${nazev}" selhal`, error);
+    }
+}
+
+function inicializujNavigaci() {
+    const header = document.getElementById("siteHeader");
+    if (!header || header.dataset.navInit) return;
+    header.dataset.navInit = "true";
+
+    navKrok("skip link", navSkipLink);
+    navKrok("aktivní odkaz", () => navOznacAktivniOdkaz(header));
+    navKrok("mega-menu", () => navNapojMegaMenu(header));
+    navKrok("hledání", () => navNapojVyhledavani(header));
+    navKrok("univerzální mazání", inicializujUniversalDeleteModal);
+
+    const collapseEl = document.getElementById("navbarNav");
+    if (collapseEl) {
+        collapseEl.addEventListener("show.bs.collapse", () => navOznamOtevreni(header, "collapse"));
+        header.addEventListener("nav:panel-open", (e) => {
+            if (e.detail !== "search" || !collapseEl.classList.contains("show")) return;
+            const instance = bootstrap.Collapse.getInstance(collapseEl);
+            if (instance) instance.hide();
+        });
+    }
+}

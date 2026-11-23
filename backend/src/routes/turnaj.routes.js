@@ -1,5 +1,5 @@
 import express from 'express';
-import { createTurnaj, upravitTurnaj, getSporty, getTurnajDetail, getVsechnyTurnaje, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez, upravitInformaceTurnaje, getUcitele} from '../controllers/turnaj.controller.js';
+import { createTurnaj, upravitTurnaj, getSporty, getTurnajDetail, getVsechnyTurnaje, zahajitTurnaj, ukoncitTurnaj, smazatTurnaj, getVitez, upravitInformaceTurnaje, getUcitele, getHomepageData} from '../controllers/turnaj.controller.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { vypocitejTabulku } from '../controllers/zapas.controller.js';
@@ -12,6 +12,7 @@ const router = express.Router();
 
 router.get("/sports", asyncHandler(getSporty));
 router.get("/winners", asyncHandler(getVitez));
+router.get("/homepage",asyncHandler(getHomepageData))
 
 
 router.get('/teachers', authMiddleware, requireRole("UCITEL", "ADMIN"), asyncHandler(getUcitele));

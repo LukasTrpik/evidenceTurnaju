@@ -9,6 +9,7 @@ import { connectDB, disconnectDB } from "./config/db.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import turnajRoutes from "./routes/turnaj.routes.js";
+import galerieRoutes from "./routes/galerie.routes.js";
 import zadostRoutes from "./routes/zadost.routes.js";
 import zapasRoutes from "./routes/zapas.routes.js";
 import bugRoutes from "./routes/bug.routes.js";
@@ -36,6 +37,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use("/auth", authRoutes);
+
+app.use("/turnament/:id/gallery", galerieRoutes);
 app.use("/turnament", turnajRoutes);
 app.use("/teacher-requests", zadostRoutes);
 app.use("/match", zapasRoutes);
@@ -82,4 +85,3 @@ process.on("SIGTERM", async () => {
         process.exit(0);
     });
 });
-

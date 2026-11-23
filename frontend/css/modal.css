@@ -1,15 +1,4 @@
-/* ==========================================================================
-   MODALS – EvidenceTurnajů.eu
-   Načítat PO components.css (např. @import url("modals.css"); na konci style.css)
 
-   Typy modalů:
-   .modal-confirm      potvrzovací dialog (ikona, nadpis, text, tlačítka)
-   .modal-form         dialog s hlavičkou a formulářem
-   .modal-tone-*       barva akce: success | danger | warning | primary
-   ========================================================================== */
-
-
-/* ---------- Tokeny ------------------------------------------------------- */
 
 .modal {
     --modal-radius: 22px;
@@ -28,7 +17,7 @@
 .modal-tone-warning { --tone: #E0A100; --tone-ink: #1F1700; }
 
 
-/* ---------- Pozadí (backdrop) ------------------------------------------- */
+
 
 .modal-backdrop {
     --bs-backdrop-bg: #0B1220;
@@ -36,7 +25,7 @@
 }
 
 
-/* ---------- Vstupní animace --------------------------------------------- */
+
 
 .modal.fade .modal-dialog {
     transform: translate3d(0, 14px, 0) scale(0.97);
@@ -55,7 +44,7 @@
 }
 
 
-/* ---------- Karta modalu ------------------------------------------------- */
+
 
 .modal-content {
     position: relative;
@@ -73,7 +62,7 @@
 }
 
 
-/* ---------- Zavírací tlačítko ------------------------------------------- */
+
 
 .modal .btn-close {
     box-sizing: border-box;
@@ -112,7 +101,7 @@
 }
 
 
-/* ---------- Hlavička, tělo, patička ------------------------------------- */
+
 
 .modal-header {
     align-items: flex-start;
@@ -188,7 +177,7 @@
 }
 
 
-/* ---------- Potvrzovací modal ------------------------------------------- */
+
 
 .modal-confirm .modal-body {
     display: flex;
@@ -200,7 +189,7 @@
 
 .modal-confirm .modal-footer .btn { flex: 1 1 0; }
 
-/* Ikona s halo kroužkem */
+
 .modal-icon-badge {
     position: relative;
     display: grid;
@@ -219,7 +208,7 @@
     height: 30px;
 }
 
-/* zpětná kompatibilita se starými třídami */
+
 .modal-icon-badge-danger  { --tone: var(--color-danger); }
 .modal-icon-badge-success { --tone: var(--color-success, #198754); }
 .modal-icon-badge-warning { --tone: #E0A100; }
@@ -249,7 +238,7 @@
     color: var(--text-muted);
 }
 
-/* Upozornění na nevratnost */
+
 .modal-note {
     display: flex;
     align-items: center;
@@ -277,7 +266,7 @@
 .modal-note strong { font-weight: 700; color: inherit !important; }
 
 
-/* ---------- Tlačítka v tónech ------------------------------------------- */
+
 
 .modal .btn-warning {
     background-color: #E0A100 !important;
@@ -303,7 +292,7 @@
 }
 
 
-/* ---------- Formulářové prvky v modalech -------------------------------- */
+
 
 .modal-field-label {
     display: block;
@@ -323,7 +312,7 @@
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent);
 }
 
-/* Velký číselný vstup (skóre, čas) */
+
 .modal .modal-input-lg,
 .modal .set-score-input {
     height: 76px;
@@ -357,7 +346,7 @@
 .modal-compact .modal-body { padding: 22px 24px 24px; }
 
 
-/* ---------- Editor propozic (Quill) ------------------------------------- */
+
 
 .modal #editorKontejner {
     border: 1px solid var(--border-color) !important;
@@ -419,7 +408,7 @@
 }
 
 
-/* ---------- Toast -------------------------------------------------------- */
+
 
 .toast {
     border-radius: 14px;
@@ -427,7 +416,7 @@
 }
 
 
-/* ---------- Mobil: modal jako spodní panel (bottom sheet) --------------- */
+
 
 @media (max-width: 575.98px) {
     .modal .modal-dialog,
@@ -476,7 +465,7 @@
 }
 
 
-/* ---------- Přístupnost: omezený pohyb ---------------------------------- */
+
 
 @media (prefers-reduced-motion: reduce) {
     .modal.fade .modal-dialog,
@@ -489,14 +478,14 @@
 }
 
 
-/* ---------- Žádost o roli učitele --------------------------------------- */
+
 
 .modal .request-textarea {
     height: 140px;
     resize: vertical;
 }
 
-/* informační štítek uvnitř formuláře (bez horního odsazení) */
+
 .modal-note-flush {
     margin-top: 0;
     align-items: flex-start;

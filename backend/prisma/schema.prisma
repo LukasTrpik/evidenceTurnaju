@@ -24,6 +24,7 @@ model Uzivatel {
   zadosti    ZadostUcitel[]
   notifikace Notifikace[]
   bugy BugReport[]
+  fotky      Fotka[]
 }
 
 enum Role {
@@ -105,6 +106,7 @@ model Turnaj {
   vitez  TurnajTymy?  @relation("VitezTurnaje", fields: [vitezTymId], references: [id])
   tymy   TurnajTymy[] @relation("TymyVTurnaji")
   faze   TurnajFaze[]
+  fotky  Fotka[]
 }
 
 enum Sport {
@@ -249,4 +251,22 @@ model ZdrojZapasu {
 enum ZdrojTyp {
   VITEZ
   PORAZENY
+}
+
+model Fotka {
+  id        String   @id @default(uuid())
+  turnajId  String
+  autorId   String?
+  url       String
+  klic      String   @unique
+  nazev     String
+  tag       String   @default("Ostatní")
+  mimeType  String
+  velikost  Int
+  createdAt DateTime @default(now())
+
+  turnaj Turnaj    @relation(fields: [turnajId], references: [id], onDelete: Cascade)
+  autor  Uzivatel? @relation(fields: [autorId], references: [id], onDelete: SetNull)
+
+  @@index([turnajId, createdAt])
 }

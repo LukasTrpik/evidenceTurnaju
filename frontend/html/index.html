@@ -9,50 +9,198 @@
 
     <title>EvidenceTurnajů.eu | Školní sportovní turnaje OAVM</title>
 
-    <meta
-        name="description"
-        content="Evidence a správa školních sportovních turnajů Obchodní akademie a VOŠ Valašské Meziříčí."
-    >
-
+    <meta name="description" content="Evidence a správa školních sportovních turnajů Obchodní akademie a VOŠ Valašské Meziříčí.">
     <meta property="og:title" content="EvidenceTurnajů.eu | Školní sportovní turnaje OAVM">
     <meta property="og:description" content="Školní sportovní turnaje, výsledky, pavouky a statistiky v reálném čase.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="../css/img/logo-text.png">
 
-   
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-        <script>
-            const savedTheme = localStorage.getItem('themePreference') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-        </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script>
+        const savedTheme = localStorage.getItem('themePreference') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/index.css">
     <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="79119973-4db1-4dec-a838-a7eba9cae925" data-blockingmode="auto" type="text/javascript"></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
- 
     <div id="navPlaceholder"></div>
 
-   
+    <section class="home-hero" aria-labelledby="homeTitle">
+        <svg class="hero-stripe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="hero-stripe-path hero-stripe-path--wide" d="M60 -12 L60 6 C60 24 74 24 112 24"/>
+            <path class="hero-stripe-path hero-stripe-path--narrow" d="M80 -6 L80 4 C80 11 88 11 112 11"/>
+        </svg>
+        <div class="container">
+            <div class="home-hero-content">
+                <h1 id="homeTitle">Sportovní turnaje škol ve Valašském Meziříčí</h1>
+                <p class="home-hero-description">
+                    Sledujte výsledky, rozpisy a pavouky školních turnajů z Valašského Meziříčí a okolí.
+                </p>
+                <div class="home-hero-actions">
+                    <a href="#current-tournaments" class="btn btn-danger home-hero-btn">Aktuální turnaje</a>
+                    <a href="#latest-results" class="btn home-hero-btn home-hero-btn--outline">Nejnovější výsledky</a>
+                </div>
+            </div>
 
-      
+        </div>
 
-  
-    
-    
+        <div class="hero-stage" aria-hidden="true">
+            <div class="hero-track">
+                <div class="hero-belt" id="heroBelt">
+                    <div class="hero-belt-set">
+
+                        <div class="tc tc--ticket"><div class="tc-face">
+                            <span class="tc-stub">Vstupenka</span>
+                            <span class="tc-main"><small>Turnaj škol</small><b>VALMEZ</b><small>Sál 1 · 14:30</small></span>
+                        </div></div>
+
+                        <div class="tc tc--score"><div class="tc-face">
+                            <span class="tc-teams">4.B <small>vs</small> 3.A</span>
+                            <b class="tc-big">4 : 2</b>
+                        </div></div>
+
+                        <div class="tc tc--paper"><div class="tc-face">
+                            <b class="tc-title">Florbal</b>
+                            <svg class="tc-icon tc-icon--bracket" viewBox="0 0 114 80" focusable="false">
+                                <path d="M4 10h26M4 26h26M30 10v16M30 18h22M4 54h26M4 70h26M30 54v16M30 62h22M52 18v44M52 40h24M76 40h34"/>
+                            </svg>
+                        </div></div>
+
+                        <div class="tc tc--clock"><div class="tc-face">
+                            <small>Finále</small>
+                            <b class="tc-big">14:30</b>
+                            <small>Tělocvična</small>
+                        </div></div>
+
+                        <div class="tc tc--board"><div class="tc-face">
+                            <b class="tc-title">Skupina A</b>
+                            <span class="tc-row"><i>3.A</i><b>9 b</b></span>
+                            <span class="tc-row"><i>4.B</i><b>6 b</b></span>
+                            <span class="tc-row"><i>2.C</i><b>3 b</b></span>
+                        </div></div>
+
+                        <div class="tc tc--tag"><div class="tc-face">
+                            <span class="tc-live">LIVE</span>
+                            <small>Volejbal</small>
+                            <b class="tc-big">2 : 1</b>
+                        </div></div>
+
+                        <div class="tc tc--shield"><div class="tc-face">
+                            <svg class="tc-icon tc-icon--sm" viewBox="0 0 24 24" focusable="false">
+                                <path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>
+                            </svg>
+                            <b class="tc-title">Síň slávy</b>
+                            <small>4.B · 2025</small>
+                        </div></div>
+
+                        <div class="tc tc--hex"><div class="tc-face">
+                            <svg class="tc-icon tc-icon--sm" viewBox="0 0 24 24" focusable="false">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>
+                            </svg>
+                            <b class="tc-title">Nohejbal</b>
+                            <small>12 týmů</small>
+                        </div></div>
+
+                    </div>
+                </div>
+            </div>
+            <img class="hero-trophy" src="../css/img/hero-trophy.png" alt="" width="1300" height="971" fetchpriority="high">
+        </div>
+    </section>
+
+    <div class="container home-stats-wrap" id="homeNowContainer">
+        <div class="home-now justify-content-center py-4">
+            <div class="d-flex align-items-center gap-2 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span>Načítám aktuální dění...</span>
+            </div>
+        </div>
+    </div>
+
+    <main class="home-main flex-grow-1 py-5">
+        <div class="container pt-3">
+            <div class="row g-4">
+
+                <section id="current-tournaments" class="col-lg-6" aria-labelledby="currentTournamentsTitle">
+                    <div class="home-panel">
+                        <div class="home-panel-head">
+                            <div>
+                                <h2 id="currentTournamentsTitle" class="home-section-heading">Aktuální turnaje</h2>
+                                <p class="home-section-description">Nejbližší zápasy včetně týmů, místa a času začátku.</p>
+                            </div>
+                            <a class="home-all" href="../html/turnaje.html">Všechny turnaje →</a>
+                        </div>
+                        <ul class="m-list" id="upcomingMatchesList">
+                            <li class="p-4 text-center text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                Načítám zápasy...
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="latest-results" class="col-lg-6" aria-labelledby="latestResultsTitle">
+                    <div class="home-panel">
+                        <div class="home-panel-head">
+                            <div>
+                                <h2 id="latestResultsTitle" class="home-section-heading">Nejnovější výsledky</h2>
+                                <p class="home-section-description">Poslední odehrané zápasy a jejich skóre.</p>
+                            </div>
+                            <a class="home-all" href="../html/turnaje.html">Všechny výsledky →</a>
+                        </div>
+                        <ul class="m-list" id="latestResultsList">
+                            <li class="p-4 text-center text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                Načítám výsledky...
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+            </div>
+
+            <section class="home-why" aria-labelledby="aboutPlatformTitle">
+                <h2 id="aboutPlatformTitle" class="home-section-heading">Co tu najdete?</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <article class="home-feature-card">
+                            <span class="home-feature-num">01</span>
+                            <h3>Rozpisy kdykoliv.</h3>
+                            <p class="home-feature-quote">„Okamžitý přehled, kdy hraje vaše třída a proti komu nastoupí.“</p>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="home-feature-card is-red">
+                            <span class="home-feature-num">02</span>
+                            <h3>Výsledky živě.</h3>
+                            <p class="home-feature-quote">„Skóre, tabulky skupin i pavouk play-off aktualizované přímo během turnaje.“</p>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="home-feature-card">
+                            <span class="home-feature-num">03</span>
+                            <h3>Mezi třídami i školami.</h3>
+                            <p class="home-feature-quote">„Od vánočních turnajů v tělocvičně až po meziškolní turnaje ve Valmezu.“</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
     <div id="footerPlaceholder"></div>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/loader.js" data-always></script>
     <script src="../js/config.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/notifications.js"></script>
     <script src="../js/loadNav.js"></script>
-
-   
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/index.js"></script>
 
 </body>
 </html>

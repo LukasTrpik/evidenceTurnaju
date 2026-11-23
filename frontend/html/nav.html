@@ -1,149 +1,193 @@
-<nav class="navbar navbar-expand-lg sticky-top shadow-sm">
-    <div class="container">
-      
-      
-        <a class="navbar-brand d-flex align-items-center" href="https://www.oavm.cz/">
-            <img src="../css/img/logo-text.png" class="navbar-logo img-fluid" alt="OAVM Logo">
-        </a>
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<a class="skip-link" href="#main-content" id="skipLink">Přeskočit na obsah</a>
 
-      
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Otevřít navigaci"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<header class="site-header sticky-top" id="siteHeader">
+    <nav class="navbar navbar-expand-lg" aria-label="Hlavní navigace">
+        <div class="container">
 
-  
-        <div class="collapse navbar-collapse" id="navbarNav">
-          
-         
-            <ul class="navbar-nav mx-auto align-items-center gap-lg-3 my-2 my-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="../html/index.html">Domů</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="../html/turnaje.html">Turnaje</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="../html/statistiky.html">Síň slávy</a>
-                </li>
-                <li class="nav-item d-none" id="zadosti">
-                    <a class="nav-link" href="../html/admin-zadosti.html">Dashboard</a>
-                </li>
-                <li class="nav-item d-none" id="vytvoritTurnaj">
-                    <a class="nav-link" href="../html/vytvorit-turnaj.html">Vytvořit turnaj</a>
-                </li>
-            </ul>
+            <a class="navbar-brand d-flex align-items-center" href="https://www.oavm.cz/">
+                <img src="../css/img/logo-text.png" class="navbar-logo img-fluid" alt="OAVM Logo">
+            </a>
 
-          
-            <ul class="navbar-nav align-items-lg-center d-flex flex-column flex-lg-row gap-2 gap-lg-3 mt-3 mt-lg-0 d-none" id="authNavbar">
+            <div class="nav-mobile-tools d-flex align-items-center gap-1 ms-auto d-lg-none">
+                <button type="button" class="nav-icon-btn" data-nav-search-toggle
+                        aria-expanded="false" aria-controls="navSearchPanel" aria-label="Hledat turnaj">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Otevřít navigaci">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
 
-             
-                <li id="uzivatel" class="nav-item dropdown d-flex flex-column align-items-center justify-content-center d-none my-2 my-lg-0 text-nowrap">
-                    <a class="dropdown-toggle d-flex align-items-center gap-2 text-decoration-none uzivatel-link py-1 px-2"
-                       href="#" 
-                       id="uzivatelDropdown" 
-                       role="button" 
-                       data-bs-toggle="dropdown" 
-                       data-bs-display="static"
-                       aria-expanded="false">
-                        <img src="../css/img/user.svg" alt="Uživatel" class="user-avatar img-fluid">
-                        <span id="uzivatelJmeno" class="uzivatel d-none"></span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-center dropdown-menu-lg-end shadow-sm p-0 overflow-hidden border-0 mt-2" aria-labelledby="uzivatelDropdown">
-                        <li>
-                            <button class="dropdown-item text-danger d-flex align-items-center justify-content-center justify-content-lg-start gap-2 py-2 px-3" 
-                                    type="button" 
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#smazatUcetModal">
-                                Smazat účet
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav nav-main mx-lg-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../html/index.html">Domů</a>
+                    </li>
+
+                    <li class="nav-item nav-mega" id="navMega">
+                        <div class="nav-split">
+                            <a class="nav-link" href="../html/turnaje.html" data-match="turnaj-detail.html">Turnaje</a>
+                            <button type="button" class="nav-chevron"
+                                    aria-expanded="false" aria-controls="megaTurnaje" aria-label="Nabídka Turnaje">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
-                        </li>
-                    </ul>
-                </li>
-              
-            
-                <li class="nav-item">
-                    <a class="nav-link prihlasit px-3 text-center" id="prihlaseni" href="../html/login.html">
-                        Přihlásit se
-                    </a>
-                </li>
-                
-                <li class="nav-item">
-                    <a class="nav-link registrovat px-3 text-center" id="registrace" href="../html/register.html">
-                        Registrovat se
-                    </a>
-                </li>
+                        </div>
 
-           
-                <li class="nav-item">
-                    <a class="nav-link prihlasit px-3 text-center d-none" id="odhlaseni" href="#">
-                        Odhlásit se
-                    </a>
-                </li>
-             
-                <li class="nav-item">
-                    <a class="nav-link registrovat px-3 text-center d-none" id="zadost" href="../html/pozadat-ucitel.html">
-                        Zažádat o roli učitele
-                    </a>
-                </li>
+                        <div class="mega-panel" id="megaTurnaje" role="group" aria-label="Nabídka Turnaje">
+                            <div class="mega-inner">
+                                <div class="mega-intro">
+                                    <p class="mega-title">Turnaje</p>
+                                    <p class="mega-desc">Školní turnaje na jednom místě: zápasy, tabulky i vítězové.</p>
+                                    <a class="mega-cta" href="../html/turnaje.html">
+                                        Všechny turnaje
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                    </a>
+                                </div>
 
-           
-                <li class="nav-item dropdown text-center d-none" id="notifikace">
-                    <a class="nav-link nav-icon-link"
-                       href="#"
-                       id="notifikaceDropdown"
-                       role="button"
-                       data-bs-toggle="dropdown"
-                       data-bs-auto-close="outside"
-                       aria-expanded="false">
-                        <span class="position-relative d-inline-block">
-                            <img src="../css/img/bell.svg" alt="Notifikace" class="bell-icon">
-                            <span id="notifikacePocet" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge d-none">
-                                0
-                            </span>
-                        </span>
-                    </a>
-                    
-                    <ul class="dropdown-menu dropdown-menu-end notifikace-menu shadow-sm" id="notifikaceSeznam" aria-labelledby="notifikaceDropdown">
-                        <li>
-                            <span class="dropdown-item-text">
-                                Žádné nové notifikace
-                            </span>
-                        </li>
-                    </ul>
-                </li>
+                                <div class="mega-col">
+                                    <p class="mega-heading" id="megaHStav">Podle stavu</p>
+                                    <ul class="mega-list" aria-labelledby="megaHStav">
+                                        <li><a href="../html/turnaje.html?stav=PROBIHA">Probíhající</a></li>
+                                        <li><a href="../html/turnaje.html?stav=PRIPRAVUJE_SE">Připravované</a></li>
+                                        <li><a href="../html/turnaje.html?stav=DOKONCENO">Dokončené</a></li>
+                                    </ul>
+                                </div>
 
-            </ul>
-        <div class="d-flex justify-content-center mt-3 mt-lg-0 ms-lg-4">
-            <button id="themeToggleBtn" class="nav-icon-link theme-toggle-btn border-0 bg-transparent" aria-label="Přepnout motiv">
-                <img src="../css/img/lightmode.svg" alt="LightMode" class="theme-icon" id="themeIconLight">
-                <img src="../css/img/darkmode.svg" alt="DarkMode" class="theme-icon d-none" id="themeIconDark">
-             </button>
+                                <div class="mega-col mega-col-wide">
+                                    <p class="mega-heading" id="megaHSport">Podle sportu</p>
+                                    <ul class="mega-list mega-list-cols" aria-labelledby="megaHSport">
+                                        <li><a href="../html/turnaje.html?sport=FOTBAL">Fotbal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=FUTSAL">Futsal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=BASKETBAL">Basketbal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=VOLEJBAL">Volejbal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=NOHEJBAL">Nohejbal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=FLORBAL">Florbal</a></li>
+                                        <li><a href="../html/turnaje.html?sport=HAZENA">Házená</a></li>
+                                        <li><a href="../html/turnaje.html?sport=RINGO">Ringo</a></li>
+                                        <li><a href="../html/turnaje.html?sport=TENIS">Tenis</a></li>
+                                        <li><a href="../html/turnaje.html?sport=OSTATNI">Ostatní</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="../html/statistiky.html">Síň slávy</a>
+                    </li>
+                    <li class="nav-item d-none" id="zadosti">
+                        <a class="nav-link" href="../html/admin-zadosti.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item d-none" id="vytvoritTurnaj">
+                        <a class="nav-link" href="../html/vytvorit-turnaj.html">Vytvořit turnaj</a>
+                    </li>
+                </ul>
+
+                <div class="nav-actions">
+
+                    <div class="nav-tools">
+                        <button type="button" class="nav-icon-btn d-none d-lg-inline-flex" data-nav-search-toggle
+                                aria-expanded="false" aria-controls="navSearchPanel" aria-label="Hledat turnaj">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        </button>
+
+                        <button type="button" id="themeToggleBtn" class="nav-icon-btn theme-toggle-btn" aria-label="Přepnout motiv">
+                            <img src="../css/img/lightmode.svg" alt="" class="theme-icon" id="themeIconLight">
+                            <img src="../css/img/darkmode.svg" alt="" class="theme-icon d-none" id="themeIconDark">
+                            <span class="nav-label d-lg-none" aria-hidden="true">Přepnout motiv</span>
+                        </button>
+
+                        <button type="button" id="bug" class="nav-icon-btn bug-report-link"
+                                data-bs-toggle="modal" data-bs-target="#bugModal" aria-label="Nahlásit chybu">
+                            <img src="../css/img/bug.svg" alt="" class="bug-icon">
+                            <span class="nav-label d-lg-none" aria-hidden="true">Nahlásit chybu</span>
+                        </button>
+                    </div>
+
+                    <span class="nav-divider d-none d-lg-block" aria-hidden="true"></span>
+
+                    <div class="nav-auth d-none" id="authNavbar">
+
+                        <div class="dropdown d-none" id="notifikace">
+                            <button type="button" class="nav-icon-btn nav-notif-btn" id="notifikaceDropdown"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static"
+                                    aria-expanded="false" aria-label="Notifikace">
+                                <span class="position-relative d-inline-block">
+                                    <img src="../css/img/bell.svg" alt="" class="bell-icon">
+                                    <span id="notifikacePocet" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge d-none">0</span>
+                                </span>
+                                <span class="nav-label d-lg-none" aria-hidden="true">Notifikace</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end notifikace-menu shadow-sm" id="notifikaceSeznam" aria-labelledby="notifikaceDropdown">
+                                <li>
+                                    <span class="dropdown-item-text">Žádné nové notifikace</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="dropdown d-none" id="uzivatel">
+                            <button type="button" class="user-trigger dropdown-toggle" id="uzivatelDropdown"
+                                    data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                <img src="../css/img/user.svg" alt="" class="user-avatar">
+                                <span class="user-meta">
+                                    <span id="uzivatelJmeno" class="uzivatel d-none"></span>
+                                    <span id="uzivatelRole" class="user-role d-none"></span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end user-menu" aria-labelledby="uzivatelDropdown">
+                                <li>
+                                    <a class="dropdown-item d-none" id="zadost" href="../html/pozadat-ucitel.html">Zažádat o roli učitele</a>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#smazatUcetModal">Smazat účet</button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" id="odhlaseni" href="#">Odhlásit se</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <a class="nav-btn nav-btn-ghost" id="prihlaseni" href="../html/login.html">Přihlásit se</a>
+                        <a class="nav-btn nav-btn-primary" id="registrace" href="../html/register.html">Registrovat se</a>
+                    </div>
+                </div>
             </div>
-            <div class="d-flex justify-content-center mt-3 mt-lg-0 ms-lg-4">
-                <a class="nav-link nav-icon-link bug-report-link" id="bug" data-bs-toggle="modal" data-bs-target="#bugModal">
-                    <img src="../css/img/bug.svg" alt="Nahlásit chybu" class="bug-icon">
-                </a>
-            </div>
-   
+        </div>
+    </nav>
+
+    <div class="nav-search-panel" id="navSearchPanel">
+        <div class="nav-search-inner">
+            <form class="nav-search-form" id="navSearchForm" role="search" action="../html/turnaje.html" method="get">
+                <label for="navSearchInput" class="visually-hidden">Hledat turnaj</label>
+                <svg class="nav-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="navSearchInput" name="q" class="nav-search-input"
+                       placeholder="Hledat turnaj podle názvu, sportu nebo místa…" autocomplete="off" enterkeyhint="search">
+                <button type="submit" class="nav-btn nav-btn-primary">Hledat</button>
+                <button type="button" class="nav-icon-btn" id="navSearchClose" aria-label="Zavřít hledání">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </form>
+            <p class="nav-search-status" id="navSearchStatus" role="status" aria-live="polite"></p>
+            <ul class="nav-search-results" id="navSearchResults" aria-label="Výsledky hledání"></ul>
         </div>
     </div>
-</nav>
-
+</header>
 
 <div class="modal fade" id="bugModal" tabindex="-1" aria-labelledby="bugModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-0">
                 <div class="d-flex align-items-center gap-2">
-                   
                     <div>
                         <h5 class="modal-title fw-bold nadpis mb-0" id="bugModalLabel">Nahlásit chybu</h5>
                         <p class="text-muted small mb-0">Našli jste problém? Dejte nám vědět.</p>
@@ -173,13 +217,11 @@
     </div>
 </div>
 
-
 <div class="modal fade" id="smazatUcetModal" tabindex="-1" aria-labelledby="smazatUcetModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-0">
                 <div class="d-flex align-items-center gap-2">
-                   
                     <h5 class="modal-title text-danger fw-bold mb-0" id="smazatUcetModalLabel">Smazat účet</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
@@ -215,7 +257,6 @@
     </div>
 </div>
 
-
 <div class="toast-container position-fixed bottom-0 end-0 p-3 app-toast-container">
   <div id="globalToast" class="toast align-items-center text-bg-danger border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
     <div class="d-flex">
@@ -226,3 +267,5 @@
     </div>
   </div>
 </div>
+</body>
+</html>

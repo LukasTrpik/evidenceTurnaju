@@ -209,7 +209,12 @@
 .crm #seznamKodu .list-group-item {
     display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
     padding: 12px 20px; border-width: 0 0 1px; border-color: var(--border-subtle);
+   
 }
+
+ [data-theme="dark"] .list-group-item{
+    background-color: var(--bg-surface);
+ }
 .crm #seznamKodu .list-group-item:last-child { border-bottom: 0; }
 .crm .code-badge { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .95rem; }
 

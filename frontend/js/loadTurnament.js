@@ -1,6 +1,7 @@
 let vsechnyTurnajeData = [];
 let aktivniFiltry = []; 
 let uzivatelMaOpraneni = false;
+let urlParametryAplikovany = false; // ?sport= a ?stav= z menu se použijí jen při prvním načtení
 
 async function maUzivatelOpraneni(...povoleneRole) {
     try {
@@ -106,7 +107,20 @@ async function getVsechnyTurnaje() {
             return; 
         }
 
+        const poprve = !urlParametryAplikovany;
+        urlParametryAplikovany = true;
+
+        // Odkazy z menu: ?sport=FOTBAL předvybere filtr sportu
+        const urlParams = new URLSearchParams(window.location.search);
+        if (poprve) {
+            const sportZUrl = (urlParams.get("sport") || "").toUpperCase();
+            if (/^[A-Z_]+$/.test(sportZUrl)) aktivniFiltry = [sportZUrl];
+        }
+
         vykresliTurnaje();
+
+        // ?stav= odroluje na příslušnou sekci (probíhající nahoře, ukončené dole)
+        if (poprve) posunNaSekci(urlParams.get("stav"));
 
     } catch (error) {
         console.error("Chyba při načítání turnajů:", error);
@@ -116,6 +130,17 @@ async function getVsechnyTurnaje() {
             globalMsg.className = "text-danger fw-bold text-center mt-3";
         }
     }
+}
+
+function posunNaSekci(stav) {
+    const idSekce = {
+        PROBIHA: "sekce-probihajici",
+        PRIPRAVUJE_SE: "sekce-nadchazejici",
+        DOKONCENO: "sekce-ukoncene",
+    }[stav];
+    const sekce = idSekce && document.getElementById(idSekce);
+    if (!sekce) return;
+    requestAnimationFrame(() => sekce.scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 window.zmenFiltr = function(sport) {
@@ -314,7 +339,7 @@ function vykresliTurnaje() {
     };
 
     html += `
-        <div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+        <div id="sekce-probihajici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4 mt-2">
             <h2 class="h4 fw-bold text-main mb-0 d-flex align-items-center gap-2">
                 <span class="live-dot"></span>
                 Právě probíhající
@@ -338,7 +363,7 @@ function vykresliTurnaje() {
     }
 
     html += `
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div id="sekce-nadchazejici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4">
             <h2 class="h4 fw-bold text-main mb-0">Nadcházející turnaje</h2>
             <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold">${nadchazejici.length}</span>
         </div>
@@ -359,7 +384,7 @@ function vykresliTurnaje() {
     }
 
     html += `
-        <div class="d-flex align-items-center justify-content-between mb-4 pt-3 border-top border-subtle">
+        <div id="sekce-ukoncene" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4 pt-3 border-top border-subtle">
             <h2 class="h4 fw-bold text-main mb-0">Ukončené turnaje</h2>
             <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-2 fw-bold">${ukoncene.length}</span>
         </div>

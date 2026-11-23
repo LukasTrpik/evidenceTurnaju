@@ -1,3 +1,5 @@
+import { initGalerie } from "./galerie.js";
+
 let uzivatelMaOpraneniAdmin = false;
 let timerInterval = null;
 
@@ -316,6 +318,7 @@ async function nactiDetail() {
         vykresliPlayoff(turnaj, mapaTymu);
         vykresliUmisteni(turnaj, mapaTymu);
         vykreslitInformace(turnaj, uzivatelMaOpraneniAdmin);
+        initGalerie(turnajId, uzivatelMaOpraneniAdmin);
         
         spustitCasomiry();
 
