@@ -321,11 +321,70 @@ async function nactiDetail() {
         initGalerie(turnajId, uzivatelMaOpraneniAdmin);
         
         spustitCasomiry();
+        posledniStavJson = JSON.stringify({ stav: turnaj.stav, faze: turnaj.faze });
+        spustitLivePolling(turnaj);
 
     } catch (error) {
         console.error("Chyba při načítání detailu:", error);
         zobrazChybu("Nastala chyba při komunikaci se serverem.");
     }
+}
+
+let livePollingInterval = null;
+let posledniStavJson = "";
+
+function spustitLivePolling(turnaj) {
+    if (livePollingInterval) clearInterval(livePollingInterval);
+
+   
+    if (turnaj.stav !== "PROBIHA") return;
+
+    livePollingInterval = setInterval(async () => {
+   
+        if (document.hidden || document.querySelector(".modal.show")) return;
+
+      
+        if (document.activeElement && document.activeElement.classList.contains("clean-referee-select")) return;
+
+        const turnajId = new URLSearchParams(window.location.search).get("id");
+        if (!turnajId) return;
+
+        try {
+            const response = await fetch(`${API_URL}/turnament/${turnajId}`, {
+                credentials: "include",
+            });
+            if (!response.ok) return;
+
+            const result = await response.json();
+            const novyTurnaj = result.data.turnaj;
+
+           
+            const novyHash = JSON.stringify({
+                stav: novyTurnaj.stav,
+                faze: novyTurnaj.faze
+            });
+
+            if (novyHash === posledniStavJson) return;
+            posledniStavJson = novyHash;
+
+            const mapaTymu = new Map(novyTurnaj.tymy.map((t) => [t.id, t]));
+
+        
+            vykresliHlavicku(novyTurnaj);
+            vykresliZapasy(novyTurnaj.faze, mapaTymu, novyTurnaj);
+            vykresliSkupiny(novyTurnaj, mapaTymu);
+            vykresliPlayoff(novyTurnaj, mapaTymu);
+            vykresliUmisteni(novyTurnaj, mapaTymu);
+            aktualizujCasomiry();
+
+         
+            if (novyTurnaj.stav !== "PROBIHA") {
+                clearInterval(livePollingInterval);
+            }
+        } catch (err) {
+          
+        }
+    }, 5000); 
 }
 
 document.addEventListener("DOMContentLoaded", nactiDetail);
@@ -1062,27 +1121,29 @@ function vykresliUmisteni(turnaj, mapaTymu) {
     }).join("");
 }
 
-function spustitCasomiry() {
-    if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-        const timers = document.querySelectorAll('.match-timer');
-        const now = new Date();
-        timers.forEach(timer => {
-            const startAttr = timer.getAttribute('data-start');
-            if (startAttr) {
-                const startTime = new Date(startAttr);
-                const diffMs = now - startTime;
-                if (diffMs > 0) {
-                    const totalSeconds = Math.floor(diffMs / 1000);
-                    const minutes = Math.floor(totalSeconds / 60);
-                    const seconds = totalSeconds % 60;
-                    timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-                }
+function aktualizujCasomiry() {
+    const timers = document.querySelectorAll('.match-timer');
+    const now = new Date();
+    timers.forEach(timer => {
+        const startAttr = timer.getAttribute('data-start');
+        if (startAttr) {
+            const startTime = new Date(startAttr);
+            const diffMs = now - startTime;
+            if (diffMs > 0) {
+                const totalSeconds = Math.floor(diffMs / 1000);
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
             }
-        });
-    }, 1000);
+        }
+    });
 }
 
+function spustitCasomiry() {
+    aktualizujCasomiry(); 
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(aktualizujCasomiry, 1000);
+}
 let quill = null;
 
 function inicializujQuill() {

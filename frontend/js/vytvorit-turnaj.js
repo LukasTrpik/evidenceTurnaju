@@ -1,5 +1,12 @@
 vyzadujRoli("UCITEL", "ADMIN");
 
+function normalizujTridu(trida) {
+    if (!trida) return "";
+    const ciste = trida.trim().toUpperCase().replace(/[\s.-]+/g, "");
+    const shoda = ciste.match(/^([1-9])([A-Z]+)$/);
+    return shoda ? `${shoda[1]}.${shoda[2]}` : trida.trim().toUpperCase();
+}
+
 const dnes = new Date().toISOString().split("T")[0];
 const datumInput = document.getElementById("tDatum");
 if (datumInput) {
@@ -151,7 +158,6 @@ if (tymyListEl) {
     });
 }
 
-
 pridatTym();
 pridatTym();
 precislujTymy();
@@ -244,6 +250,10 @@ if (formular) {
 
     formular.addEventListener("blur", (e) => {
         const target = e.target;
+        if (target.classList.contains("tym-trida")) {
+            target.value = normalizujTridu(target.value);
+            return;
+        }
         const isRequired = getRequiredInputs().includes(target);
         if (isRequired) {
             if (target.value.trim() === "") {
@@ -311,7 +321,7 @@ if (formular) {
 
         tymyBlocks.forEach(tymDiv => {
             const tymNazev = tymDiv.querySelector(".tym-nazev").value.trim();
-            const tymTrida = tymDiv.querySelector(".tym-trida").value.trim();
+            const tymTrida = normalizujTridu(tymDiv.querySelector(".tym-trida").value);
             
             const soupiska = [];
             tymDiv.querySelectorAll(".hrac-row").forEach(hracRow => {
@@ -394,4 +404,3 @@ if (formular) {
         }
     });
 }
-

@@ -1,3 +1,10 @@
+function normalizujTridu(trida) {
+    if (!trida) return "";
+    const ciste = trida.trim().toUpperCase().replace(/[\s.-]+/g, "");
+    const shoda = ciste.match(/^([1-9])([A-Z]+)$/);
+    return shoda ? `${shoda[1]}.${shoda[2]}` : trida.trim().toUpperCase();
+}
+
 async function nactiStatistikyVitezu() {
     try {
         const response = await fetch(`${API_URL}/turnament/winners`, {
@@ -45,7 +52,8 @@ function zobrazPosledniViteze(turnaje) {
 
     turnaje.forEach((t) => {
         const vitezNazev = t.vitez ? t.vitez.nazev : "Neznámý tým";
-        const vitezTrida = t.vitez && t.vitez.trida ? `(${t.vitez.trida})` : "";
+        const normalizovana = t.vitez && t.vitez.trida ? normalizujTridu(t.vitez.trida) : "";
+        const vitezTrida = normalizovana ? `(${normalizovana})` : "";
 
         tabulka1.innerHTML += `
             <tr class="align-middle">
@@ -67,7 +75,7 @@ function zobrazZebricekTrid(turnaje) {
 
     (turnaje || []).forEach(t => {
         if (t.vitez && t.vitez.trida) {
-            const trida = t.vitez.trida.trim();
+            const trida = normalizujTridu(t.vitez.trida);
             if (trida) {
                 if (!statistikyMap[trida]) {
                     statistikyMap[trida] = 0;
@@ -100,7 +108,7 @@ function zobrazZebricekTrid(turnaje) {
         let medalBadge = `<span class="rank-badge rank-default">${aktualniPozice}.</span>`;
         
         if (aktualniPozice === 1) {
-            medalBadge = `<span class="rank-badge rank-1"><img src="../css/img/gold-medal.png" alt="Zlatá medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 1.</span>`
+            medalBadge = `<span class="rank-badge rank-1"><img src="../css/img/gold-medal.png" alt="Zlatá medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 1.</span>`;
         } else if (aktualniPozice === 2) {
             medalBadge = `<span class="rank-badge rank-2"><img src="../css/img/silver-medal.png" alt="Stříbrná medaile" class="stats-header-logo img-fluid" style="width: 20px;"> 2.</span>`;
         } else if (aktualniPozice === 3) {

@@ -1,0 +1,397 @@
+.stats-container {
+  max-width: 1120px;
+}
+
+.stats-page-heading {
+  padding: 0.25rem 0 1.25rem;
+}
+
+.stats-main-heading {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stats-subheading {
+  max-width: 52rem;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.stats-card,
+.stats-chart-section {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stats-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.stats-card::before,
+.stats-chart-section::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary) 0 78%, var(--color-danger) 78% 100%);
+  content: "";
+}
+
+.stats-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.stats-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.stats-card-icon {
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.stats-card-label {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.stats-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
+.stats-table thead th {
+  padding: 0.75rem 0.8rem !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.stats-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.stats-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.stats-table tbody tr:hover {
+  background: var(--bg-surface-subtle);
+}
+
+.stats-table td {
+  padding: 0.85rem 0.8rem !important;
+  border: 0 !important;
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.stats-table .text-end {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.stats-table .badge.login-btn {
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.stats-table .badge.bg-light {
+  padding: 0.3rem 0.55rem;
+  border-color: var(--border-color) !important;
+  border-radius: 4px;
+  background: var(--bg-surface-subtle) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rank-badge.rank-1,
+.rank-badge.rank-2,
+.rank-badge.rank-3 {
+  box-shadow: none;
+}
+
+.rank-badge.rank-1 {
+  border-color: #e8d59b;
+  background: #f8f1dc;
+  color: #80621c;
+}
+
+.rank-badge.rank-2 {
+  border-color: #d7d9dc;
+  background: #f0f1f2;
+  color: #565b61;
+}
+
+.rank-badge.rank-3 {
+  border-color: #e4c8bd;
+  background: #f5e9e4;
+  color: #855642;
+}
+
+.rank-badge img {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.3rem;
+  object-fit: contain;
+}
+
+.stats-chart-section {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  text-align: center;
+}
+
+.stats-chart-title {
+  margin: 0 0 0.25rem;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 700;
+}
+
+.stats-chart-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 58rem;
+  height: clamp(18rem, 36vw, 27rem);
+  margin: 0 auto;
+  padding: 0.5rem;
+}
+
+.stats-chart-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.stats-chart-fallback {
+  display: grid;
+  place-items: center;
+  width: min(18rem, 70vw);
+  aspect-ratio: 1;
+  margin: 1rem auto;
+  border-radius: 50%;
+  background: conic-gradient(var(--chart-segments));
+  box-shadow: inset 0 0 0 clamp(3.5rem, 8vw, 5rem) var(--bg-surface);
+  position: relative;
+}
+
+
+#winsLossesChartSummary {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stats-chart-section > .small {
+  color: var(--text-muted);
+}
+
+.stats-chart-values {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.stats-chart-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 6.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stats-chart-value i {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+@media (max-width: 767.98px) {
+  .stats-page-heading {
+    padding: 0.75rem 0 0.5rem;
+  }
+
+  .stats-main-heading {
+    font-size: clamp(1.55rem, 6.4vw, 2.25rem);
+  }
+
+  .stats-subheading {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .stats-card {
+    padding: 1rem;
+  }
+
+  .stats-card-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .stats-card-title {
+    font-size: 1rem;
+  }
+
+  .stats-table thead {
+    display: none;
+  }
+
+  .stats-table,
+  .stats-table tbody,
+  .stats-table tr,
+  .stats-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .stats-table tbody tr {
+    margin-bottom: 0.65rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .stats-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .stats-table td {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 38%) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.55rem 0 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  .rank-badge,
+  .stats-table .badge.login-btn {
+    justify-self: start;
+    width: auto;
+  }
+
+  .stats-table td::before {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .rank-table td:nth-child(1)::before {
+    content: "Pořadí";
+  }
+
+  .rank-table td:nth-child(2)::before {
+    content: "Třída";
+  }
+
+  .rank-table td:nth-child(3)::before {
+    content: "Výhry";
+  }
+
+  .winners-table td:nth-child(1)::before {
+    content: "Turnaj";
+  }
+
+  .winners-table td:nth-child(2)::before {
+    content: "Sport";
+  }
+
+  .winners-table td:nth-child(3)::before {
+    content: "Vítězný tým";
+  }
+
+  .stats-table td[colspan] {
+    display: block;
+    text-align: center !important;
+  }
+
+  .stats-table td[colspan]::before {
+    content: none;
+  }
+
+  .stats-chart-wrap {
+    height: 18rem;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-table tbody tr {
+    transition: none;
+  }
+}

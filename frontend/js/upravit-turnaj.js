@@ -1,5 +1,12 @@
 vyzadujRoli("UCITEL", "ADMIN");
 
+function normalizujTridu(trida) {
+    if (!trida) return "";
+    const ciste = trida.trim().toUpperCase().replace(/[\s.-]+/g, "");
+    const shoda = ciste.match(/^([1-9])([A-Z]+)$/);
+    return shoda ? `${shoda[1]}.${shoda[2]}` : trida.trim().toUpperCase();
+}
+
 let nactenyTurnaj = null;
 
 const dnes = new Date().toISOString().split("T")[0];
@@ -66,7 +73,7 @@ function vykresliTymyForm(tymy) {
                         <div class="invalid-feedback">Název týmu je povinný.</div>
                     </div>
                     <div class="col-sm-5">
-                        <input type="text" class="form-control form-control-sm t-trida-input" placeholder="Třída (např. 4.A)" value="${tym.trida || ''}">
+                        <input type="text" class="form-control form-control-sm t-trida-input" placeholder="Třída (např. 4.A)" value="${normalizujTridu(tym.trida)}">
                     </div>
                 </div>
             </div>
@@ -88,6 +95,12 @@ function pridejEventListeneryKTymum() {
             const index = parseInt(block.dataset.tymIndex);
             nactenyTurnaj.tymy.splice(index, 1);
             vykresliTymyForm(nactenyTurnaj.tymy);
+        });
+    });
+
+    container.querySelectorAll(".t-trida-input").forEach(input => {
+        input.addEventListener("blur", (e) => {
+            e.target.value = normalizujTridu(e.target.value);
         });
     });
 }
@@ -183,7 +196,7 @@ if (formular) {
         const sbiraneTymy = [];
         document.querySelectorAll(".tym-block").forEach(block => {
             const nazev = block.querySelector(".t-nazev-input").value.trim();
-            const trida = block.querySelector(".t-trida-input").value.trim();
+            const trida = normalizujTridu(block.querySelector(".t-trida-input").value);
             
             if (nazev) {
                 sbiraneTymy.push({ nazev, trida });
