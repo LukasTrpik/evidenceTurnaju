@@ -1,10 +1,10 @@
 import express from 'express';
-import {login, logout, register, overitEmail, getMe, checkEmail, vyzadovatResetHesla, resetHeslo, smazatUcet} from "../controllers/auth.controller.js";
+import {login, logout, register, overitEmail, getMe, checkEmail, vyzadovatResetHesla, resetHeslo, upravitProfil, zmenitHeslo, smazatUcet} from "../controllers/auth.controller.js";
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import rateLimit from 'express-rate-limit';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { validateRequest } from '../middleware/validateRequests.js';
-import { registerSchema, loginSchema, checkEmailSchema, resetPasswordSchema, forgotPasswordSchema } from '../validators/authValidator.js';
+import { registerSchema, loginSchema, checkEmailSchema, resetPasswordSchema, forgotPasswordSchema, updateProfileSchema, changePasswordSchema } from '../validators/authValidator.js';
 
 const router = express.Router();
 
@@ -19,6 +19,8 @@ const authLimiter = rateLimit({
 router.post("/register", authLimiter, validateRequest(registerSchema), asyncHandler(register));
 router.post("/login", authLimiter, validateRequest(loginSchema), asyncHandler(login));
 router.post("/check-email", validateRequest(checkEmailSchema), asyncHandler(checkEmail));
+router.put("/profile", authMiddleware, validateRequest(updateProfileSchema), asyncHandler(upravitProfil));
+router.put("/change-password", authMiddleware, validateRequest(changePasswordSchema), asyncHandler(zmenitHeslo));
 router.delete('/delete-account', authMiddleware, asyncHandler(smazatUcet));
 
 router.post('/forgot-password', validateRequest(forgotPasswordSchema), asyncHandler(vyzadovatResetHesla));
@@ -27,6 +29,5 @@ router.post('/reset-password', validateRequest(resetPasswordSchema), asyncHandle
 router.get("/validate/:token", asyncHandler(overitEmail));
 router.post("/logout", asyncHandler(logout));
 router.get("/me", authMiddleware, asyncHandler(getMe));
-
 
 export default router;

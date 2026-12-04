@@ -45,7 +45,7 @@
 .navbar-brand { margin-right: 1.5rem; padding: 0; }
 
 .navbar-logo {
-    width: 140px;
+    width: 112px;
     height: auto;
     object-fit: contain;
 }
@@ -592,7 +592,7 @@
 
 
 
-@media (max-width: 991.98px) {
+@media (max-width: 992px) {
     .navbar-collapse {
         align-items: stretch;
         gap: 0;
@@ -699,9 +699,9 @@
     .nav-search-results { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 576px) {
     .navbar .container { padding-left: 1rem !important; padding-right: 1rem !important; }
-    .navbar-logo { width: 120px; }
+    .navbar-logo { width: 100px; }
 
     .nav-search-form { flex-wrap: wrap; }
     .nav-search-input { flex: 1 1 100%; }
@@ -824,6 +824,33 @@
 .footer-link:hover {
     color: var(--color-primary) !important;
     transform: translateX(4px);
+}
+
+.footer-bug-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.825rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.footer-bug-btn:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    background-color: var(--color-danger-subtle);
+    transform: translateY(-1px);
+}
+
+.footer-bug-icon {
+    width: 16px;
+    height: 16px;
 }
 
 .footer-contacts-list {

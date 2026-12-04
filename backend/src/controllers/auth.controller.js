@@ -2,7 +2,7 @@ import { prisma } from "../config/db.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/generateJWT.js";
 import crypto from "crypto";
-import { posliOverovaciEmail, posliResetHeslaEmail} from "../utils/sendEmail.js";
+import { posliOverovaciEmail, posliResetHeslaEmail } from "../utils/sendEmail.js";
 
 const register = async (req, res) => {
     const { jmeno, prijmeni, email, heslo, kodUcitele } = req.body;
@@ -116,8 +116,7 @@ const overitEmail = async (req, res) => {
 
 const login = async (req, res) => {
     const { email, heslo, zapamatovat } = req.body;
-    
-    
+
     const uzivatel = await prisma.uzivatel.findUnique({
         where: { email: email },
         select: {
@@ -177,7 +176,6 @@ const logout = async (req, res) => {
 };
 
 const getMe = async (req, res) => {
-   
     if (!req.uzivatel) {
         return res.status(401).json({ error: "Neautorizovaný přístup" });
     }
@@ -211,15 +209,15 @@ const checkEmail = async (req, res) => {
     });
 
     if (uzivatel) {
-         if (uzivatel.emailOveren) {
-             return res.json({ available: false, message: "E-mail je již registrován." });
-         } else {
-             const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
-             const vekUctu = Date.now() - uzivatel.createdAt.getTime();
-             if (vekUctu < dvacetCtyriHodin) {
-                 return res.json({ available: false, message: "E-mail čeká na ověření." });
-             }
-         }
+        if (uzivatel.emailOveren) {
+            return res.json({ available: false, message: "E-mail je již registrován." });
+        } else {
+            const dvacetCtyriHodin = 24 * 60 * 60 * 1000;
+            const vekUctu = Date.now() - uzivatel.createdAt.getTime();
+            if (vekUctu < dvacetCtyriHodin) {
+                return res.json({ available: false, message: "E-mail čeká na ověření." });
+            }
+        }
     }
     return res.json({ available: true });
 };
@@ -266,12 +264,12 @@ const resetHeslo = async (req, res) => {
         });
     }
 
-  
     if (!uzivatel.resetTokenExpirace || uzivatel.resetTokenExpirace < new Date()) {
         return res.status(400).json({ 
             error: "Odkaz pro obnovu hesla vypršel. Požádejte prosím o nový." 
         });
     }
+
     const jeStejneJakoStare = await bcrypt.compare(heslo, uzivatel.heslo);
     if (jeStejneJakoStare) {
         return res.status(400).json({ 
@@ -296,9 +294,74 @@ const resetHeslo = async (req, res) => {
     });
 };
 
+const upravitProfil = async (req, res) => {
+    const userId = req.uzivatel.id;
+    const { jmeno, prijmeni, email } = req.body;
+
+    if (email !== req.uzivatel.email) {
+        const existujici = await prisma.uzivatel.findUnique({
+            where: { email },
+            select: { id: true }
+        });
+
+        if (existujici && existujici.id !== userId) {
+            return res.status(400).json({
+                errors: { email: "Tento e-mail již používá jiný účet." }
+            });
+        }
+    }
+
+    const aktualizovany = await prisma.uzivatel.update({
+        where: { id: userId },
+        data: { jmeno, prijmeni, email },
+        select: {
+            id: true,
+            jmeno: true,
+            prijmeni: true,
+            email: true,
+            role: true
+        }
+    });
+
+    res.status(200).json({
+        status: "success",
+        data: { uzivatel: aktualizovany }
+    });
+};
+
+const zmenitHeslo = async (req, res) => {
+    const userId = req.uzivatel.id;
+    const { stareHeslo, noveHeslo } = req.body;
+
+    const jeSpravne = await bcrypt.compare(stareHeslo, req.uzivatel.heslo);
+    if (!jeSpravne) {
+        return res.status(400).json({
+            errors: { stareHeslo: "Zadané současné heslo není správné." }
+        });
+    }
+
+    const jeStejne = await bcrypt.compare(noveHeslo, req.uzivatel.heslo);
+    if (jeStejne) {
+        return res.status(400).json({
+            errors: { noveHeslo: "Nové heslo nesmí být stejné jako současné." }
+        });
+    }
+
+    const hashedPassword = await bcrypt.hash(noveHeslo, 10);
+
+    await prisma.uzivatel.update({
+        where: { id: userId },
+        data: { heslo: hashedPassword }
+    });
+
+    res.status(200).json({
+        status: "success",
+        message: "Heslo bylo úspěšně změněno."
+    });
+};
+
 const smazatUcet = async (req, res) => {
     const userId = req.uzivatel.id;
-
 
     await prisma.uzivatel.delete({
         where: { id: userId }
@@ -316,4 +379,16 @@ const smazatUcet = async (req, res) => {
     });
 };
 
-export { register, login, logout, getMe, overitEmail, checkEmail, vyzadovatResetHesla, resetHeslo, smazatUcet };
+export {
+    register,
+    login,
+    logout,
+    getMe,
+    overitEmail,
+    checkEmail,
+    vyzadovatResetHesla,
+    resetHeslo,
+    upravitProfil,
+    zmenitHeslo,
+    smazatUcet
+};

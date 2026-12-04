@@ -6,36 +6,42 @@
     <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
     <title>Detail turnaje | EvidenceTurnajů.eu</title>
 
- 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
-        <script>
-            const savedTheme = localStorage.getItem('themePreference') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-        </script>
+    <script>
+        const savedTheme = localStorage.getItem('themePreference') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/galerie.css">
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-   
     <div id="navPlaceholder"></div>
 
-  
-    <div class="side-banner side-banner-left banner-turnaje-left d-none d-xl-block" aria-hidden="true"></div>
-    <div class="side-banner side-banner-right banner-turnaje-right d-none d-xl-block" aria-hidden="true"></div>
+    <div class="side-ribbons side-ribbons-left d-none d-xl-block" aria-hidden="true">
+        <svg viewBox="0 0 220 1000" preserveAspectRatio="none" focusable="false">
+            <path class="ribbon-path ribbon-blue" d="M 35,-30 C 125,210 -15,430 85,680 C 155,840 30,940 65,1030" />
+            <path class="ribbon-path ribbon-red" d="M 105,-30 C 20,250 155,470 55,730 C -5,880 125,960 95,1030" />
+        </svg>
+    </div>
 
-    <main class="flex-grow-1 py-4 py-md-5">
+    <div class="side-ribbons side-ribbons-right d-none d-xl-block" aria-hidden="true">
+        <svg viewBox="0 0 220 1000" preserveAspectRatio="none" focusable="false">
+            <path class="ribbon-path ribbon-red" d="M 110,-30 C 195,220 45,460 145,710 C 205,860 75,950 125,1030" />
+            <path class="ribbon-path ribbon-blue" d="M 180,-30 C 80,260 210,500 105,760 C 45,900 175,970 150,1030" />
+        </svg>
+    </div>
+
+    <main class="flex-grow-1 py-4 py-md-5 position-relative" style="z-index: 1;">
         <div class="container tournaments-container">
             
             <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
 
-        
             <div class="stats-header p-4 p-md-5 mb-4">
                 <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-4">
                     <div class="d-flex flex-column flex-md-row align-items-center gap-3 gap-md-4 text-center text-md-start">
-                       
                         <div>
                             <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2 flex-wrap">
                                 <span id="dStav" class="badge bg-secondary">Načítání...</span>
@@ -50,14 +56,14 @@
                     </div>
                   
                     <div class="text-center text-md-end w-100 w-md-auto">
-                        <a href="../html/turnaje.html" class="btn login-btn px-4 py-2 text-nowrap fw-semibold">
-                            Zpět na seznam
+                        <a href="../html/turnaje.html" class="btn login-btn btn-back-tournaments px-4 py-2 text-nowrap fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
+                            <img src="../css/img/zpet.svg" class="back-arrow-icon" alt="">
+                            <span>Zpět na seznam</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-         
             <ul class="nav nav-pills detail-tabs mb-4 gap-2 border-bottom pb-3" id="turnajTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active fw-bold px-4 rounded-pill" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Přehled</button>
@@ -76,10 +82,8 @@
                 </li>
             </ul>
 
-          
             <div class="tab-content" id="turnajTabsContent">
                 
-             
                 <div class="tab-pane fade show active" id="overview" role="tabpanel">
                     <div class="mb-5">
                         <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
@@ -102,7 +106,6 @@
                     </div>
                 </div>
 
-             
                 <div class="tab-pane fade" id="matches" role="tabpanel">
                     <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Rozpis a stav zápasů</h2>
                     <div id="matchesListContainer" class="d-flex flex-column gap-3">
@@ -110,21 +113,18 @@
                     </div>
                 </div>
 
-               
                 <div class="tab-pane fade" id="teams" role="tabpanel">
                     <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Zúčastněné týmy (<span id="dPocetTymu">0</span>)</h2>
                     <div id="teamsGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 mb-5">
                         <div class="col-12 text-muted text-center py-4">Načítám týmy...</div>
                     </div>
 
-                 
                     <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3 mt-5">Konečné umístění turnaje</h2>
                     <div id="standingsGrid" class="row g-3">
                         <div class="col-12 text-muted small">Umístění se zobrazí po odehrání turnaje.</div>
                     </div>
                 </div>
 
-        
                 <div class="tab-pane fade" id="gallery" role="tabpanel" aria-labelledby="gallery-tab">
                     <div class="gal-head">
                         <div>
@@ -152,8 +152,9 @@
                 <div class="tab-pane fade" id="info" role="tabpanel">
                     <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                         <h2 class="h5 fw-bold text-main mb-0">Pravidla turnaje</h2>
-                        <button id="btnUpravitInformace" class="btn btn-outline-primary btn-sm rounded-pill fw-bold d-none" data-bs-toggle="modal" data-bs-target="#upravitInformaceModal">
-                            Upravit pravidla
+                        <button id="btnUpravitInformace" class="btn login-btn px-3 py-1 fw-semibold d-inline-flex align-items-center gap-2 d-none" data-bs-toggle="modal" data-bs-target="#upravitInformaceModal">
+                            <img src="../css/img/pen.svg" alt="" class="action-svg-icon-sm btn-icon-white">
+                            <span>Upravit pravidla</span>
                         </button>
                     </div>
                     
@@ -167,7 +168,8 @@
         </div>
     </main>
 
-<div id="footerPlaceholder"></div>
+    <div id="footerPlaceholder"></div>
+
     <div class="modal fade modal-confirm modal-tone-success" id="zahajitZapasModal" tabindex="-1" aria-labelledby="zahajitZapasModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -292,7 +294,6 @@
         </div>
     </div>
 
-
     <div class="modal fade gal-modal" id="galModal" tabindex="-1" aria-label="Náhled fotky" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-xl">
             <div class="modal-content">
@@ -398,6 +399,5 @@
     <script type="module" src="../js/turnaj-detail.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    
 </body>
 </html>
