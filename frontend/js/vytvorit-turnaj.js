@@ -102,6 +102,10 @@ function pridatTym() {
                     <input type="text" class="form-control form-control-sm tym-trida" placeholder="Třída (např. 3.A)">
                 </div>
             </div>
+            <label class="d-flex align-items-center gap-2 small mt-2 mb-3">
+                <input type="checkbox" class="form-check-input m-0 tym-je-nas">
+                <span>Tým naší školy (OA a VOŠ Valašské Meziříčí)</span>
+            </label>
             <div class="mb-2">
                 <span class="text-muted small fw-semibold d-block mb-2">Soupiska hráčů (nepovinné)</span>
                 <div class="hraci-list d-flex flex-column gap-2 mb-2"></div>
@@ -155,6 +159,14 @@ if (tymyListEl) {
                 aktualizujSkupinyOptions();
             }
         }
+    });
+
+    tymyListEl.addEventListener("input", (event) => {
+        if (!(event.target instanceof HTMLInputElement) || !event.target.matches(".tym-trida")) return;
+        if (!event.target.value.trim()) return;
+
+        const checkbox = event.target.closest(".tym-block")?.querySelector(".tym-je-nas");
+        if (checkbox) checkbox.checked = true;
     });
 }
 
@@ -337,6 +349,7 @@ if (formular) {
             turnajData.tymy.push({
                 nazev: tymNazev,
                 trida: tymTrida,
+                jeNasTym: tymDiv.querySelector(".tym-je-nas").checked,
                 soupiska: soupiska
             });
         });

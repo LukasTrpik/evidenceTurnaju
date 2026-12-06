@@ -61,17 +61,36 @@
              
                 <div class="col-lg-6">
                     <div class="card border-0 shadow-sm rounded-3 h-100 p-4 stats-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                            <h2 class="h5 fw-bold mb-0 nadpis"><img src="../css/img/trofej.svg" alt="trofej" class="stats-header-logo img-fluid" style="width: 40px;"> Žebříček nejúspěšnějších tříd</h2>
-                            <span class="badge bg-light text-dark border">Celkem výher</span>
+                        <div class="stats-card-header">
+                            <h2 class="stats-card-title"><img src="../css/img/trofej.svg" alt="trofej" class="stats-header-logo stats-card-icon"> Žebříček nejúspěšnějších tříd</h2>
+                            <div class="d-flex align-items-center gap-2 ms-auto">
+                                <button type="button" class="btn btn-sm stats-ranking-edit-button" id="btnUpravitZebricek" aria-label="Upravit žebříček nejúspěšnějších tříd" title="Upravit žebříček" aria-controls="editorZebricek" aria-expanded="false" hidden>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                                    </svg>
+                                </button>
+                                <span class="stats-card-label">Celkem výher</span>
+                            </div>
+                        </div>
+                        <div class="stats-ranking-editor mb-3" id="editorZebricek" hidden>
+                            <p class="small text-muted mb-2">Upravte třídy a počty výher. Žebříček se po uložení seřadí podle počtu výher.</p>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btnPridatTridu">Přidat třídu</button>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnZrusitUpravyZebricku">Zrušit</button>
+                                    <button type="button" class="btn btn-sm login-btn" id="btnUlozitZebricek">Uložit změny</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table table-hover align-middle mb-0 stats-table rank-table">
                                 <thead>
                                     <tr class="text-muted small text-uppercase">
                                         <th class="py-2">Pořadí</th>
                                         <th class="py-2">Třída</th>
                                         <th class="text-end py-2">Výhry</th>
+                                        <th class="text-end py-2" id="hlavickaAkciZebricku" hidden>Akce</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabulkaZeblicekTrid">
@@ -87,12 +106,12 @@
              
                 <div class="col-lg-6">
                     <div class="card border-0 shadow-sm rounded-3 h-100 p-4 stats-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                            <h2 class="h5 fw-bold mb-0 nadpis"><img src="../css/img/gold-medal.png" alt="Medaile" class="stats-header-logo img-fluid" style="width: 30px;">Poslední vítězové turnajů</h2>
-                            <span class="badge bg-light text-dark border">Přehled</span>
+                        <div class="stats-card-header">
+                            <h2 class="stats-card-title"><img src="../css/img/gold-medal.png" alt="Medaile" class="stats-header-logo stats-card-icon">Poslední vítězové turnajů</h2>
+                            <span class="stats-card-label">Přehled</span>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table table-hover align-middle mb-0 stats-table winners-table">
                                 <thead>
                                     <tr class="text-muted small text-uppercase">
                                         <th class="py-2">Turnaj</th>
@@ -111,6 +130,7 @@
                 </div>
 
             </div>
+
 
         </div>
     </main>

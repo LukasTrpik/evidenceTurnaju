@@ -10,6 +10,7 @@ async function isSigned() {
 
     const pozadatUcitel = document.getElementById("zadost");
     const zadosti = document.getElementById("zadosti");
+    const novinky = document.getElementById("navNovinky");
     const vytvoritTurnaj = document.getElementById("vytvoritTurnaj");
     const notifikace = document.getElementById("notifikace");
 
@@ -33,6 +34,7 @@ async function isSigned() {
 
         pozadatUcitel.classList.toggle("d-none", user.role !== "UZIVATEL");
         zadosti.classList.toggle("d-none", user.role !== "ADMIN");
+        novinky.classList.toggle("d-none", user.role !== "UCITEL" && user.role !== "ADMIN");
         vytvoritTurnaj.classList.toggle("d-none", user.role !== "UCITEL" && user.role !== "ADMIN");
 
         notifikace.classList.remove("d-none");
@@ -46,6 +48,7 @@ async function isSigned() {
         roleEl.classList.add("d-none");
         pozadatUcitel.classList.add("d-none");
         zadosti.classList.add("d-none");
+        novinky.classList.add("d-none");
         vytvoritTurnaj.classList.add("d-none");
         notifikace.classList.add("d-none");
     }

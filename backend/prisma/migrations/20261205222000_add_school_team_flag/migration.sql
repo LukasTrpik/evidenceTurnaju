@@ -1,0 +1,2 @@
+ALTER TABLE "TurnajTymy"
+ADD COLUMN "jeNasTym" BOOLEAN NOT NULL DEFAULT false;

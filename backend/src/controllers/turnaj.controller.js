@@ -2,9 +2,11 @@ import { prisma } from "../config/db.js";
 import { vygenerujPlayoff } from "./playoff.helpers.controller.js";
 import { Sport } from "@prisma/client";
 
+
 const sestavTymyData = (tymy) => tymy.map((tym) => ({
     nazev: tym.nazev.trim(),
     trida: tym.trida?.trim() || null,
+    jeNasTym: tym.jeNasTym ?? false,
     soupiska: {
         create: (tym.soupiska || []).map((hrac) => ({
             jmeno: hrac.jmeno.trim(),
@@ -139,6 +141,7 @@ const createTurnaj = async (req, res) => {
                     id: true,
                     nazev: true,
                     trida: true,
+                    jeNasTym: true,
                     soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
                 }
             }
@@ -165,7 +168,7 @@ const upravitTurnaj = async (req, res) => {
             pocetPostupujicich: true,
             tymy: {
                 orderBy: { id: "asc" },
-                select: { id: true, nazev: true, trida: true }
+                select: { id: true, nazev: true, trida: true, jeNasTym: true }
             },
             _count: {
                 select: { faze: true }
@@ -249,6 +252,7 @@ const upravitTurnaj = async (req, res) => {
                             id: true,
                             nazev: true,
                             trida: true,
+                            jeNasTym: true,
                             soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
                         }
                     }
@@ -262,6 +266,7 @@ const upravitTurnaj = async (req, res) => {
                     data: {
                         nazev: tymy[i].nazev.trim(),
                         trida: tymy[i].trida?.trim() || null,
+                        jeNasTym: tymy[i].jeNasTym ?? false,
                     }
                 });
             }
@@ -293,6 +298,7 @@ const upravitTurnaj = async (req, res) => {
                             id: true,
                             nazev: true,
                             trida: true,
+                            jeNasTym: true,
                             soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
                         }
                     }
@@ -356,6 +362,7 @@ const getTurnajDetail = async (req, res) => {
                     id: true,
                     nazev: true,
                     trida: true,
+                    jeNasTym: true,
                     soupiska: { select: { id: true, jmeno: true, prijmeni: true, cislo: true } }
                 }
             },
@@ -516,6 +523,8 @@ const getVitez = async (req, res) => {
     });
     res.status(200).json({ status: "success", data: { turnaj } });
 };
+
+
 
 const upravitInformaceTurnaje = async (req, res) => {
     const { id } = req.params;

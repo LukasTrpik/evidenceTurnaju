@@ -13,7 +13,12 @@ import galerieRoutes from "./routes/galerie.routes.js";
 import zadostRoutes from "./routes/zadost.routes.js";
 import zapasRoutes from "./routes/zapas.routes.js";
 import bugRoutes from "./routes/bug.routes.js";
+import novinkyRoutes from "./routes/novinky.routes.js"
 
+const frontendOrigins = (process.env.FRONTEND_ORIGIN || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 connectDB();
 
@@ -24,7 +29,7 @@ const app = express();
 
 
 app.use(cors({
-    origin: process.env.FRONTEND_ORIGIN,
+    origin: frontendOrigins,
     credentials: true,
 }));
 
@@ -43,6 +48,7 @@ app.use("/turnament", turnajRoutes);
 app.use("/teacher-requests", zadostRoutes);
 app.use("/match", zapasRoutes);
 app.use("/bugs", bugRoutes);
+app.use("/novinky", novinkyRoutes);
 
 
 app.use((err, req, res, next) => {

@@ -50,6 +50,7 @@
 
 .stats-card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -61,7 +62,9 @@
 
 .stats-card-title {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  min-width: 0;
   gap: 0.65rem;
   margin: 0;
   color: var(--color-primary);
@@ -256,6 +259,16 @@
   margin: 0 0 0.75rem;
 }
 
+.school-record-pie {
+  width: min(18rem, 70vw);
+  aspect-ratio: 1;
+  margin: 1rem auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: conic-gradient(var(--chart-segments, #e5e9f0 0% 100%));
+  box-shadow: var(--shadow-sm);
+}
+
 .stats-chart-value {
   display: inline-flex;
   align-items: center;
@@ -275,6 +288,18 @@
   height: 0.65rem;
   flex: 0 0 auto;
   border-radius: 50%;
+}
+
+.stats-chart-value i.school-record-win {
+  background: #198754;
+}
+
+.stats-chart-value i.school-record-loss {
+  background: #da1b21;
+}
+
+.stats-chart-value i.school-record-draw {
+  background: #e0a526;
 }
 
 @media (max-width: 767.98px) {
@@ -363,6 +388,10 @@
     content: "Výhry";
   }
 
+  .rank-table td:nth-child(4)::before {
+    content: "Akce";
+  }
+
   .winners-table td:nth-child(1)::before {
     content: "Turnaj";
   }
@@ -394,4 +423,47 @@
   .stats-table tbody tr {
     transition: none;
   }
+}
+
+.stats-ranking-editor {
+  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+}
+
+.stats-ranking-editor input[data-rank-field="trida"] {
+  max-width: 8rem;
+}
+
+.stats-ranking-editor input[data-rank-field="vyhry"] {
+  max-width: 6rem;
+}
+
+.stats-ranking-edit-button {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.stats-ranking-edit-button svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  vertical-align: -0.1rem;
+}
+
+.stats-ranking-edit-button:hover {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  color: var(--color-primary);
+}
+
+.stats-ranking-edit-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

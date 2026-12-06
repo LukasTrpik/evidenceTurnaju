@@ -12,6 +12,7 @@ const hracSchema = z.object({
 const tymSchema = z.object({
     nazev: z.string().min(1, "Název týmu je povinný."),
     trida: z.string().optional().nullable(),
+    jeNasTym: z.boolean().optional(),
     soupiska: z.array(hracSchema).optional(),
 });
 

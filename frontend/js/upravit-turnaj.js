@@ -76,6 +76,10 @@ function vykresliTymyForm(tymy) {
                         <input type="text" class="form-control form-control-sm t-trida-input" placeholder="Třída (např. 4.A)" value="${normalizujTridu(tym.trida)}">
                     </div>
                 </div>
+                <label class="d-flex align-items-center gap-2 small mt-2 mb-3">
+                    <input type="checkbox" class="form-check-input m-0 t-je-nas-tym" ${tym.jeNasTym || tym.trida?.trim() ? "checked" : ""}>
+                    <span>Tým naší školy (OA a VOŠ Valašské Meziříčí)</span>
+                </label>
             </div>
         `;
 
@@ -99,6 +103,11 @@ function pridejEventListeneryKTymum() {
     });
 
     container.querySelectorAll(".t-trida-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+            if (!e.target.value.trim()) return;
+            const checkbox = e.target.closest(".tym-block")?.querySelector(".t-je-nas-tym");
+            if (checkbox) checkbox.checked = true;
+        });
         input.addEventListener("blur", (e) => {
             e.target.value = normalizujTridu(e.target.value);
         });
@@ -110,7 +119,7 @@ if (btnPridatTymEl) {
     btnPridatTymEl.addEventListener("click", () => {
         if (!nactenyTurnaj) nactenyTurnaj = { tymy: [] };
         if (!nactenyTurnaj.tymy) nactenyTurnaj.tymy = [];
-        nactenyTurnaj.tymy.push({ nazev: "", trida: "" });
+        nactenyTurnaj.tymy.push({ nazev: "", trida: "", jeNasTym: false });
         vykresliTymyForm(nactenyTurnaj.tymy);
     });
 }
@@ -197,9 +206,10 @@ if (formular) {
         document.querySelectorAll(".tym-block").forEach(block => {
             const nazev = block.querySelector(".t-nazev-input").value.trim();
             const trida = normalizujTridu(block.querySelector(".t-trida-input").value);
+            const jeNasTym = block.querySelector(".t-je-nas-tym").checked;
             
             if (nazev) {
-                sbiraneTymy.push({ nazev, trida });
+                sbiraneTymy.push({ nazev, trida, jeNasTym });
             }
         });
 

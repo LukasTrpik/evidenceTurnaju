@@ -6,12 +6,15 @@ import { vypocitejTabulku } from '../controllers/zapas.controller.js';
 import { validateRequest } from '../middleware/validateRequests.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { turnajSchema, upravInformaceSchema,} from '../validators/turnajValidator.js';
+import { getZebricekTrid, ulozZebricekTrid } from '../controllers/zebricek.controller.js';
+import { zebricekTridSchema } from '../validators/zebricekValidator.js';
 
 const router = express.Router();
 
 
 router.get("/sports", asyncHandler(getSporty));
 router.get("/winners", asyncHandler(getVitez));
+router.get("/class-ranking", asyncHandler(getZebricekTrid));
 router.get("/homepage",asyncHandler(getHomepageData))
 
 
@@ -25,6 +28,7 @@ router.get("/:id", asyncHandler(getTurnajDetail));
 
 router.use(authMiddleware);
 
+router.put("/class-ranking", requireRole("UCITEL", "ADMIN"), validateRequest(zebricekTridSchema), asyncHandler(ulozZebricekTrid));
 router.put('/:id/info', requireRole("UCITEL", "ADMIN"), validateRequest(upravInformaceSchema), asyncHandler(upravitInformaceTurnaje));
 router.post("/create-turnament", requireRole("UCITEL", "ADMIN"), validateRequest(turnajSchema), asyncHandler(createTurnaj));
 router.put("/:id", requireRole("UCITEL", "ADMIN"), validateRequest(turnajSchema), asyncHandler(upravitTurnaj));

@@ -25,6 +25,7 @@ model Uzivatel {
   notifikace Notifikace[]
   bugy BugReport[]
   fotky      Fotka[]
+  novinky Novinka[]
 }
 
 enum Role {
@@ -84,6 +85,12 @@ model RegistracniKod {
   kod       String   @unique
   pouzito   Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+model ZebricekTrid {
+  id        String   @id @default("main")
+  rows      Json
+  updatedAt DateTime @updatedAt
 }
 
 model Turnaj {
@@ -158,6 +165,7 @@ model TurnajTymy {
   turnajId String
   nazev    String
   trida    String?
+  jeNasTym Boolean @default(false)
 
   turnaj         Turnaj        @relation("TymyVTurnaji", fields: [turnajId], references: [id], onDelete: Cascade)
   vitezneTurnaje Turnaj[]      @relation("VitezTurnaje")
@@ -269,4 +277,25 @@ model Fotka {
   autor  Uzivatel? @relation(fields: [autorId], references: [id], onDelete: SetNull)
 
   @@index([turnajId, createdAt])
+}
+
+model Novinka {
+  id        String   @id @default(uuid())
+  autorId   String?
+  title     String
+  category  String
+  intro     String?
+  body      String
+  date      DateTime
+  imageUrl  String?
+  imageKlic String?  @unique
+  imageAlt  String?
+  imagePanX Float    @default(0)
+  imagePanY Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  autor Uzivatel? @relation(fields: [autorId], references: [id], onDelete: SetNull)
+
+  @@index([date, createdAt])
 }

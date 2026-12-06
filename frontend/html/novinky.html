@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Správa novinek a příprava článků pro web EvidenceTurnajů.eu.">
+    <title>Správa novinek | EvidenceTurnajů.eu</title>
+    <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script>
+        const savedTheme = localStorage.getItem('themePreference') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/novinky.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <div id="navPlaceholder"></div>
+
+    <main id="main-content" class="flex-grow-1 py-4 py-md-5">
+        <div class="container news-admin-container">
+            <header class="news-admin-header mb-4">
+                <div class="news-admin-heading d-flex flex-column flex-md-row align-items-center gap-4 text-center text-md-start">
+                    <img src="../css/img/logo-bez.png" alt="Logo školy" class="stats-header-logo img-fluid">
+                    <div>
+                        <h1 class="h2 fw-bold text-main mb-1">Správa novinek</h1>
+                        <p class="text-muted mb-0">Připravte článek, který se zobrazí návštěvníkům na úvodní stránce.</p>
+                    </div>
+                </div>
+            </header>
+
+            <form id="newsForm" class="news-editor-layout" novalidate>
+                <section class="news-editor-card" aria-labelledby="articleFormTitle">
+                    <div class="news-card-heading">
+                        <div>
+                            <span class="news-step">01 / OBSAH</span>
+                            <h2 id="articleFormTitle">Nový článek</h2>
+                            <p>Vyplňte základní informace a napište text novinky.</p>
+                        </div>
+                    </div>
+
+                    <div class="news-form-fields">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="articleTitle" name="title" placeholder="Nadpis článku" maxlength="100" required>
+                            <label for="articleTitle">Nadpis článku <span aria-hidden="true">*</span></label>
+                        </div>
+                        <div class="news-field-help"><span id="titleCount">0</span>/100 znaků</div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="articleCategory" name="category">
+                                        <option value="Turnaje">Turnaje</option>
+                                        <option value="Výsledky">Výsledky</option>
+                                        <option value="Školní sport">Školní sport</option>
+                                        <option value="Oznámení">Oznámení</option>
+                                    </select>
+                                    <label for="articleCategory">Kategorie</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="articleDate" name="date">
+                                    <label for="articleDate">Datum článku</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="articleIntro" class="form-label news-label">Krátký úvod</label>
+                            <textarea class="form-control" id="articleIntro" name="intro" rows="3" maxlength="220" placeholder="Stručně představte, o čem článek je."></textarea>
+                            <div class="news-field-help"><span id="introCount">0</span>/220 znaků</div>
+                        </div>
+
+                        <div>
+                            <label for="articleBody" class="form-label news-label">Text článku <span aria-hidden="true">*</span></label>
+                            <textarea class="form-control news-body-input" id="articleBody" name="body" rows="10" placeholder="Napište celý článek..." required></textarea>
+                            <div class="form-text">Text můžete rozdělit do odstavců prázdným řádkem.</div>
+                        </div>
+
+                        <div class="news-upload-group">
+                            <label for="articleImage" class="form-label news-label">Titulní obrázek</label>
+                            <label for="articleImage" class="news-upload" id="uploadArea">
+                                <span class="news-upload-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        <path d="m21 15-5-5L5 21"></path>
+                                    </svg>
+                                </span>
+                                <span class="news-upload-copy"><strong>Vyberte obrázek</strong><span>nebo klikněte sem · JPG, PNG nebo WebP, max. 8 MB</span></span>
+                                <input type="file" id="articleImage" name="image" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                            <div id="fileError" class="news-file-error" role="alert" hidden></div>
+                            <div id="selectedFile" class="news-selected-file" hidden>
+                                <span id="selectedFileName"></span>
+                                <button type="button" class="news-remove-file" id="removeImage" aria-label="Odebrat obrázek">Odebrat</button>
+                            </div>
+                            <div class="form-floating mt-3">
+                                <input type="text" class="form-control" id="imageAlt" name="imageAlt" placeholder="Popis obrázku" maxlength="160" disabled>
+                                <label for="imageAlt">Alternativní text obrázku</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="formMessage" class="news-form-message" role="status" aria-live="polite"></div>
+                    <div class="news-form-actions">
+                        <a href="../html/index.html" class="btn btn-secondary px-4 py-2">Zrušit</a>
+                        <button type="submit" class="btn login-btn px-4 py-2" id="submitNewsBtn" name="action" value="publish">Zveřejnit článek</button>
+                    </div>
+                </section>
+
+                <aside class="news-preview-card" aria-labelledby="previewTitle">
+                    <div class="news-preview-top">
+                        <div>
+                            <span class="news-step">02 / NÁHLED</span>
+                            <h2 id="previewTitle">Jak bude článek vypadat</h2>
+                        </div>
+                        <span class="news-preview-live"><span></span> Živý náhled</span>
+                    </div>
+                    <article class="news-preview-article">
+                        <div class="news-preview-image" id="previewImageWrap" role="group" aria-label="Polohování titulního obrázku" aria-describedby="imagePositionHelp" tabindex="-1">
+                            <img id="previewImage" alt="" hidden>
+                            <div class="news-image-placeholder" id="imagePlaceholder">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <path d="m21 15-5-5L5 21"></path>
+                                </svg>
+                                <span>Náhledový obrázek</span>
+                            </div>
+                        </div>
+                        <div class="news-image-tools">
+                            <p class="news-image-position-hint" id="imagePositionHelp" hidden>Chyťte obrázek a táhněte pro úpravu výřezu. Polohu lze doladit také šipkami.</p>
+                            <button type="button" class="news-image-reset" id="resetImagePosition" hidden>Vycentrovat výřez</button>
+                        </div>
+                        <div class="news-preview-copy">
+                            <div class="news-preview-meta"><span id="previewCategory">Turnaje</span><time id="previewDate"></time></div>
+                            <h3 id="previewArticleTitle">Nadpis vašeho článku</h3>
+                            <p id="previewIntro">Krátký úvod článku se zobrazí právě zde. Při psaní se náhled automaticky aktualizuje.</p>
+                            <div class="news-preview-body" id="previewBody">Celý text článku se zobrazí po vyplnění textového pole.</div>
+                        </div>
+                    </article>
+                    <p class="news-preview-hint">Náhled je orientační a může se lišit od finální podoby na webu.</p>
+                </aside>
+            </form>
+        </div>
+    </main>
+
+    <div id="footerPlaceholder"></div>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth-guard.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/loadNav.js"></script>
+    <script src="../js/notifications.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/novinky.js"></script>
+</body>
+
+</html>

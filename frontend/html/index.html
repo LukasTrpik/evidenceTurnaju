@@ -42,7 +42,7 @@
                 </p>
                 <div class="home-hero-actions">
                     <a href="#current-tournaments" class="btn btn-danger home-hero-btn">Aktuální turnaje</a>
-                    <a href="#latest-results" class="btn home-hero-btn home-hero-btn--outline">Nejnovější výsledky</a>
+                    <a href="#novinky" class="btn home-hero-btn home-hero-btn--outline">Zobrazit novinky</a>
                 </div>
             </div>
 
@@ -163,31 +163,38 @@
                 </section>
 
             </div>
+        </div>
 
-            <section class="home-why" aria-labelledby="aboutPlatformTitle">
-                <h2 id="aboutPlatformTitle" class="home-section-heading">Co tu najdete?</h2>
-                <div class="row g-4">
-                    <div class="col-md-4">
-                        <article class="home-feature-card">
-                            <span class="home-feature-num">01</span>
-                            <h3>Rozpisy kdykoliv.</h3>
-                            <p class="home-feature-quote">„Okamžitý přehled, kdy hraje vaše třída a proti komu nastoupí.“</p>
-                        </article>
-                    </div>
-                    <div class="col-md-4">
-                        <article class="home-feature-card is-red">
-                            <span class="home-feature-num">02</span>
-                            <h3>Výsledky živě.</h3>
-                            <p class="home-feature-quote">„Skóre, tabulky skupin i pavouk play-off aktualizované přímo během turnaje.“</p>
-                        </article>
-                    </div>
-                    <div class="col-md-4">
-                        <article class="home-feature-card">
-                            <span class="home-feature-num">03</span>
-                            <h3>Mezi třídami i školami.</h3>
-                            <p class="home-feature-quote">„Od vánočních turnajů v tělocvičně až po meziškolní turnaje ve Valmezu.“</p>
-                        </article>
-                    </div>
+        <section class="custom-why-section" aria-labelledby="customWhyTitle">
+            <div class="container py-4 py-md-5 text-center">
+                <h2 id="customWhyTitle" class="custom-why-heading">Co tu najdete?</h2>
+                <div class="custom-why-cards">
+                    <article class="custom-why-card">
+                        <h3 class="card-title">Rozpisy kdykoliv</h3>
+                        <p class="card-quote">Okamžitý přehled, kdy hraje vaše třída a proti komu nastoupí.</p>
+                        <p class="card-call">Přehledné a snadno dostupné informace.</p>
+                    </article>
+
+                    <article class="custom-why-card custom-why-card-light">
+                        <h3 class="card-title">Výsledky živě</h3>
+                        <p class="card-quote">Aktualizované skóre, tabulky i pavouk play-off během turnaje.</p>
+                        <p class="card-call">Nezmeškáte žádné změny ani zápasy.</p>
+                    </article>
+
+                    <article class="custom-why-card">
+                        <h3 class="card-title">Mezi třídami i školami</h3>
+                        <p class="card-quote">Soutěže od vánočních turnajů až po meziškolní zápasy ve Valmezu.</p>
+                        <p class="card-call">Vše přehledně na jednom místě.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <div class="container home-content" id="novinky">
+            <section class="news-section" aria-labelledby="newsTitle">
+                <h2 id="newsTitle" class="home-section-heading mb-4">Novinky</h2>
+                <div class="news-grid">
+                    <p class="text-muted mb-0" id="newsEmptyState">Zatím nebyly zveřejněny žádné novinky.</p>
                 </div>
             </section>
         </div>
@@ -201,6 +208,7 @@
     <script src="../js/notifications.js"></script>
     <script src="../js/loadNav.js"></script>
     <script src="../js/index.js"></script>
+    <script src="../js/index-news.js"></script>
 
 </body>
 </html>

@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zdroje a Atribuce | EvidenceTurnajů.eu</title>
-    <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
-  
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script>
+    const savedTheme = localStorage.getItem('themePreference') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
   <style>
     :root {
-    
       --primary-dark: #0f172a;
       --bg-canvas: #f8fafc;
     }
@@ -102,11 +103,11 @@
     }
   </style>
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 
   <div id="navPlaceholder"></div>
 
-  <main class="container py-5">
+  <main class="container py-5 flex-grow-1">
     <div class="row justify-content-center">
       <div class="col-lg-10 col-xl-9">
         <article class="policy-card">
@@ -116,7 +117,6 @@
 
           <p>Tato stránka obsahuje přehled všech použitých podkladů, grafických prvků, ikonových sad, softwarových knihoven, školních materiálů a asistivních technologií využytých při vývoji webové platformy <strong>EvidenceTurnajů.eu (OAVM SportIS)</strong>.</p>
 
-       
           <h2>Ikony & Vizuální Symboly</h2>
           <p>Na platformě jsou využívány volně dostupné i licencované sady ikon a vektory:</p>
           <ul>
@@ -154,7 +154,6 @@
             </li>
           </ul>
 
-          <!-- Obrázky a Vizuální Média -->
           <h2>Fotografie & Vizuální Média</h2>
           <p>Použité fotografie, sportovní výřezy a pozadí pocházejí z veřejných databází s licencemi umožňujícími volné nekomerční i komerční užití (např. Unsplash, Pexels, Freepik CC/Free License):</p>
           <ul>
@@ -162,18 +161,15 @@
             <li><strong>Loga škol a organizací:</strong> Emblémy a logotypy škol (včetně OAVM) jsou použity výhradně k identifikaci pořadatelů a účastníků turnajů a zůstávají majetkem příslušných škol a klubů.</li>
           </ul>
 
-   
           <h2>Školní Záštita & Projektové Podklady</h2>
           <ul>
             <li><strong>Škola:</strong> Obchodní akademie a Vyšší odborná škola Valašské Meziříčí (OAVM).</li>
             <li><strong>Systém:</strong> OAVM SportIS – Evidenční a turnajová platforma určená pro organizaci školních i veřejných sportovních soutěží.</li>
           </ul>
 
-       
           <h2>Využití AI Nástrojů (Generativní AI)</h2>
           <p>Při vývoji této aplikace byly využity nástroje umělé inteligence (AI Assistant / Claude / ChatGPT / Gemini) jako tvorba pomocného kódu, konzultace architektury, optimalizace CSS/JS animací a stylizace právních a technických podkladů.</p>
 
-       
           <h2>Knihovny & Webové Technologie</h2>
           <ul>
             <li><strong>Bootstrap 5:</strong> Responsive Layout System & Components Framework (<a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer" class="source-link">getbootstrap.com</a>).</li>
@@ -191,8 +187,9 @@
   </main>
 
   <div id="footerPlaceholder"></div>
-  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/config.js"></script>
+  <script src="../js/auth-guard.js"></script>
   <script src="../js/navbar.js"></script>
   <script src="../js/notifications.js"></script>
   <script src="../js/loadNav.js"></script>

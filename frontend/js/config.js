@@ -37,12 +37,10 @@ async function getAktualnihoUzivatele() {
                 if (!res.ok) return null;
                 return await res.json();
             })
-            .catch((error) => {
-                if (!window.location.href.includes("503.html")) {
-                    window.location.href = "../html/503.html";
-                }
-                return null;
-            });
+           .catch((error) => {
+    console.warn("Backend /auth/me není dostupný, pokračuji bez přihlášení:", error);
+    return null;
+});
     }
     return authPromise;
 }
