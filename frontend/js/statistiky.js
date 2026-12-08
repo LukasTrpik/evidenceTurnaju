@@ -89,7 +89,7 @@ function vytvorMedaili(pozice) {
     const medaile = {
         1: { src: "../css/img/gold-medal.png", alt: "Zlatá medaile" },
         2: { src: "../css/img/silver-medal.png", alt: "Stříbrná medaile" },
-        3: { src: "../css/img/bronz-medal.png", alt: "Bronzová medaile" },
+        3: { src: "../css/img/bronze-medal.png", alt: "Bronzová medaile" },
     }[pozice];
 
     if (medaile) {
@@ -222,7 +222,8 @@ function nastavRezimUpravy(editMode) {
 
 async function nastavOpravneniZebricku() {
     const prihlasenyUzivatel = await getAktualnihoUzivatele();
-    muzeUpravitZebricek = prihlasenyUzivatel?.data?.uzivatel?.role === "ADMIN"|| "UCITEL";
+    const role = prihlasenyUzivatel?.data?.uzivatel?.role;
+    muzeUpravitZebricek = role === "ADMIN" || role === "UCITEL";
     tlacitkoUpravitZebricek.hidden = !muzeUpravitZebricek;
 }
 
