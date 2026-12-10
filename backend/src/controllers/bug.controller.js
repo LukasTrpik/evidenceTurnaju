@@ -3,11 +3,10 @@ import { prisma } from "../config/db.js";
 const nahlasitChybu = async (req, res) => {
     const { nadpis, popis, strankaUrl } = req.body;
     const uzivatelId = req.uzivatel ? req.uzivatel.id : null;
-    const celeJmenoUzivatele = req.uzivatel.prijmeni 
-        ? `${req.uzivatel.jmeno} ${req.uzivatel.prijmeni}` 
-        : req.uzivatel.jmeno;
+    const celeJmenoUzivatele = req.uzivatel
+        ? (req.uzivatel.prijmeni ? `${req.uzivatel.jmeno} ${req.uzivatel.prijmeni}` : req.uzivatel.jmeno)
+        : "Nepřihlášený uživatel";
 
-   
     const novyBug = await prisma.bugReport.create({
         data: { uzivatelId, nadpis, popis, strankaUrl },
         select: {
@@ -17,7 +16,6 @@ const nahlasitChybu = async (req, res) => {
         }
     });
 
-   
     const admini = await prisma.uzivatel.findMany({
         where: { role: "ADMIN" },
         select: { id: true },
@@ -26,7 +24,7 @@ const nahlasitChybu = async (req, res) => {
     const notifikace = await prisma.notifikace.createMany({
         data: admini.map(admin => ({
             uzivatelId: admin.id,
-            typ: "BUG_REPORT", 
+            typ: "BUG_REPORT",
             zprava: `Uživatel ${celeJmenoUzivatele} nahlásil chybu: ${nadpis}`,
             prectena: false,
         })),

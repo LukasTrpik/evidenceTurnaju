@@ -303,8 +303,12 @@
                         <img id="lbImg" class="gal-lb-img d-none" alt="">
                         <span class="gal-lb-count d-lg-none" id="lbCount" aria-hidden="true"></span>
                         <button type="button" class="btn-close gal-lb-close d-lg-none" data-bs-dismiss="modal" aria-label="Zavřít náhled"></button>
-                        <button type="button" class="gal-nav prev" id="lbPrev" aria-label="Předchozí fotka">&lsaquo;</button>
-                        <button type="button" class="gal-nav next" id="lbNext" aria-label="Další fotka">&rsaquo;</button>
+                        <button type="button" class="gal-nav prev" id="lbPrev" aria-label="Předchozí fotka">
+                            <img src="../css/img/arrow-back.svg" alt="" aria-hidden="true">
+                        </button>
+                        <button type="button" class="gal-nav next" id="lbNext" aria-label="Další fotka">
+                            <img src="../css/img/arrow-forward.svg" alt="" aria-hidden="true">
+                        </button>
                     </div>
                     <aside class="gal-lb-side">
                         <div class="gal-lb-head d-flex justify-content-between align-items-start gap-2">
@@ -313,7 +317,7 @@
                         </div>
                         <button type="button" class="gal-lb-toggle" id="lbInfoToggle" aria-expanded="false" aria-controls="lbDetails">
                             <span>Detaily fotky</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                            <img src="../css/img/arrow-down.svg" alt="" aria-hidden="true">
                         </button>
                         <div class="gal-lb-details" id="lbDetails">
                             <div class="gal-author"><i id="lbAv" aria-hidden="true"></i><div><span id="lbAuthor"></span><small>Přidal(a)</small></div></div>
@@ -334,7 +338,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="modal-header-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <img src="../css/img/file.svg" alt="" aria-hidden="true">
                     </div>
                     <div>
                         <h2 class="modal-title" id="galUploadTitle">Nahrát fotky</h2>
@@ -372,7 +376,7 @@
                 <button type="button" class="btn-close modal-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                 <div class="modal-body">
                     <div class="modal-icon-badge">
-                        <svg class="modal-svg-icon gal-icon-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
+                        <img src="../css/img/bin.svg" alt="" class="modal-svg-icon" aria-hidden="true">
                     </div>
                     <h2 class="modal-title modal-heading" id="galDeleteTitle">Smazat fotku?</h2>
                     <p class="modal-text" id="galDeleteText">Fotka bude nenávratně odstraněna z galerie i z úložiště.</p>

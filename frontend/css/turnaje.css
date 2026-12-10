@@ -66,16 +66,45 @@
     overflow: hidden;
 }
 
-.sport-bg-default   { background: linear-gradient(135deg, #6c757d, #343a40); }
-.sport-bg-fotbal    { background: linear-gradient(135deg, #28a745, #155d27); }
-.sport-bg-futsal    { background: linear-gradient(135deg, #17a2b8, #0b5e6b); }
-.sport-bg-basketbal { background: linear-gradient(135deg, #fd7e14, #9a4c0b); }
-.sport-bg-volejbal  { background: linear-gradient(135deg, #ffc107, #997404); }
-.sport-bg-nohejbal  { background: linear-gradient(135deg, #6f42c1, #432775); }
-.sport-bg-florbal   { background: linear-gradient(135deg, #dc3545, #7a1d26); }
-.sport-bg-hazena    { background: linear-gradient(135deg, #d63384, #851f52); }
-.sport-bg-ringo     { background: linear-gradient(135deg, #795548, #3e2723); }
-.sport-bg-tenis     { background: linear-gradient(135deg, #ff9800, #e65100); }
+.sport-bg-default {
+    background: linear-gradient(135deg, #6c757d, #343a40);
+}
+
+.sport-bg-fotbal {
+    background: linear-gradient(135deg, #28a745, #155d27);
+}
+
+.sport-bg-futsal {
+    background: linear-gradient(135deg, #17a2b8, #0b5e6b);
+}
+
+.sport-bg-basketbal {
+    background: linear-gradient(135deg, #fd7e14, #9a4c0b);
+}
+
+.sport-bg-volejbal {
+    background: linear-gradient(135deg, #ffc107, #997404);
+}
+
+.sport-bg-nohejbal {
+    background: linear-gradient(135deg, #6f42c1, #432775);
+}
+
+.sport-bg-florbal {
+    background: linear-gradient(135deg, #dc3545, #7a1d26);
+}
+
+.sport-bg-hazena {
+    background: linear-gradient(135deg, #d63384, #851f52);
+}
+
+.sport-bg-ringo {
+    background: linear-gradient(135deg, #795548, #3e2723);
+}
+
+.sport-bg-tenis {
+    background: linear-gradient(135deg, #ff9800, #e65100);
+}
 
 .sport-silueta-img {
     position: absolute;
@@ -251,19 +280,46 @@
     letter-spacing: 1px;
 }
 
-.score-val-winner  { color: var(--color-success) !important; font-weight: 800; }
-.score-val-loser   { color: var(--color-danger) !important; font-weight: 500; opacity: 0.75; }
-.score-val-draw    { color: #d97706 !important; font-weight: 800; }
-.score-val-neutral { color: var(--text-main); font-weight: 700; }
+.score-val-winner {
+    color: var(--color-success) !important;
+    font-weight: 800;
+}
+
+.score-val-loser {
+    color: var(--color-danger) !important;
+    font-weight: 500;
+    opacity: 0.75;
+}
+
+.score-val-draw {
+    color: #d97706 !important;
+    font-weight: 800;
+}
+
+.score-val-neutral {
+    color: var(--text-main);
+    font-weight: 700;
+}
 
 .live-pulse-badge {
     animation: livePulse 1.5s infinite;
 }
 
 @keyframes livePulse {
-    0%   { opacity: 1; transform: scale(1); }
-    50%  { opacity: 0.6; transform: scale(0.96); }
-    100% { opacity: 1; transform: scale(1); }
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(0.96);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .btn-ctrl-btn {
@@ -644,10 +700,29 @@
     font-size: 0.85rem;
 }
 
-.rank-1       { background-color: #FFF3CD; color: #856404; border: 1px solid #FFEBAA; }
-.rank-2       { background-color: #E2E3E5; color: #383D41; border: 1px solid #D6D8DB; }
-.rank-3       { background-color: #F8D7DA; color: #721C24; border: 1px solid #F5C6CB; }
-.rank-default { background-color: var(--bg-surface-subtle); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+.rank-1 {
+    background-color: #FFF3CD;
+    color: #856404;
+    border: 1px solid #FFEBAA;
+}
+
+.rank-2 {
+    background-color: #E2E3E5;
+    color: #383D41;
+    border: 1px solid #D6D8DB;
+}
+
+.rank-3 {
+    background-color: #F8D7DA;
+    color: #721C24;
+    border: 1px solid #F5C6CB;
+}
+
+.rank-default {
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+}
 
 .hltv-standing-card {
     background-color: var(--bg-surface);
@@ -699,7 +774,7 @@ footer {
     position: fixed;
     top: 0;
     bottom: 0;
-    width: clamp(140px, 16vw, 240px);
+    width: 190px;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;

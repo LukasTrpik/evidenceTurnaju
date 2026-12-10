@@ -1,6 +1,5 @@
 .account-page {
     position: relative;
-    isolation: isolate;
 }
 
 .account-hero,
@@ -11,19 +10,17 @@
     box-shadow: var(--shadow-sm) !important;
 }
 
-.account-hero {
-    overflow: hidden;
-    border-left: 4px solid var(--color-danger) !important;
-    background:
-        radial-gradient(circle at 90% 12%, var(--color-primary-subtle), transparent 34%),
-        var(--bg-surface);
-}
+
 
 .account-hero-logo {
-    width: clamp(5rem, 12vw, 7.5rem);
+    width: 6.5rem;
     height: auto;
     flex: 0 0 auto;
     object-fit: contain;
+}
+
+.role{
+    color: var(--color-primary) !important;
 }
 
 .account-kicker {

@@ -1,16 +1,13 @@
-
-
 const POVOLENE_TYPY = ["image/jpeg", "image/png", "image/webp"];
-const MAX_VELIKOST = 30 * 1024 * 1024; // 30 MB
+const MAX_VELIKOST = 30 * 1024 * 1024;
 const MAX_NAJEDNOU = 20;
 const FILTR_VSE = "Vše";
-const SVG_NS = "http://www.w3.org/2000/svg";
 
-const IKONY = {
-    kos: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6",
-    krizek: "M18 6 6 18M6 6l12 12",
-    ok: "M20 6 9 17l-5-5",
-    soubor: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",
+const CESTY_IKON = {
+    kos: "../css/img/bin.svg",
+    krizek: "../css/img/cross.svg",
+    ok: "../css/img/check.svg",
+    soubor: "../css/img/file.svg",
 };
 
 const stav = {
@@ -19,17 +16,16 @@ const stav = {
     filtr: FILTR_VSE,
     mozeSpravovat: false,
     nahrava: false,
-    index: -1, 
+    index: -1,
     inicializovano: false,
     fronta: [],
     dalsiId: 0,
-    mazani: null, 
+    mazani: null,
     prechod: null,
 };
 
 const el = {};
 const fokus = {};
-
 
 
 function toast(zprava, typ) {
@@ -87,20 +83,13 @@ function viditelne() {
     return stav.filtr === FILTR_VSE ? stav.fotky : stav.fotky.filter((f) => f.tag === stav.filtr);
 }
 
-function svgIkona(klic) {
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "2");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", IKONY[klic]);
-    svg.append(path);
-    return svg;
+function svgIkona(klic, trida = "") {
+    const img = document.createElement("img");
+    img.src = CESTY_IKON[klic];
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    if (trida) img.className = trida;
+    return img;
 }
 
 function modal(prvek) {
@@ -120,7 +109,6 @@ function vratFokus(klic, zaloha) {
 }
 
 
-
 function zobrazChybu(text) {
     el.error.textContent = text;
     el.error.classList.remove("d-none");
@@ -130,7 +118,6 @@ function skryjChybu() {
     el.error.textContent = "";
     el.error.classList.add("d-none");
 }
-
 
 
 function vytvorKartu(foto) {
@@ -271,7 +258,6 @@ function pripojKartu(foto) {
 }
 
 
-
 async function nactiFotky() {
     pokazSkeleton();
     try {
@@ -296,7 +282,6 @@ async function nactiFotky() {
         zobrazChybu("Nepodařilo se spojit se serverem.");
     }
 }
-
 
 
 function validujSoubor(soubor) {
@@ -330,10 +315,10 @@ function vytvorRadekFronty(polozka) {
     if (polozka.url) {
         const img = document.createElement("img");
         img.alt = "";
-        img.src = polozka.url; 
+        img.src = polozka.url;
         nahled.append(img);
     } else {
-        nahled.append(svgIkona("soubor"));
+        nahled.append(svgIkona("soubor", "gal-icon-img"));
     }
 
     const telo = document.createElement("div");
@@ -354,8 +339,7 @@ function vytvorRadekFronty(polozka) {
         spinner.setAttribute("aria-hidden", "true");
         akce.append(spinner);
     } else if (polozka.stav === "hotovo") {
-        const ok = svgIkona("ok");
-        ok.classList.add("gal-queue-ok");
+        const ok = svgIkona("ok", "gal-queue-ok");
         akce.append(ok);
     } else {
         const odebrat = document.createElement("button");
@@ -445,7 +429,6 @@ async function nahrajJedenSoubor(soubor) {
     formData.append("foto", soubor);
     formData.append("tag", el.tag.value);
 
-
     const response = await fetch(apiUrl(), {
         method: "POST",
         credentials: "include",
@@ -505,7 +488,6 @@ async function spustitNahravani() {
         toast(nahrano === 1 ? "Fotka byla nahrána." : `Nahráno fotek: ${nahrano}.`, "success");
     }
 
- 
     if (stav.fronta.every((p) => p.stav === "hotovo")) {
         modal(el.uploadModal).hide();
     }
@@ -516,9 +498,8 @@ function uklidFrontu() {
     stav.fronta = [];
     el.queue.replaceChildren();
     el.uploadStatus.textContent = "";
-    el.input.value = ""; 
+    el.input.value = "";
 }
-
 
 
 function predNactiSousedy(seznam) {
@@ -597,7 +578,6 @@ function stahnoutAktualni() {
 }
 
 
-
 function naplnSmazani(foto) {
     const url = bezpecnaUrl(foto.url);
     if (url) {
@@ -619,7 +599,6 @@ function pozadejSmazani(fotoId, zdroj) {
     naplnSmazani(foto);
 
     if (zdroj === "nahled") {
-     
         stav.prechod = "smazat";
         modal(el.modal).hide();
     } else {
@@ -676,7 +655,6 @@ async function potvrdSmazani() {
 }
 
 
-
 function najdiPrvky() {
     const id = (x) => document.getElementById(x);
     Object.assign(el, {
@@ -726,7 +704,6 @@ function najdiPrvky() {
 }
 
 function pripojUdalosti() {
-
     el.input.addEventListener("change", () => {
         pridejDoFronty(el.input.files);
         el.input.value = "";
@@ -748,16 +725,14 @@ function pripojUdalosti() {
         pridejDoFronty(e.dataTransfer?.files);
     });
 
-
     el.uploadStart.addEventListener("click", spustitNahravani);
     el.uploadModal.addEventListener("hide.bs.modal", (e) => {
-        if (stav.nahrava) e.preventDefault(); 
+        if (stav.nahrava) e.preventDefault();
     });
     el.uploadModal.addEventListener("hidden.bs.modal", () => {
         uklidFrontu();
         vratFokus("nahrani", el.input);
     });
-
 
     el.lbPrev.addEventListener("click", () => posun(-1));
     el.lbNext.addEventListener("click", () => posun(1));
@@ -784,7 +759,6 @@ function pripojUdalosti() {
         vratFokus("nahled", el.chips.querySelector("button"));
     });
 
-  
     let startX = null;
     let startY = null;
     el.lbStage.addEventListener("pointerdown", (e) => {
@@ -805,7 +779,6 @@ function pripojUdalosti() {
         startY = null;
     });
 
-
     el.delConfirm.addEventListener("click", potvrdSmazani);
     el.delModal.addEventListener("hide.bs.modal", (e) => {
         if (stav.mazani?.bezi) e.preventDefault();
@@ -816,7 +789,6 @@ function pripojUdalosti() {
         if (!m) return;
 
         if (m.zdroj === "nahled") {
-          
             if (!m.potvrzeno) {
                 const index = viditelne().findIndex((f) => f.id === m.fotoId);
                 if (index !== -1) {

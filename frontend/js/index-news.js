@@ -7,27 +7,22 @@ function formatujDatumClanku(isoDate) {
     return `Publikováno: ${new Intl.DateTimeFormat("cs-CZ", { dateStyle: "long" }).format(datum)}`;
 }
 
-function vytvorTlacitkoAkce(akce, ariaLabel, ikonaPath, text, extraTrida = "") {
+function vytvorTlacitkoAkce(akce, ariaLabel, ikonaSrc, text, extraTrida = "") {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `news-admin-action ${extraTrida}`.trim();
     btn.dataset.newsAction = akce;
     btn.setAttribute("aria-label", ariaLabel);
 
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.8");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = ikonaPath;
+    const img = document.createElement("img");
+    img.src = ikonaSrc;
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
 
     const span = document.createElement("span");
     span.textContent = text;
 
-    btn.append(svg, span);
+    btn.append(img, span);
     return btn;
 }
 
@@ -40,16 +35,16 @@ function vytvorKartuClanku(clanek, jeAdmin) {
         const actions = document.createElement("div");
         actions.className = "news-admin-actions";
 
-        const editBtn = vytvorTlacitkoAkce(
+      const editBtn = vytvorTlacitkoAkce(
             "edit",
             `Upravit článek ${clanek.title}`,
-            '<path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>',
+            "../css/img/pen.svg",
             "Upravit"
         );
         const deleteBtn = vytvorTlacitkoAkce(
             "delete",
             `Smazat článek ${clanek.title}`,
-            '<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path>',
+            "../css/img/bin.svg",
             "Smazat",
             "news-admin-action-delete"
         );

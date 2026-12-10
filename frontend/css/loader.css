@@ -1,4 +1,3 @@
-
 html.loader-pending {
     background-color: var(--bg-body, #FAF8F8);
 }
@@ -20,14 +19,16 @@ html.loader-active body {
     --ldr-border: var(--border-color, #DEE2E6);
     --ldr-shadow: rgba(11, 18, 32, 0.35);
     --ldr-bounce: 1.1s;
-
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 10000;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+    padding: 1.5rem;
     background-color: var(--ldr-bg);
     color: var(--ldr-text);
     opacity: 1;
@@ -59,31 +60,29 @@ html[data-theme="dark"] #evt-loader {
     text-align: center;
 }
 
-
-
-
 .ldr-logo {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     max-width: 70vw;
-    min-height: clamp(56px, 12vh, 96px);
-    margin-bottom: clamp(0.75rem, 3.5vh, 1.75rem); 
+    min-height: 76px;
+    margin-bottom: 1.25rem;
 }
 
 .ldr-logo img {
     display: block;
     width: auto;
     max-width: 100%;
-    height: clamp(56px, 12vh, 96px);
+    height: 76px;
     object-fit: contain;
 }
 
-
 .ldr-logo-ph {
-    display: grid;
-    place-items: center;
-    width: clamp(120px, 34vw, 180px);
-    height: clamp(56px, 12vh, 96px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 76px;
     border: 2px dashed var(--ldr-border);
     border-radius: 12px;
     color: var(--ldr-muted);
@@ -93,26 +92,43 @@ html[data-theme="dark"] #evt-loader {
     text-transform: uppercase;
 }
 
-
-
 .ldr-name {
     font-family: var(--font-heading, "Poppins", sans-serif);
-    font-size: clamp(1.35rem, 5vw, 1.9rem);
+    font-size: 1.65rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.2;
     color: var(--ldr-text);
 }
 
-.ldr-accent { color: var(--ldr-accent); }
+@media (max-width: 575.98px) {
+    .ldr-logo {
+        min-height: 56px;
+        margin-bottom: 0.75rem;
+    }
+
+    .ldr-logo img {
+        height: 56px;
+    }
+
+    .ldr-logo-ph {
+        width: 120px;
+        height: 56px;
+    }
+
+    .ldr-name {
+        font-size: 1.35rem;
+    }
+}
+
+.ldr-accent {
+    color: var(--ldr-accent);
+}
 
 .ldr-tld {
     font-weight: 500;
     color: var(--ldr-muted);
 }
-
-
-
 
 .ldr-stage {
     position: relative;
@@ -156,29 +172,71 @@ html[data-theme="dark"] #evt-loader {
 }
 
 @keyframes ldr-bounce {
-    0%   { transform: translateY(-76px) scale(1, 1);       animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-    46%  { transform: translateY(0)     scale(1, 1);       animation-timing-function: linear; }
-    50%  { transform: translateY(0)     scale(1.16, 0.84); animation-timing-function: ease-out; }
-    55%  { transform: translateY(0)     scale(1, 1);       animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
-    100% { transform: translateY(-76px) scale(1, 1); }
+    0% {
+        transform: translateY(-76px) scale(1, 1);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+
+    46% {
+        transform: translateY(0) scale(1, 1);
+        animation-timing-function: linear;
+    }
+
+    50% {
+        transform: translateY(0) scale(1.16, 0.84);
+        animation-timing-function: ease-out;
+    }
+
+    55% {
+        transform: translateY(0) scale(1, 1);
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+
+    100% {
+        transform: translateY(-76px) scale(1, 1);
+    }
 }
 
 @keyframes ldr-shadow {
-    0%   { transform: scale(0.45); opacity: 0.12; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-    46%  { transform: scale(1);    opacity: 0.35; animation-timing-function: linear; }
-    50%  { transform: scale(1.12, 1); opacity: 0.4; animation-timing-function: ease-out; }
-    55%  { transform: scale(1);    opacity: 0.35; animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
-    100% { transform: scale(0.45); opacity: 0.12; }
+    0% {
+        transform: scale(0.45);
+        opacity: 0.12;
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+
+    46% {
+        transform: scale(1);
+        opacity: 0.35;
+        animation-timing-function: linear;
+    }
+
+    50% {
+        transform: scale(1.12, 1);
+        opacity: 0.4;
+        animation-timing-function: ease-out;
+    }
+
+    55% {
+        transform: scale(1);
+        opacity: 0.35;
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+
+    100% {
+        transform: scale(0.45);
+        opacity: 0.12;
+    }
 }
 
 @keyframes ldr-spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-
-
 .ldr-bar {
-    width: min(280px, 70vw);
+    width: 280px;
+    max-width: 70vw;
     height: 6px;
     overflow: hidden;
     border-radius: 999px;
@@ -193,6 +251,12 @@ html[data-theme="dark"] #evt-loader {
     transform-origin: 0 50%;
     transform: scaleX(calc(var(--ldr-progress, 0) / 100));
     transition: transform 0.25s ease-out;
+}
+
+@keyframes ldr-fill {
+    to {
+        transform: scaleX(1);
+    }
 }
 
 .ldr-pct {
@@ -210,22 +274,38 @@ html[data-theme="dark"] #evt-loader {
     color: var(--ldr-muted);
 }
 
-
-
-
 @keyframes ldr-pulse {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.45; }
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #evt-loader { transition: none; }
-    .ldr-bar-fill { transition: none; }
+    #evt-loader {
+        transition: none;
+    }
+
+    .ldr-bar-fill {
+        transition: none;
+    }
 
     .ldr-ball,
     .ldr-spin,
-    .ldr-shadow { animation: none; }
+    .ldr-shadow {
+        animation: none;
+    }
 
-    .ldr-ball { transform: translateY(-38px); animation: ldr-pulse 1.6s ease-in-out infinite; }
-    .ldr-shadow { opacity: 0.25; }
+    .ldr-ball {
+        transform: translateY(-38px);
+        animation: ldr-pulse 1.6s ease-in-out infinite;
+    }
+
+    .ldr-shadow {
+        opacity: 0.25;
+    }
 }

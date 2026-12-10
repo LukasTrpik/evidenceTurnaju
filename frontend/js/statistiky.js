@@ -97,7 +97,6 @@ function vytvorMedaili(pozice) {
         image.src = medaile.src;
         image.alt = medaile.alt;
         image.className = "stats-header-logo img-fluid";
-        image.style.width = "20px";
         badge.append(image, document.createTextNode(" "));
     }
 
@@ -127,6 +126,7 @@ function vytvorVstupHodnoty(field, value, label) {
 }
 
 function zobrazZebricekTrid(rows, editMode = false) {
+    tabulkaZebricku.closest("table")?.classList.toggle("is-editing", editMode);
     if (!tabulkaZebricku) return;
 
     tabulkaZebricku.replaceChildren();
