@@ -820,6 +820,27 @@ footer {
     opacity: 0.9;
 }
 
+.btn-start-disabled,
+.btn-start-disabled:disabled {
+    background-color: var(--bg-surface-subtle) !important;
+    color: var(--text-muted) !important;
+    border: 1px dashed var(--border-color) !important;
+    border-radius: var(--radius-sm) !important;
+    cursor: not-allowed;
+    opacity: 0.9 !important;
+}
+
+.filter-scroll-row {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.filter-scroll-row::-webkit-scrollbar {
+    display: none;
+}
+
+
+
 @media (max-width: 1199.98px) {
     .side-ribbons {
         display: none !important;
@@ -846,6 +867,19 @@ footer {
         padding: 4px 8px !important;
         font-size: 0.95rem;
     }
+    .tournaments-container {
+        padding: 1rem;
+        border-radius: var(--radius-md);
+    }
+
+    .sport-header-banner {
+        height: 115px;
+    }
+
+    .hrac-row {
+        flex-wrap: wrap;
+    }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

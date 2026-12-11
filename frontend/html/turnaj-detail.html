@@ -42,26 +42,35 @@
     <main class="flex-grow-1 py-4 py-md-5 position-relative" style="z-index: 1;">
         <div class="container tournaments-container">
             
-            <div id="errorMessage" class="alert alert-danger d-none mb-4"></div>
+            <div id="errorMessage" class="alert alert-danger d-none mb-4" role="alert"></div>
 
-            <div class="stats-header p-4 p-md-5 mb-4">
-                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-4">
-                    <div class="d-flex flex-column flex-md-row align-items-center gap-3 gap-md-4 text-center text-md-start">
-                        <div>
-                            <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2 flex-wrap">
-                                <span id="dStav" class="badge bg-secondary">Načítání...</span>
-                                <span class="badge hero-badge" id="dSport">-</span>
-                            </div>
-                            <h1 class="h2 fw-bold text-main mb-1" id="dNazev">Načítání turnaje...</h1>
-                            <div class="text-muted small d-flex align-items-center justify-content-center justify-content-md-start gap-3 flex-wrap">
-                                <span><strong class="text-main">Datum:</strong> <span id="dDatum">-</span></span>
-                                <span><strong class="text-main">Místo:</strong> <span id="dLokace">Nespecifikováno</span></span>
-                            </div>
+        <div class="stats-header p-3 p-sm-4 mb-4">
+                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-between gap-3 gap-lg-4">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+                            <span id="dStav" class="badge bg-secondary">Načítání...</span>
+                            <span class="badge bg-secondary bg-opacity-25 text-main border border-secondary border-opacity-25 fw-semibold" id="dSport">-</span>
+                        </div>
+
+                        <h1 class="h2 fw-bold text-main mb-4" id="dNazev">Načítání turnaje...</h1>
+
+                        <div class="text-muted small d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-1 gap-sm-4">
+                            <span><strong class="text-main">Datum:</strong> <span id="dDatum">-</span></span>
+                            <span><strong class="text-main">Místo:</strong> <span id="dLokace">Nespecifikováno</span></span>
                         </div>
                     </div>
-                  
-                    <div class="text-center text-md-end w-100 w-md-auto">
-                        <a href="turnaje.html" class="btn login-btn btn-back-tournaments px-4 py-2 text-nowrap fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
+
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <a id="btnUpravitTurnajHeader"
+                           href="#"
+                           class="btn login-btn d-none align-items-center justify-content-center p-0 flex-shrink-0"
+                           style="width: 40px; height: 40px;"
+                           title="Upravit turnaj"
+                           aria-label="Upravit turnaj">
+                            <img src="../css/img/pen.svg" class="action-svg-icon-sm btn-icon-white" alt="" style="width: 15px; height: 15px;">
+                        </a>
+
+                        <a href="turnaje.html" class="btn login-btn px-4 py-2 flex-grow-1 flex-lg-grow-0 text-nowrap fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
                             <img src="../css/img/zpet.svg" class="back-arrow-icon" alt="">
                             <span>Zpět na seznam</span>
                         </a>
@@ -90,24 +99,26 @@
             <div class="tab-content" id="turnajTabsContent">
                 
                 <div class="tab-pane fade show active" id="overview" role="tabpanel">
-                    <div class="mb-5">
-                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-                            <h2 class="h5 fw-bold text-main mb-0">Vyřazovací pavouk (Playoff)</h2>
-                            <small class="text-muted d-md-none">&larr; Posouvejte do stran &rarr;</small>
+                    <div id="overviewSections" class="d-flex flex-column gap-5">
+                        <div id="playoffSection">
+                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                                <h2 class="h5 fw-bold text-main mb-0">Vyřazovací pavouk (Playoff)</h2>
+                                <small class="text-muted d-md-none">&larr; Posouvejte do stran &rarr;</small>
+                            </div>
+                            <div id="playoffContainer" class="p-3 rounded-3 card border-0 shadow-sm overflow-hidden">
+                                <em class="text-muted small text-center py-4">Play-off zatím nebylo vygenerováno.</em>
+                            </div>
                         </div>
-                        <div id="playoffContainer" class="p-3 rounded-3 card border-0 shadow-sm overflow-hidden">
-                            <em class="text-muted small text-center py-4">Play-off zatím nebylo vygenerováno.</em>
+                        
+                        <div id="thirdPlaceContainerWrapper" style="display: none;">
+                            <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Zápas o 3. místo</h2>
+                            <div id="thirdPlaceContainer" class="p-3 rounded-3 card border-0 shadow-sm"></div>
                         </div>
-                    </div>
-                    
-                    <div class="mb-5" id="thirdPlaceContainerWrapper" style="display: none;">
-                        <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Zápas o 3. místo</h2>
-                        <div id="thirdPlaceContainer" class="p-3 rounded-3 card border-0 shadow-sm"></div>
-                    </div>
 
-                    <div id="groupsWrapper" style="display: none;">
-                        <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Tabulky skupin</h2>
-                        <div id="groupsContainer" class="d-flex flex-column gap-4"></div>
+                        <div id="groupsWrapper" style="display: none;">
+                            <h2 class="h5 fw-bold text-main border-bottom pb-2 mb-3">Tabulky skupin</h2>
+                            <div id="groupsContainer" class="d-flex flex-column gap-4"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -289,7 +300,14 @@
                 </div>
                 <div class="modal-body">
                     <label class="modal-field-label" for="inputCasZapasu">Čas zahájení</label>
-                    <input type="time" id="inputCasZapasu" class="form-control modal-input-lg">
+                    <input type="time" id="inputCasZapasu" class="form-control modal-input-lg mb-2">
+                    <div class="d-flex flex-wrap gap-1 mb-2" id="casQuickPresets">
+                        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" data-posun="10">+10m</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" data-posun="15">+15m</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" data-posun="20">+20m</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" data-posun="30">+30m</button>
+                    </div>
+                    <button type="button" class="btn btn-link btn-sm text-muted p-0 text-decoration-none" id="btnVymazatCasZapasu">Zrušit zadaný čas (Plánováno)</button>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Zrušit</button>

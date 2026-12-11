@@ -1,7 +1,15 @@
 let vsechnyTurnajeData = [];
-let aktivniFiltry = []; 
+let aktivniFiltry = [];
+let aktivniHledani = "";
 let uzivatelMaOpraneni = false;
-let urlParametryAplikovany = false; // ?sport= a ?stav= z menu se použijí jen při prvním načtení
+let urlParametryAplikovany = false;
+
+function normalizujHledani(text) {
+    return String(text ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
 
 async function maUzivatelOpraneni(...povoleneRole) {
     try {
@@ -23,7 +31,7 @@ async function maUzivatelOpraneni(...povoleneRole) {
 
 function getSportDesign(sportNazev) {
     const sport = (sportNazev || "").toLowerCase();
-    
+
     let design = {
         bgClass: "sport-bg-default",
         silueta: "../css/img/silueta-ostatni.png",
@@ -73,13 +81,12 @@ function getSportDesign(sportNazev) {
 }
 
 async function getVsechnyTurnaje() {
-    const container = document.getElementById("turnajeList"); 
+    const container = document.getElementById("turnajeList");
     const globalMsg = document.getElementById("globalMsg");
-    
+
     try {
         uzivatelMaOpraneni = await maUzivatelOpraneni("UCITEL", "ADMIN");
 
-   
         const headerBtn = document.getElementById("btnVytvoritTurnajHeader");
         if (headerBtn && uzivatelMaOpraneni) {
             headerBtn.classList.remove("d-none");
@@ -104,22 +111,23 @@ async function getVsechnyTurnaje() {
 
         if (vsechnyTurnajeData.length === 0) {
             container.innerHTML = `<div class="card border-0 shadow-sm p-5 text-center text-muted">Zatím nebyly vytvořeny žádné turnaje.</div>`;
-            return; 
+            return;
         }
 
         const poprve = !urlParametryAplikovany;
         urlParametryAplikovany = true;
 
-        // Odkazy z menu: ?sport=FOTBAL předvybere filtr sportu
         const urlParams = new URLSearchParams(window.location.search);
         if (poprve) {
             const sportZUrl = (urlParams.get("sport") || "").toUpperCase();
             if (/^[A-Z_]+$/.test(sportZUrl)) aktivniFiltry = [sportZUrl];
+
+            const dotazZUrl = (urlParams.get("q") || "").trim();
+            if (dotazZUrl) aktivniHledani = dotazZUrl;
         }
 
         vykresliTurnaje();
 
-        // ?stav= odroluje na příslušnou sekci (probíhající nahoře, ukončené dole)
         if (poprve) posunNaSekci(urlParams.get("stav"));
 
     } catch (error) {
@@ -145,7 +153,7 @@ function posunNaSekci(stav) {
 
 window.zmenFiltr = function(sport) {
     if (sport === "VSECHNY") {
-        aktivniFiltry = []; 
+        aktivniFiltry = [];
     } else {
         if (aktivniFiltry.includes(sport)) {
             aktivniFiltry = aktivniFiltry.filter(s => s !== sport);
@@ -156,30 +164,56 @@ window.zmenFiltr = function(sport) {
     vykresliTurnaje();
 };
 
+window.zrusitHledani = function() {
+    aktivniHledani = "";
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    window.history.replaceState({}, "", url);
+    vykresliTurnaje();
+};
+
 function vykresliTurnaje() {
     const container = document.getElementById("turnajeList");
     if (!container) return;
-    
+
     const unikatniSporty = [...new Set(vsechnyTurnajeData.map(t => t.sport))];
-    
-    let html = `<div class="d-flex flex-wrap gap-2 mb-4">`;
-    
+
+    let html = `<div class="d-flex flex-nowrap flex-md-wrap overflow-x-auto filter-scroll-row gap-2 pb-2 mb-3">`;
+
     const btnVsechnyClass = aktivniFiltry.length === 0 ? "active" : "";
-    html += `<button class="btn btn-filter-pill ${btnVsechnyClass}" onclick="zmenFiltr('VSECHNY')">Všechny sporty</button>`;
-    
+    html += `<button class="btn btn-filter-pill text-nowrap flex-shrink-0 ${btnVsechnyClass}" onclick="zmenFiltr('VSECHNY')">Všechny sporty</button>`;
+
     unikatniSporty.forEach(sport => {
         const sportFormat = sport.replaceAll("_", " ").toLowerCase();
         const nazev = sportFormat.charAt(0).toUpperCase() + sportFormat.slice(1);
         const jeAktivni = aktivniFiltry.includes(sport) ? "active" : "";
-        
-        html += `<button class="btn btn-filter-pill ${jeAktivni}" onclick="zmenFiltr('${sport}')">${nazev}</button>`;
+
+        html += `<button class="btn btn-filter-pill text-nowrap flex-shrink-0 ${jeAktivni}" onclick="zmenFiltr('${sport}')">${nazev}</button>`;
     });
-    
+
     html += `</div>`;
 
-    const filtrovaneTurnaje = aktivniFiltry.length === 0 
-        ? vsechnyTurnajeData 
+    if (aktivniHledani) {
+        const bezpecnyDotaz = aktivniHledani.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        html += `
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 empty-state-box px-3 py-2 mb-4">
+                <span class="small text-muted">Výsledky hledání: <strong class="text-main">„${bezpecnyDotaz}“</strong></span>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="zrusitHledani()">✕ Zrušit</button>
+            </div>
+        `;
+    }
+
+    let filtrovaneTurnaje = aktivniFiltry.length === 0
+        ? vsechnyTurnajeData
         : vsechnyTurnajeData.filter(t => aktivniFiltry.includes(t.sport));
+
+    if (aktivniHledani) {
+        const slova = normalizujHledani(aktivniHledani).split(/\s+/).filter(Boolean);
+        filtrovaneTurnaje = filtrovaneTurnaje.filter(t => {
+            const seno = normalizujHledani(`${t.nazev} ${t.sport} ${t.lokace || ""}`);
+            return slova.every(slovo => seno.includes(slovo));
+        });
+    }
 
     const probihajici = [];
     const nadchazejici = [];
@@ -198,15 +232,15 @@ function vykresliTurnaje() {
     probihajici.sort((a, b) => new Date(a.datum) - new Date(b.datum));
     nadchazejici.sort((a, b) => new Date(a.datum) - new Date(b.datum));
     ukoncene.sort((a, b) => new Date(b.datum) - new Date(a.datum));
-   
+
     const dnes = new Date();
     dnes.setHours(0, 0, 0, 0);
     const zitra = new Date(dnes);
     zitra.setDate(dnes.getDate() + 1);
 
     const generovatKarty = (seznamTurnaju) => {
-        let kartyHtml = `<div class="row row-cols-1 row-cols-md-2 g-4 mb-5">`;
-        
+        let kartyHtml = `<div class="row row-cols-1 row-cols-md-2 g-3 g-md-4 mb-5">`;
+
         kartyHtml += seznamTurnaju.map(turnaj => {
             const turnajDatum = new Date(turnaj.datum);
             turnajDatum.setHours(0, 0, 0, 0);
@@ -227,47 +261,74 @@ function vykresliTurnaje() {
                 zobrazenyTextData = "Zítra";
                 barvaDataClass = "text-warning fw-bold";
             }
-            
+
             const sportFormat = turnaj.sport.replaceAll("_", " ").toLowerCase();
             const sportNazev = sportFormat.charAt(0).toUpperCase() + sportFormat.slice(1);
             const typ = turnaj.typ === "SKUPINY_PLAYOFF" ? "Skupiny" : "Playoff";
             const lokace = turnaj.lokace ? turnaj.lokace : "Nespecifikováno";
             const pocetTymu = turnaj.tymy ? turnaj.tymy.length : (turnaj.pocetTymu ?? turnaj._count?.tymy ?? "?");
-            
+
             const style = getSportDesign(turnaj.sport);
 
+            const vitezObj = turnaj.vitez || turnaj.winner || turnaj.poradi?.[0]?.tym || turnaj.poradi?.[0];
+            const vitezNazev = typeof vitezObj === "string"
+                ? vitezObj
+                : (vitezObj?.nazev || turnaj.vitezNazev || null);
+
             let tlacitkaHtml = "";
-            if (uzivatelMaOpraneni) {
+
+            if (jeUkonceny) {
+                const vitezBadge = vitezNazev
+                    ? `<div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                           <img src="../css/img/trofej.svg" alt="Vítěz" class="flex-shrink-0" style="width: 18px; height: 18px;">
+                           <span class="small fw-bold text-main text-truncate" title="Vítěz: ${vitezNazev}">Vítěz: ${vitezNazev}</span>
+                       </div>`
+                    : `<span class="text-muted small flex-grow-1 fst-italic py-1 ${uzivatelMaOpraneni ? "" : "text-center"}">Turnaj je uzavřen</span>`;
+
+                const smazatBtn = uzivatelMaOpraneni
+                    ? `<div class="border-start ps-2 ms-1 d-flex align-items-center">
+                           <button class="btn btn-action-delete"
+                                   onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat turnaj">
+                               <img src="../css/img/bin.svg" alt="Smazat" class="action-svg-icon">
+                           </button>
+                       </div>`
+                    : "";
+
+                tlacitkaHtml = `
+                    <div class="card-footer border-top-0 pt-0 pb-3 px-3 bg-transparent">
+                        <div class="d-flex gap-2 align-items-center">
+                            ${vitezBadge}
+                            ${smazatBtn}
+                        </div>
+                    </div>
+                `;
+            } else if (uzivatelMaOpraneni) {
                 let hlavniTlacitko = "";
-                
-                if (jeUkonceny) {
-                    hlavniTlacitko = `<span class="text-muted small flex-grow-1 fst-italic py-1 text-center">Turnaj je uzavřen</span>`;
-                } else if (turnaj.stav === "PROBIHA" || turnaj.isOngoing === true) {
+
+                if (turnaj.stav === "PROBIHA" || turnaj.isOngoing === true) {
                     hlavniTlacitko = `
-                        <button class="btn btn-danger btn-sm flex-grow-1 py-2 fw-bold" 
+                        <button class="btn btn-danger btn-sm flex-grow-1 py-2 fw-bold"
                                 onclick="event.stopPropagation(); otevritModalUkoncit('${turnaj.id}')">
                             Ukončit turnaj
                         </button>`;
+                } else if (jeDnes) {
+                    hlavniTlacitko = `
+                        <button class="btn btn-success-custom btn-sm flex-grow-1 py-2 fw-bold"
+                                onclick="event.stopPropagation(); otevritModalZahajit('${turnaj.id}')">
+                            Zahájit turnaj
+                        </button>`;
                 } else {
-                    if (jeDnes) {
-                        hlavniTlacitko = `
-                            <button class="btn btn-success-custom btn-sm flex-grow-1 py-2 fw-bold" 
-                                    onclick="event.stopPropagation(); otevritModalZahajit('${turnaj.id}')">
+                    hlavniTlacitko = `
+                        <div class="flex-grow-1 d-flex" onclick="event.stopPropagation();" ontouchstart="event.stopPropagation();" title="Turnaj lze zahájit pouze v den jeho konání">
+                            <button type="button" class="btn btn-start-disabled btn-sm w-100 py-2 fw-semibold" disabled>
                                 Zahájit turnaj
-                            </button>`;
-                    } else {
-                        hlavniTlacitko = `
-                            <div class="flex-grow-1 d-flex" onclick="event.stopPropagation();" title="Turnaj lze zahájit pouze v den jeho konání">
-                                <button class="btn btn-secondary btn-sm w-100 fw-bold opacity-50" disabled>
-                                    Zahájit turnaj
-                                </button>
-                            </div>`;
-                    }
+                            </button>
+                        </div>`;
                 }
 
                 const jeProbiehajici = turnaj.stav === "PROBIHA";
-                let upravitTlacitko = (jeUkonceny || jeProbiehajici) ? "" : `
-                    <button class="btn btn-action-edit" 
+                const upravitTlacitko = (jeUkonceny || jeProbiehajici) ? "" : `
+                    <button class="btn btn-action-edit"
                             onclick="event.stopPropagation(); upravitTurnaj('${turnaj.id}')" title="Upravit turnaj">
                         <img src="../css/img/pen.svg" alt="Upravit" class="action-svg-icon">
                     </button>
@@ -278,10 +339,12 @@ function vykresliTurnaje() {
                         <div class="d-flex gap-2 align-items-center">
                             ${hlavniTlacitko}
                             ${upravitTlacitko}
-                            <button class="btn btn-action-delete" 
-                                    onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat turnaj">
-                                <img src="../css/img/bin.svg" alt="Smazat" class="action-svg-icon">
-                            </button>
+                            <div class="border-start ps-2 ms-1 d-flex align-items-center">
+                                <button class="btn btn-action-delete"
+                                        onclick="event.stopPropagation(); otevritModalSmazat('${turnaj.id}')" title="Smazat turnaj">
+                                    <img src="../css/img/bin.svg" alt="Smazat" class="action-svg-icon">
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -290,7 +353,7 @@ function vykresliTurnaje() {
             return `
                 <div class="col">
                     <div class="card h-100 turnaj-card border-0 shadow-sm" onclick="window.location.href='turnaj-detail.html?id=${turnaj.id}'">
-                        
+
                         <div class="sport-header-banner ${style.bgClass}">
                             <img src="${style.silueta}" alt="" class="sport-silueta-img">
                             <div class="sport-icon-box">
@@ -300,9 +363,9 @@ function vykresliTurnaje() {
                                 ${sportNazev}
                             </span>
                         </div>
-                        
+
                         <div class="card-body p-3 pb-2">
-                            <h3 class="h5 card-title fw-bold mb-1 text-truncate text-main">
+                            <h3 class="h5 card-title fw-bold mb-1 text-truncate text-main" title="${turnaj.nazev}">
                                 ${turnaj.nazev}
                             </h3>
                             <div class="text-muted small d-flex align-items-center gap-1">
@@ -310,7 +373,7 @@ function vykresliTurnaje() {
                                 <span class="text-truncate">${lokace}</span>
                             </div>
                         </div>
-                        
+
                         <div class="card-footer border-top border-bottom p-0 bg-transparent mb-2">
                             <div class="row text-center m-0 align-items-center py-2">
                                 <div class="col-5 border-end">
@@ -327,19 +390,19 @@ function vykresliTurnaje() {
                                 </div>
                             </div>
                         </div>
-                        
+
                         ${tlacitkaHtml}
                     </div>
                 </div>
             `;
         }).join("");
-        
+
         kartyHtml += `</div>`;
         return kartyHtml;
     };
 
     html += `
-        <div id="sekce-probihajici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4 mt-2">
+        <div id="sekce-probihajici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-3 mt-2">
             <h2 class="h4 fw-bold text-main mb-0 d-flex align-items-center gap-2">
                 <span class="live-dot"></span>
                 Právě probíhající
@@ -347,34 +410,34 @@ function vykresliTurnaje() {
             <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold">${probihajici.length}</span>
         </div>
     `;
-    
+
     if (probihajici.length > 0) {
         html += generovatKarty(probihajici);
     } else {
         html += `
-            <div class="p-4 p-md-5 mb-5 text-center empty-state-box">
-                <div class="text-muted mb-3 opacity-50">
-                   <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
+            <div class="p-3 px-4 mb-4 d-flex align-items-center gap-3 empty-state-box">
+                <img src="../css/img/trofej.svg" alt="Trofej" class="opacity-50 flex-shrink-0" style="width: 28px; height: 28px;">
+                <div>
+                    <h3 class="h6 fw-bold text-main mb-0">Zatím se nic nehraje</h3>
+                    <p class="text-muted small mb-0">Momentálně neprobíhají žádné turnaje s tímto filtrem.</p>
                 </div>
-                <h3 class="h6 fw-bold text-main mb-1">Zatím se nic nehraje</h3>
-                <p class="text-muted small mb-0">Momentálně neprobíhají žádné turnaje s tímto filtrem.</p>
             </div>
         `;
     }
 
     html += `
-        <div id="sekce-nadchazejici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4">
+        <div id="sekce-nadchazejici" class="turnaje-sekce d-flex align-items-center justify-content-between mb-3">
             <h2 class="h4 fw-bold text-main mb-0">Nadcházející turnaje</h2>
             <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold">${nadchazejici.length}</span>
         </div>
     `;
-    
+
     if (nadchazejici.length > 0) {
         html += generovatKarty(nadchazejici);
     } else {
         html += `
-            <div class="p-4 p-md-5 mb-5 text-center empty-state-box">
-                <div class="text-muted mb-3 opacity-50">
+            <div class="p-4 mb-4 text-center empty-state-box">
+                <div class="text-muted mb-2 opacity-50">
                    <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
                 </div>
                 <h3 class="h6 fw-bold text-main mb-1">Prázdný kalendář</h3>
@@ -384,17 +447,17 @@ function vykresliTurnaje() {
     }
 
     html += `
-        <div id="sekce-ukoncene" class="turnaje-sekce d-flex align-items-center justify-content-between mb-4 pt-3 border-top border-subtle">
+        <div id="sekce-ukoncene" class="turnaje-sekce d-flex align-items-center justify-content-between mb-3 pt-3 border-top border-subtle">
             <h2 class="h4 fw-bold text-main mb-0">Ukončené turnaje</h2>
             <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-2 fw-bold">${ukoncene.length}</span>
         </div>
     `;
-    
+
     if (ukoncene.length > 0) {
         html += generovatKarty(ukoncene);
     } else {
         html += `
-            <div class="p-4 mb-5 text-center empty-state-box">
+            <div class="p-4 mb-4 text-center empty-state-box">
                 <div class="text-muted mb-2 opacity-50">
                    <img src="../css/img/trofej.svg" alt="Trofej" class="empty-state-icon">
                 </div>
@@ -431,7 +494,7 @@ window.otevritModalSmazat = function(id) {
 };
 
 window.upravitTurnaj = function(id) {
-    window.location.href = `upravit-turnaj.html?id=${id}`; 
+    window.location.href = `upravit-turnaj.html?id=${id}`;
 };
 
 const btnSmazani = document.getElementById('btnPotvrditSmazani');
@@ -457,7 +520,7 @@ if (btnSmazani) {
             }
 
             aktivniModal.hide();
-            getVsechnyTurnaje(); 
+            getVsechnyTurnaje();
         } catch (error) {
             console.error("Chyba při mazání turnaje:", error);
             if (typeof ukazGlobalniToast === "function") {
@@ -469,7 +532,7 @@ if (btnSmazani) {
 
 document.getElementById('btnPotvrditZahajeni')?.addEventListener('click', async function() {
     if (!vybranyTurnajId) return;
-    
+
     try {
         const response = await fetch(`${API_URL}/turnament/${vybranyTurnajId}/start`, {
             method: 'PUT',
@@ -490,7 +553,7 @@ document.getElementById('btnPotvrditZahajeni')?.addEventListener('click', async 
         }
 
         aktivniModal.hide();
-        getVsechnyTurnaje(); 
+        getVsechnyTurnaje();
     } catch (error) {
         console.error("Chyba při zahajování turnaje:", error);
         if (typeof ukazGlobalniToast === "function") {
@@ -501,10 +564,10 @@ document.getElementById('btnPotvrditZahajeni')?.addEventListener('click', async 
 
 document.getElementById('btnPotvrditUkonceni')?.addEventListener('click', async function() {
     if (!vybranyTurnajId) return;
-    
+
     try {
         const response = await fetch(`${API_URL}/turnament/${vybranyTurnajId}/end`, {
-            method: 'PUT', 
+            method: 'PUT',
             credentials: 'include'
         });
 
@@ -522,7 +585,7 @@ document.getElementById('btnPotvrditUkonceni')?.addEventListener('click', async 
         }
 
         aktivniModal.hide();
-        getVsechnyTurnaje(); 
+        getVsechnyTurnaje();
 
     } catch (error) {
         console.error("Chyba při ukončování turnaje:", error);

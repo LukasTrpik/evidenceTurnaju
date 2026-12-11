@@ -326,6 +326,13 @@ const getVsechnyTurnaje = async (req, res) => {
             typ: true,
             stav: true,
             createdAt: true,
+            vitez: {
+                select: {
+                    id: true,
+                    nazev: true,
+                    trida: true
+                }
+            },
             _count: {
                 select: { tymy: true }
             }
