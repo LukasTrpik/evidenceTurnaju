@@ -244,18 +244,22 @@ function inicializujUniversalDeleteModal() {
 
     let currentDeleteUrl = null;
     let currentCallback = null;
+    let currentTriggerButton = null;
 
     modalEl.addEventListener("show.bs.modal", (event) => {
         const button = event.relatedTarget;
         if (!button) return;
+
+        currentTriggerButton = button;
         currentDeleteUrl = button.getAttribute("data-delete-url");
         const customMessage = button.getAttribute("data-delete-message");
 
+        currentCallback = null;
         const actionType = button.getAttribute("data-action-type");
-        if (actionType === "bug") currentCallback = nactiBugy;
-        else if (actionType === "kod") currentCallback = nactiKody;
-        else if (actionType === "zadost") currentCallback = nactiZadosti;
-        else if (actionType === "notifikace") currentCallback = getNotifikace;
+        if (actionType === "bug" && typeof nactiBugy === "function") currentCallback = nactiBugy;
+        else if (actionType === "kod" && typeof nactiKody === "function") currentCallback = nactiKody;
+        else if (actionType === "zadost" && typeof nactiZadosti === "function") currentCallback = nactiZadosti;
+        else if (actionType === "notifikace" && typeof getNotifikace === "function") currentCallback = getNotifikace;
 
         if (customMessage) {
             modalBody.textContent = customMessage;
@@ -286,6 +290,20 @@ function inicializujUniversalDeleteModal() {
             }
 
             deleteModalInstance.hide();
+
+            const articleCard = currentTriggerButton?.closest("[data-news-article]");
+            if (articleCard) {
+                const clanekId = articleCard.dataset.newsArticle;
+                if (typeof nacteneClanky !== "undefined") {
+                    nacteneClanky.delete(clanekId);
+                }
+                const newsGrid = articleCard.parentElement;
+                articleCard.remove();
+
+                if (newsGrid && newsGrid.children.length === 0 && typeof zobrazPrazdnyStav === "function") {
+                    zobrazPrazdnyStav(newsGrid);
+                }
+            }
 
             if (typeof currentCallback === "function") {
                 await currentCallback();
