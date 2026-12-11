@@ -552,7 +552,8 @@ const getUcitele = async (req, res) => {
         where: { 
             role: { in: ["UCITEL"] } 
         },
-        select: { id: true, prijmeni: true}
+        orderBy: { prijmeni: "asc" },
+        select: { id: true, jmeno: true, prijmeni: true }
     });
 
     res.status(200).json({ status: "success", data: { ucitele } });

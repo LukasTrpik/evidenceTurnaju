@@ -37,6 +37,7 @@ const posunVysledekDoDalsihoKola = async (zapas) => {
 const zjistiPostupujici = async (turnajId) => {
     const skupiny = await prisma.skupiny.findMany({
         where: { faze: { turnajId: turnajId } },
+        orderBy: { nazev: "asc" },
         select: { id: true },
     });
 
@@ -95,7 +96,12 @@ const zjistiPostupujici = async (turnajId) => {
             }
         });
 
-        const tabulka = Object.values(statistiky).sort((a, b) => b.body - a.body);
+        const tabulka = Object.values(statistiky).sort((a, b) =>
+            b.body - a.body ||
+            (b.dano - b.obdrzeno) - (a.dano - a.obdrzeno) ||
+            b.dano - a.dano ||
+            a.nazev.localeCompare(b.nazev)
+        );
         postupujiciPoSkupinach.push(tabulka.slice(0, turnaj.pocetPostupujicich));
     }
 
