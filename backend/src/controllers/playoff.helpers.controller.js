@@ -127,12 +127,12 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
     const pocetKol = Math.log2(T);
     const fazeNazvy = vsechnyFazeVporadi.slice(-pocetKol);
 
-    const posledniPoradi = await prisma.turnajFaze.count({ where: { turnajId } });
+   const posledniPoradi = await prisma.turnajFaze.count({ where: { turnajId } });
     const vytvoreneFaze = {};
     for (let i = 0; i < fazeNazvy.length; i++) {
         const faze = await prisma.turnajFaze.create({
             data: { turnajId, typ: fazeNazvy[i], poradi: posledniPoradi + i + 1 },
-            select: { id: true },
+            select: { id: true, poradi: true },
         });
         vytvoreneFaze[fazeNazvy[i]] = faze;
     }
@@ -177,8 +177,13 @@ const vygenerujPlayoff = async (turnajId, postupujiciPoSkupinach) => {
         }
 
         if (kolo === fazeNazvy.length - 1 && turnaj.hratOTretiMisto && aktualniKoloZapasy.length === 2) {
+            console.log("DEBUG O_TRETI_MISTO poradi:", faze.poradi);
             const o3misto = await prisma.turnajFaze.create({
-                data: { turnajId, typ: "O_TRETI_MISTO", poradi: faze.poradi },
+                data: {
+                    turnajId,
+                    typ: "O_TRETI_MISTO",
+                    poradi: faze.poradi ?? (posledniPoradi + fazeNazvy.length)
+                },
                 select: { id: true },
             });
             const zapasO3 = await prisma.zapasy.create({
