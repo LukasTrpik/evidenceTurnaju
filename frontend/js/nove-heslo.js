@@ -133,7 +133,7 @@ formular.addEventListener("submit", async (e) => {
         btnSubmit.innerText = "Přesměrovávám...";
 
         setTimeout(() => {
-            window.location.href = "../html/login.html";
+            window.location.href = "login.html";
         }, 2000);
 
     } catch (error) {

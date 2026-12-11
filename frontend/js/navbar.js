@@ -72,7 +72,7 @@ function napojLogout() {
             });
 
             if (response.ok) {
-                window.location.href = "../html/index.html";
+                window.location.href = "index.html"
             } else {
                 logout.textContent = puvodniText;
             }
@@ -215,7 +215,7 @@ document.addEventListener("click", async (e) => {
                 modalInstance.hide();
             }
 
-            window.location.href = "../html/login.html";
+            window.location.href = "login.html"
         } else {
             if (typeof ukazGlobalniToast === "function") {
                 ukazGlobalniToast(data.error || data.message || "Nepodařilo se smazat účet.", "danger");
@@ -514,7 +514,7 @@ function navNapojVyhledavani(header) {
     function vytvorPolozku(turnaj) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = `../html/turnaj-detail.html?id=${encodeURIComponent(turnaj.id)}`;
+        a.href = `turnaj-detail.html?id=${encodeURIComponent(turnaj.id)}`;
 
         const nazev = document.createElement("span");
         nazev.className = "nav-search-name";
@@ -561,7 +561,7 @@ function navNapojVyhledavani(header) {
             const li = document.createElement("li");
             li.className = "nav-search-more";
             const a = document.createElement("a");
-            a.href = `../html/turnaje.html?q=${encodeURIComponent(dotaz)}`;
+            a.href = `turnaje.html?q=${encodeURIComponent(dotaz)}`;
             a.textContent = `Zobrazit všech ${shody.length} výsledků`;
             li.append(a);
             vysledky.append(li);

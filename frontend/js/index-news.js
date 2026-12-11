@@ -156,7 +156,7 @@ async function inicializujSpravuNovinek() {
             if (!clanekData) return;
             try {
                 sessionStorage.setItem("newsArticleToEdit", JSON.stringify(clanekData));
-                window.location.href = `../html/novinky.html?edit=${encodeURIComponent(clanekId)}`;
+                window.location.href = `window.location.href = novinky.html?edit=${encodeURIComponent(clanekId)}`;
             } catch (error) {
                 console.error("Nepodařilo se připravit článek k úpravě:", error);
                 ukazGlobalniToast("Článek se nepodařilo otevřít k úpravě.", "danger");

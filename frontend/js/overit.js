@@ -30,7 +30,7 @@ async function overitEmail() {
         if (loginOdkaz) loginOdkaz.classList.remove("d-none");
 
         setTimeout(() => {
-            window.location.href = "../html/login.html";
+            window.location.href = "login.html";
         }, 3000);
 
     } catch (error) {

@@ -121,7 +121,7 @@ submitBtn.disabled = true;
             return;
         }
 
-        window.location.href = "../html/index.html";
+        window.location.href = "index.html"
 
     } catch (error) {
         submitBtn.innerText = puvodniText; submitBtn.disabled = false;

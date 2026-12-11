@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        if (window.location.hostname === 'evidenceturnaju.eu' || window.location.hostname === 'www.evidenceturnaju.eu') {
+            document.write('<base href="/">');
+        }
+    </script>
     <title>Upravit turnaj | EvidenceTurnajů.eu</title>
     <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
 
@@ -103,7 +108,7 @@
              
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn login-btn flex-grow-1 py-2 fw-semibold">Uložit změny</button>
-                    <a href="../html/turnaje.html" class="btn btn-secondary px-4 py-2">Zrušit</a>
+                    <a href="turnaje.html" class="btn btn-secondary px-4 py-2">Zrušit</a>
                 </div>
 
             </form>

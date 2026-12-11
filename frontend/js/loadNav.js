@@ -1,6 +1,6 @@
 async function nactiNavigaci() {
     try {
-        const navUrl = new URL("../html/nav.html", window.location.href).href;
+        const navUrl = new URL("nav.html", document.baseURI).href;
         const response = await fetch(navUrl, { cache: "no-store" });
 
         if (!response.ok) throw new Error("Chyba při načítání navigace");

@@ -156,7 +156,7 @@ async function nactiDataTurnaje() {
         nactenyTurnaj = result.data.turnaj;
 
         if (nactenyTurnaj.stav === "PROBIHA" || nactenyTurnaj.stav === "DOKONCENO") {
-            window.location.href = "../html/pristup-odepren.html";
+            window.location.href = "pristup-odepren.html";
             return; 
         }
 
@@ -294,7 +294,7 @@ if (formular) {
             }
 
             setTimeout(() => {
-                window.location.href = "../html/turnaje.html"; 
+                window.location.href = "turnaje.html";
             }, 1500);
 
         } catch (error) {

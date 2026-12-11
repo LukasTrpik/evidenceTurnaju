@@ -92,7 +92,7 @@ const generujEmailHTML = ({ titulek, nadpis, zprava, tlacitkoText, tlacitkoUrl, 
 };
 
 const posliOverovaciEmail = async (email, token) => {
-    const overovaciOdkaz = `${process.env.FRONTEND_URL}/overit.html?token=${token}`;
+    const overovaciOdkaz = `${process.env.FRONTEND_URL}/overit?token=${token}`;
 
     try {
         const { data, error } = await resend.emails.send({
@@ -121,7 +121,7 @@ const posliOverovaciEmail = async (email, token) => {
 };
 
 const posliResetHeslaEmail = async (email, token) => {
-    const resetOdkaz = `${process.env.FRONTEND_URL}/nove-heslo.html?token=${token}`;
+    const resetOdkaz = `${process.env.FRONTEND_URL}/nove-heslo?token=${token}`;
 
     try {
         const { data, error } = await resend.emails.send({

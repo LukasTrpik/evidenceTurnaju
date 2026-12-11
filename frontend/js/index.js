@@ -47,7 +47,7 @@ function vykresliAktivniTurnaj(box, t) {
                 <div><dt>Týmů</dt><dd>${t.pocetTymu}</dd></div>
                 <div><dt>Finále</dt><dd>${finale}</dd></div>
             </dl>
-            <a class="btn btn-primary fw-semibold" href="../html/turnaj-detail.html?id=${t.id}">Otevřít turnaj →</a>
+            <a class="btn btn-primary fw-semibold" href="turnaj-detail.html?id=${t.id}">Otevřít turnaj →</a>
         </div>`;
 }
 
@@ -77,7 +77,7 @@ function radekZapasu(z, odehrano) {
 
     return `
         <li class="m-row">
-            <a class="m-link" href="../html/turnaj-detail.html?id=${t.id}">
+            <a class="m-link" href="turnaj-detail.html?id=${t.id}">
                 <time class="m-date${odehrano ? " is-past" : ""}" datetime="${datum.toISOString()}">
                     <b>${datum.getDate()}</b><span>${MESICE[datum.getMonth()]}</span>
                 </time>

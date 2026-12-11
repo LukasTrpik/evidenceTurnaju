@@ -289,7 +289,7 @@ function vykresliTurnaje() {
 
             return `
                 <div class="col">
-                    <div class="card h-100 turnaj-card border-0 shadow-sm" onclick="window.location.href='../html/turnaj-detail.html?id=${turnaj.id}'">
+                    <div class="card h-100 turnaj-card border-0 shadow-sm" onclick="window.location.href='turnaj-detail.html?id=${turnaj.id}'">
                         
                         <div class="sport-header-banner ${style.bgClass}">
                             <img src="${style.silueta}" alt="" class="sport-silueta-img">
@@ -431,7 +431,7 @@ window.otevritModalSmazat = function(id) {
 };
 
 window.upravitTurnaj = function(id) {
-    window.location.href = `../html/upravit-turnaj.html?id=${id}`; 
+    window.location.href = `upravit-turnaj.html?id=${id}`; 
 };
 
 const btnSmazani = document.getElementById('btnPotvrditSmazani');

@@ -198,7 +198,7 @@ formular.addEventListener("submit", async (e) => {
             return;
         }
 
-        window.location.href = "../html/cekani.html";
+        window.location.href = "cekani.html";
 
     } catch (error) {
         submitBtn.innerText = puvodniText;

@@ -298,7 +298,7 @@ newsForm.addEventListener("submit", async event => {
         }
 
         setTimeout(() => {
-            window.location.href = "../html/index.html#novinky";
+            window.location.href = "index.html#novinky";
         }, 600);
     } catch (error) {
         formMessage.textContent = error.message || "Nepodařilo se uložit článek.";

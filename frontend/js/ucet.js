@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const data = await getAktualnihoUzivatele();
 
     if (!data || !data.data || !data.data.uzivatel) {
-        window.location.href = "../html/login.html";
+        window.location.href = "login.html";
         return;
     }
 

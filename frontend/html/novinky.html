@@ -4,6 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        if (window.location.hostname === 'evidenceturnaju.eu' || window.location.hostname === 'www.evidenceturnaju.eu') {
+            document.write('<base href="/">');
+        }
+    </script>
     <meta name="description" content="Správa novinek a příprava článků pro web EvidenceTurnajů.eu.">
     <title>Správa novinek | EvidenceTurnajů.eu</title>
     <link rel="shortcut icon" href="../css/img/favicon.ico" type="image/x-icon">
@@ -107,7 +112,7 @@
 
                     <div id="formMessage" class="news-form-message" role="status" aria-live="polite"></div>
                     <div class="news-form-actions">
-                        <a href="../html/index.html" class="btn btn-secondary px-4 py-2">Zrušit</a>
+                        <a href="index.html" class="btn btn-secondary px-4 py-2">Zrušit</a>
                         <button type="submit" class="btn login-btn px-4 py-2" id="submitNewsBtn" name="action" value="publish">Zveřejnit článek</button>
                     </div>
                 </section>
