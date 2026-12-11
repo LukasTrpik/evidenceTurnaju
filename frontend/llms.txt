@@ -1,0 +1,15 @@
+# Evidence turnajů OAVM
+
+> Oficiální webová platforma pro evidenci, rozlosování a výsledky sportovních turnajů Obchodní akademie Valašské Meziříčí (OAVM).
+
+Aplikace slouží studentům, učitelům i veřejnosti ke sledování aktuálně probíhajících a nadcházejících školních i regionálních sportovních turnajů, tabulek základních skupin, vyřazovacích pavouků (play-off), soupisek týmů a historických vítězů.
+
+## Veřejné sekce webu
+- [Domů](https://evidenceturnaju.eu/): Přehled aktivního turnaje, nejbližší plánované zápasy a poslední dohrané výsledky.
+- [Turnaje](https://evidenceturnaju.eu/turnaje): Seznam všech probíhajících, nadcházejících i ukončených turnajů s možností filtrování podle sportu a stavu.
+- [Detail turnaje](https://evidenceturnaju.eu/turnaj-detail): Tabulky základních skupin, rozpis zápasů, pavouk play-off, soupisky týmů, propozice a galerie.
+- [Síň slávy](https://evidenceturnaju.eu/sin-slavy): Archiv vítězů dokončených ročníků a turnajů.
+- [Novinky](https://evidenceturnaju.eu/novinky): Aktuality a oznámení ke sportovním akcím OAVM.
+
+## Podporované sporty
+Fotbal, futsal, basketbal, volejbal, nohejbal, florbal, házená, ringo, tenis a ostatní školní disciplíny.

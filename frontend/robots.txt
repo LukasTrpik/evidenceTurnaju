@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /vytvorit-turnaj
+Disallow: /upravit-turnaj
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://evidenceturnaju.eu/sitemap.xml
