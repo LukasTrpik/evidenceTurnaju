@@ -35,7 +35,7 @@ function vytvorKartuClanku(clanek, jeAdmin) {
         const actions = document.createElement("div");
         actions.className = "news-admin-actions";
 
-      const editBtn = vytvorTlacitkoAkce(
+        const editBtn = vytvorTlacitkoAkce(
             "edit",
             `Upravit článek ${clanek.title}`,
             "../css/img/pen.svg",
@@ -48,6 +48,12 @@ function vytvorKartuClanku(clanek, jeAdmin) {
             "Smazat",
             "news-admin-action-delete"
         );
+
+        deleteBtn.dataset.bsToggle = "modal";
+        deleteBtn.dataset.bsTarget = "#universalDeleteModal";
+        deleteBtn.dataset.deleteUrl = `${API_URL}/novinky/${encodeURIComponent(clanek.id)}`;
+        deleteBtn.dataset.deleteMessage = `Opravdu chcete trvale smazat článek „${clanek.title}“?`;
+        deleteBtn.dataset.actionType = "novinka";
 
         actions.append(editBtn, deleteBtn);
         article.appendChild(actions);
@@ -133,6 +139,7 @@ async function inicializujSpravuNovinek() {
             nacteneClanky = new Map(novinky.map((n) => [n.id, n]));
             newsGrid.replaceChildren(...novinky.map((n) => vytvorKartuClanku(n, jeAdmin)));
         } else {
+            nacteneClanky.clear();
             zobrazPrazdnyStav(newsGrid);
         }
     } catch (error) {
@@ -140,10 +147,11 @@ async function inicializujSpravuNovinek() {
         zobrazPrazdnyStav(newsGrid);
     }
 
-    if (!jeAdmin) return;
+    if (!jeAdmin || newsGrid.dataset.newsClickBound) return;
+    newsGrid.dataset.newsClickBound = "true";
 
-    newsGrid.addEventListener("click", async (event) => {
-        const button = event.target.closest("[data-news-action]");
+    newsGrid.addEventListener("click", (event) => {
+        const button = event.target.closest('[data-news-action="edit"]');
         if (!button) return;
 
         const article = button.closest("[data-news-article]");
@@ -151,42 +159,14 @@ async function inicializujSpravuNovinek() {
 
         const clanekId = article.dataset.newsArticle;
         const clanekData = nacteneClanky.get(clanekId);
+        if (!clanekData) return;
 
-        if (button.dataset.newsAction === "edit") {
-            if (!clanekData) return;
-            try {
-                sessionStorage.setItem("newsArticleToEdit", JSON.stringify(clanekData));
-                window.location.href = `window.location.href = novinky.html?edit=${encodeURIComponent(clanekId)}`;
-            } catch (error) {
-                console.error("Nepodařilo se připravit článek k úpravě:", error);
-                ukazGlobalniToast("Článek se nepodařilo otevřít k úpravě.", "danger");
-            }
-            return;
-        }
-
-        if (button.dataset.newsAction === "delete") {
-            const title = article.querySelector(".news-title").textContent.trim();
-            if (!window.confirm(`Opravdu chcete trvale smazat článek „${title}“?`)) return;
-
-            try {
-                const res = await fetch(`${API_URL}/novinky/${encodeURIComponent(clanekId)}`, {
-                    method: "DELETE",
-                    credentials: "include",
-                });
-                const resBody = await res.json();
-                if (!res.ok) {
-                    throw new Error(resBody.error || resBody.message || "Článek se nepodařilo smazat.");
-                }
-
-                nacteneClanky.delete(clanekId);
-                article.remove();
-                if (nacteneClanky.size === 0) {
-                    zobrazPrazdnyStav(newsGrid);
-                }
-                ukazGlobalniToast("Článek byl trvale smazán.", "success");
-            } catch (error) {
-                ukazGlobalniToast(error.message || "Nepodařilo se smazat článek.", "danger");
-            }
+        try {
+            sessionStorage.setItem("newsArticleToEdit", JSON.stringify(clanekData));
+            window.location.href = `novinky.html?edit=${encodeURIComponent(clanekId)}`;
+        } catch (error) {
+            console.error("Nepodařilo se připravit článek k úpravě:", error);
+            ukazGlobalniToast("Článek se nepodařilo otevřít k úpravě.", "danger");
         }
     });
 }
