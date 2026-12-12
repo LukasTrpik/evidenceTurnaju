@@ -13,3 +13,6 @@ Aplikace slouží studentům, učitelům i veřejnosti ke sledování aktuálně
 
 ## Podporované sporty
 Fotbal, futsal, basketbal, volejbal, nohejbal, florbal, házená, ringo, tenis a ostatní školní disciplíny.
+
+## Autor projektu
+- Vytvořil: [Lukáš Trpík]
