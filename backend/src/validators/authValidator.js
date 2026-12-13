@@ -45,3 +45,4 @@ export const changePasswordSchema = z.object({
     message: "Hesla se neshodují.",
     path: ["noveHesloZnovu"],
 });
+

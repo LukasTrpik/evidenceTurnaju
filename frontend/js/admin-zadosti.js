@@ -2,6 +2,7 @@ vyzadujRoli("ADMIN");
 
 window.nactiKody = nactiKody;
 window.nactiZadosti = nactiZadosti;
+window.nactiUzivatele = nactiUzivatele;
 
 const generateCode = document.getElementById("generateCode");
 
@@ -78,7 +79,6 @@ async function nactiKody() {
                         <span class="code-badge text-security-disc" id="kodText-${index}" style="-webkit-text-security: disc;">${polozka.kod}</span>
                         <div class="text-muted small mt-1">Vytvořeno: ${datum}</div>
                         
-                        <!-- Opravené tlačítko pro smazání kódu -->
                         <button type="button" class="btn btn-remove-team mt-2" 
                             data-bs-toggle="modal" 
                             data-bs-target="#universalDeleteModal"
@@ -145,7 +145,8 @@ async function nactiZadosti() {
         if (!response.ok) {
             container.innerHTML = "";
             if (globalMsg) {
-                globalMsg.textContent = data.error || "Žádosti se nepodařilo načíst."; globalMsg.classList.add("text-danger");
+                globalMsg.textContent = data.error || "Žádosti se nepodařilo načíst.";
+                globalMsg.classList.add("text-danger");
             }
             return;
         }
@@ -160,7 +161,7 @@ async function nactiZadosti() {
         container.innerHTML = "";
 
         zadosti.forEach((zadost) => {
-           const card = document.createElement("div");
+            const card = document.createElement("div");
             card.className = "zadost-card";
             card.setAttribute("data-stav", zadost.stav);
             const celeJmenoZadatele = zadost.uzivatel.prijmeni ? `${zadost.uzivatel.jmeno} ${zadost.uzivatel.prijmeni}` : zadost.uzivatel.jmeno;
@@ -217,7 +218,6 @@ async function nactiZadosti() {
     }
 }
 
-
 const zadostiListEl = document.getElementById("zadostiList");
 if (zadostiListEl) {
     zadostiListEl.addEventListener("click", async (e) => {
@@ -236,16 +236,17 @@ if (zadostiListEl) {
 
                 if (!response.ok) {
                     if (typeof ukazGlobalniToast === "function") ukazGlobalniToast(data.error || "Schválení se nezdařilo.", "danger");
-                    btn.innerText = "Schválit";
+                    btn.innerText = "✓ Schválit";
                     btn.disabled = false;
                     return;
                 }
                 
                 if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Žádost byla schválena.", "success");
                 nactiZadosti();
+                nactiUzivatele(document.getElementById("hledatUzivatele")?.value || "");
             } catch (error) {
                 if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Chyba připojení.", "danger");
-                btn.innerText = "Schválit";
+                btn.innerText = "✓ Schválit";
                 btn.disabled = false;
             }
         }
@@ -265,7 +266,7 @@ if (zadostiListEl) {
 
                 if (!response.ok) {
                     if (typeof ukazGlobalniToast === "function") ukazGlobalniToast(data.error || "Zamítnutí se nezdařilo.", "danger");
-                    btn.innerText = "Zamítnout";
+                    btn.innerText = "✕ Zamítnout";
                     btn.disabled = false;
                     return;
                 }
@@ -274,102 +275,148 @@ if (zadostiListEl) {
                 nactiZadosti();
             } catch (error) {
                 if (typeof ukazGlobalniToast === "function") ukazGlobalniToast("Chyba připojení.", "danger");
-                btn.innerText = "Zamítnout";
+                btn.innerText = "✕ Zamítnout";
                 btn.disabled = false;
             }
         }
     });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    nactiKody();
-    nactiZadosti();
+function popisekRole(role) {
+    if (role === "ADMIN") return { text: "Admin", cls: "badge-prijmuta" };
+    if (role === "UCITEL") return { text: "Učitel", cls: "badge-probiha" };
+    return { text: "Běžný uživatel", cls: "bg-secondary bg-opacity-25 text-main" };
+}
 
-    const deleteModal = document.getElementById("universalDeleteModal");
-    if (!deleteModal) return;
+async function nactiUzivatele(hledat = "") {
+    const container = document.getElementById("uzivateleList");
+    if (!container) return;
 
-    let targetDeleteUrl = "";
-    let actionType = "";
+    try {
+        const url = hledat.trim()
+            ? `${API_URL}/teacher-requests/users?hledat=${encodeURIComponent(hledat.trim())}`
+            : `${API_URL}/teacher-requests/users`;
 
-    deleteModal.addEventListener("show.bs.modal", (event) => {
-        const button = event.relatedTarget;
-        if (!button) return;
+        const response = await fetch(url, {
+            credentials: "include",
+        });
+        const result = await response.json();
 
-        targetDeleteUrl = button.getAttribute("data-delete-url");
-        actionType = button.getAttribute("data-action-type");
-        const message = button.getAttribute("data-delete-message");
+        if (!response.ok) {
+            throw new Error(result.error || "Nepodařilo se načíst uživatele.");
+        }
 
-        const modalBodyText = deleteModal.querySelector(".modal-body-text");
-        if (modalBodyText && message) {
-            modalBodyText.textContent = message;
+        const uzivatele = result.data.uzivatele || [];
+
+        if (uzivatele.length === 0) {
+            container.innerHTML = `<div class="crm-empty">Žádní uživatelé neodpovídají zadání.</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        uzivatele.forEach((u) => {
+            const celeJmeno = u.prijmeni ? `${u.jmeno} ${u.prijmeni}` : u.jmeno;
+            const inicialy = `${(u.jmeno || "")[0] || ""}${(u.prijmeni || "")[0] || ""}`.toUpperCase();
+            const badge = popisekRole(u.role);
+
+            const card = document.createElement("div");
+            card.className = "zadost-card uzivatel-card";
+            card.setAttribute("data-stav", u.role === "ADMIN" ? "PRIJMUTA" : (u.role === "UCITEL" ? "PROBIHA" : ""));
+
+            card.innerHTML = `
+                <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
+                    <div class="zadost-head">
+                        <div class="zadost-avatar">${inicialy || "?"}</div>
+                        <div class="zadost-who">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h3 class="zadost-card-title mb-0">${celeJmeno}</h3>
+                                <span class="badge badge-stav ${badge.cls}">${badge.text}</span>
+                            </div>
+                            <div class="text-muted small">${u.email}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-end">
+                        <select class="form-select form-select-sm w-auto" data-role-select="${u.id}">
+                            <option value="UZIVATEL" ${u.role === "UZIVATEL" ? "selected" : ""}>Běžný uživatel</option>
+                            <option value="UCITEL" ${u.role === "UCITEL" ? "selected" : ""}>Učitel</option>
+                            <option value="ADMIN" ${u.role === "ADMIN" ? "selected" : ""}>Admin</option>
+                        </select>
+                        <button type="button" class="btn login-btn btn-sm px-3 fw-semibold text-nowrap" data-ulozit-roli="${u.id}">
+                            Uložit
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Chyba při načítání uživatelů:", error);
+        container.innerHTML = `<div class="crm-empty text-danger" data-error>${error.message}</div>`;
+    }
+}
+
+const uzivateleListEl = document.getElementById("uzivateleList");
+if (uzivateleListEl) {
+    uzivateleListEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-ulozit-roli]");
+        if (!btn) return;
+
+        const userId = btn.dataset.ulozitRoli;
+        const select = uzivateleListEl.querySelector(`[data-role-select="${userId}"]`);
+        if (!select) return;
+
+        const puvodniText = btn.innerText;
+        btn.innerText = "Ukládám…";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}/teacher-requests/users/${userId}/role`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ role: select.value }),
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Změna role se nezdařila.");
+            }
+
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast("Role uživatele byla aktualizována.", "success");
+            }
+
+            const hledat = document.getElementById("hledatUzivatele")?.value || "";
+            nactiUzivatele(hledat);
+        } catch (error) {
+            if (typeof ukazGlobalniToast === "function") {
+                ukazGlobalniToast(error.message, "danger");
+            }
+        } finally {
+            btn.innerText = puvodniText;
+            btn.disabled = false;
         }
     });
+}
 
-    const confirmBtn = document.getElementById("confirmDeleteBtn");
-    if (confirmBtn) {
-        confirmBtn.replaceWith(confirmBtn.cloneNode(true));
-        const freshConfirmBtn = document.getElementById("confirmDeleteBtn");
-
-        freshConfirmBtn.addEventListener("click", async () => {
-            if (!targetDeleteUrl) return;
-
-            try {
-                freshConfirmBtn.innerText = "Mažu...";
-                freshConfirmBtn.disabled = true;
-
-                const response = await fetch(targetDeleteUrl, {
-                    method: "DELETE",
-                    credentials: "include"
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.error || result.message || "Při mazání došlo k chybě.");
-                }
-
-                const bootstrapModal = bootstrap.Modal.getInstance(deleteModal);
-                if (bootstrapModal) {
-                    bootstrapModal.hide();
-                }
-
-                if (typeof ukazGlobalniToast === "function") {
-                    ukazGlobalniToast("Položka byla úspěšně smazána.", "success");
-                }
-
-                if (actionType === "bug" && typeof nactiBugy === "function") {
-                    nactiBugy();
-                } else if (actionType === "kod" && typeof nactiKody === "function") {
-                    nactiKody();
-                } else if (actionType === "zadost" && typeof nactiZadosti === "function") {
-                    nactiZadosti();
-                } else {
-                    window.location.reload();
-                }
-
-            } catch (error) {
-                console.error("Chyba při mazání:", error);
-                if (typeof ukazGlobalniToast === "function") {
-                    ukazGlobalniToast(error.message, "danger");
-                }
-            } finally {
-                freshConfirmBtn.innerText = "Smazat";
-                freshConfirmBtn.disabled = false;
-            }
-        });
-    }
+let hledatUzivateleTimer;
+document.getElementById("hledatUzivatele")?.addEventListener("input", (e) => {
+    clearTimeout(hledatUzivateleTimer);
+    hledatUzivateleTimer = setTimeout(() => {
+        nactiUzivatele(e.target.value);
+    }, 300);
 });
-
 
 let targetDeleteUrl = "";
 let actionType = "";
-
 
 document.addEventListener("show.bs.modal", (event) => {
     const button = event.relatedTarget;
     if (!button) return;
 
-  
     const modal = event.target;
     if (modal.id !== "universalDeleteModal") return;
 
@@ -382,7 +429,6 @@ document.addEventListener("show.bs.modal", (event) => {
         modalBodyText.textContent = message;
     }
 });
-
 
 document.addEventListener("click", async (e) => {
     if (e.target && e.target.id === "confirmDeleteBtn") {
@@ -408,7 +454,6 @@ document.addEventListener("click", async (e) => {
                 throw new Error(result.error || result.message || `Chyba serveru: ${response.status}`);
             }
 
-            
             const modalElement = document.getElementById("universalDeleteModal");
             const bootstrapModal = bootstrap.Modal.getInstance(modalElement);
             if (bootstrapModal) {
@@ -441,4 +486,10 @@ document.addEventListener("click", async (e) => {
             confirmBtn.disabled = false;
         }
     }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    nactiKody();
+    nactiZadosti();
+    nactiUzivatele();
 });

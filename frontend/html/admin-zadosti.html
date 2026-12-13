@@ -50,6 +50,11 @@
                     <span class="crm-kpi-num" id="cntKody">–</span>
                     <span class="crm-kpi-hint">pro rychlou registraci</span>
                 </button>
+                <button type="button" class="crm-kpi" role="tab" data-bs-toggle="tab" data-bs-target="#paneUzivatele" aria-selected="false">
+                    <span class="crm-kpi-label">Učitelé a admini</span>
+                    <span class="crm-kpi-num" id="cntUzivatele">–</span>
+                    <span class="crm-kpi-hint">správa rolí účtů</span>
+                </button>
             </div>
 
             <p id="globalMsg" class="small" role="status" aria-live="polite"></p>
@@ -98,6 +103,24 @@
                     </ul>
                 </section>
 
+                <section class="tab-pane crm-panel" id="paneUzivatele" role="tabpanel">
+                    <div class="crm-panel-head">
+                        <div>
+                            <h2 class="crm-panel-title">Správa rolí učitelů</h2>
+                            <span class="crm-panel-desc">Zobrazují se učitelé a admini. Pro povýšení běžného účtu vyhledejte e-mail nebo příjmení.</span>
+                        </div>
+                        <div class="w-100 w-sm-auto" style="min-width: 260px;">
+                            <input type="search"
+                                   id="hledatUzivatele"
+                                   class="form-control form-control-sm"
+                                   placeholder="Hledat jméno nebo e-mail…">
+                        </div>
+                    </div>
+                    <div id="uzivateleList" class="crm-list d-flex flex-column">
+                        <div class="crm-empty" data-loading>Načítám uživatele…</div>
+                    </div>
+                </section>
+
             </div>
         </div>
     </main>
@@ -116,7 +139,8 @@
     <script>
         [['zadostiList', '.zadost-card[data-stav="PROBIHA"]', 'cntZadosti'],
          ['bugList', '.bug-card', 'cntBugy'],
-         ['seznamKodu', '.code-badge', 'cntKody']].forEach(([listId, sel, outId]) => {
+         ['seznamKodu', '.code-badge', 'cntKody'],
+         ['uzivateleList', '.uzivatel-card', 'cntUzivatele']].forEach(([listId, sel, outId]) => {
             const list = document.getElementById(listId), out = document.getElementById(outId);
             if (!list || !out) return;
             const update = () => {

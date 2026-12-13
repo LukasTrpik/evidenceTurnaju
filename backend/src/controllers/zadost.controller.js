@@ -292,5 +292,78 @@ const smazatKod = async (req, res) => {
     });
 };
 
+const getSpravovaniUzivatele = async (req, res) => {
+    const hledat = req.query.hledat?.trim();
 
-export {vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody, smazatZadost, smazatKod, smazatNotifikaci};
+    const wherePodminka = hledat
+        ? {
+            OR: [
+                { email: { contains: hledat, mode: "insensitive" } },
+                { prijmeni: { contains: hledat, mode: "insensitive" } },
+                { jmeno: { contains: hledat, mode: "insensitive" } },
+            ],
+        }
+        : {
+            role: { in: ["ADMIN", "UCITEL"] },
+        };
+
+    const uzivatele = await prisma.uzivatel.findMany({
+        where: wherePodminka,
+        orderBy: [{ role: "asc" }, { prijmeni: "asc" }],
+        take: 30,
+        select: {
+            id: true,
+            jmeno: true,
+            prijmeni: true,
+            email: true,
+            role: true,
+        },
+    });
+
+    return res.status(200).json({
+        status: "success",
+        data: { uzivatele },
+    });
+};
+
+const zmenitRoliUzivatele = async (req, res) => {
+    const { id } = req.params;
+    const { role } = req.body;
+
+    if (id === req.uzivatel.id && role !== "ADMIN") {
+        return res.status(400).json({
+            error: "Nemůžete odebrat roli administrátora sám sobě.",
+        });
+    }
+
+    const existujici = await prisma.uzivatel.findUnique({
+        where: { id },
+        select: { id: true },
+    });
+
+    if (!existujici) {
+        return res.status(404).json({
+            error: "Uživatel nebyl nalezen.",
+        });
+    }
+
+    const upraveny = await prisma.uzivatel.update({
+        where: { id },
+        data: { role },
+        select: {
+            id: true,
+            jmeno: true,
+            prijmeni: true,
+            email: true,
+            role: true,
+        },
+    });
+
+    return res.status(200).json({
+        status: "success",
+        data: { uzivatel: upraveny },
+    });
+};
+
+
+export {vytvoritZadost, getZadosti, schvalitZadost, zamitnoutZadost, getNotifikace, oznacNotifikaciJakoPrectenou, vygenerujKod, getKody, smazatZadost, smazatKod, smazatNotifikaci, getSpravovaniUzivatele, zmenitRoliUzivatele};
