@@ -16,8 +16,8 @@ const authLimiter = rateLimit({
     message: { error: "Příliš mnoho pokusů o přihlášení/registraci. Zkuste to za 15 minut." }
 });
 
-router.post("/register", authMiddleware, validateRequest(registerSchema), asyncHandler(register));
-router.post("/login", authMiddleware, validateRequest(loginSchema), asyncHandler(login));
+router.post("/register", validateRequest(registerSchema), asyncHandler(register));
+router.post("/login", validateRequest(loginSchema), asyncHandler(login));
 router.post("/check-email", validateRequest(checkEmailSchema), asyncHandler(checkEmail));
 router.put("/profile", authMiddleware, validateRequest(updateProfileSchema), asyncHandler(upravitProfil));
 router.put("/change-password", authMiddleware, validateRequest(changePasswordSchema), asyncHandler(zmenitHeslo));
